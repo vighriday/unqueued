@@ -548,25 +548,37 @@ def write_manifest(
         file_hashes[name] = digest
         combined.update(digest.encode("ascii"))
 
-    release_id = f"rel_{datetime.now(UTC).strftime('%Y%m%d')}_{combined.hexdigest()[:8]}"
     manifest_path = seed_dir / "catalog_manifest.json"
-    existing_audit = {}
+    existing_audit: dict[str, Any] = {}
+    counts_dict = {k: len(v) for k, v in accepted.items()}
+    source_families = sorted({ev["source_family"] for ev in accepted["evidence"]})
+    cities = sorted({c["city"] for c in accepted["companies"]})
+
     if manifest_path.exists():
         try:
-            existing_audit = json.loads(manifest_path.read_text(encoding="utf-8")).get(
-                "contact_audit_summary", {}
-            )
+            existing_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            existing_audit = existing_manifest.get("contact_audit_summary", {})
+            if (
+                existing_manifest.get("importer_version") == "0.3.0"
+                and existing_manifest.get("file_sha256") == file_hashes
+                and existing_manifest.get("counts") == counts_dict
+                and existing_manifest.get("rejected_count") == len(rejections)
+                and existing_manifest.get("source_families") == source_families
+                and existing_manifest.get("cities") == cities
+                and isinstance(existing_manifest.get("release_id"), str)
+                and existing_manifest["release_id"]
+            ):
+                return str(existing_manifest["release_id"])
         except Exception:
             existing_audit = {}
 
-    source_families = sorted({ev["source_family"] for ev in accepted["evidence"]})
-    cities = sorted({c["city"] for c in accepted["companies"]})
+    release_id = f"rel_{datetime.now(UTC).strftime('%Y%m%d')}_{combined.hexdigest()[:8]}"
     manifest = {
         "release_id": release_id,
         "generated_at": datetime.now(UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
         "importer_version": "0.3.0",
         "file_sha256": file_hashes,
-        "counts": {k: len(v) for k, v in accepted.items()},
+        "counts": counts_dict,
         "rejected_count": len(rejections),
         "source_families": source_families,
         "cities": cities,

@@ -17,6 +17,7 @@ from fastapi.testclient import TestClient
 from scripts.check_repo_hygiene import EMAIL_REGEX, FORBIDDEN_TEXT_PATTERNS
 from scripts.eval_rank import run_evaluation
 from scripts.import_catalog import main as import_catalog_main
+from scripts.import_catalog import validate_seed_directory, write_manifest
 
 
 def test_sparse_zero_feature_profile_returns_full_uncertainty_interval(
@@ -152,3 +153,16 @@ def test_startup_app_factory_with_missing_db_returns_503(tmp_path: Path) -> None
     s = client.get("/api/v1/catalog/stats")
     assert s.status_code == 503
     assert s.json()["code"] == "CATALOG_UNAVAILABLE"
+
+
+def test_write_manifest_is_idempotent_when_seed_hashes_unchanged(
+    isolated_settings: Settings,
+) -> None:
+    seed_dir = isolated_settings.catalog_manifest_path.parent
+    manifest_path = seed_dir / "catalog_manifest.json"
+    before = manifest_path.read_text(encoding="utf-8")
+    accepted, rejections = validate_seed_directory(seed_dir)
+    release_id = write_manifest(seed_dir, accepted, rejections)
+    after = manifest_path.read_text(encoding="utf-8")
+    assert after == before
+    assert release_id == json.loads(before)["release_id"]

@@ -270,7 +270,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 if (
                     full_path
                     and candidate.is_file()
-                    and str(candidate).startswith(str(_dist_dir.resolve()))
+                    and candidate.is_relative_to(_dist_dir.resolve())
                 ):
                     return FileResponse(candidate)
                 return FileResponse(_index)
