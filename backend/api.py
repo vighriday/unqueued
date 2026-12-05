@@ -247,7 +247,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 full_path: str,
                 _dist_dir: Path = dist_candidate,
                 _index: Path = index_html,
-            ) -> FileResponse:
+            ):
+                if full_path.startswith("api/"):
+                    raise AppError(
+                        status_code=404,
+                        code="ROUTE_NOT_FOUND",
+                        message=f"Unknown API route '/{full_path}'.",
+                    )
                 candidate: Path = (_dist_dir / full_path).resolve()
                 if (
                     full_path

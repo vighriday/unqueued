@@ -157,3 +157,21 @@ def test_exported_openapi_matches_live_app(live_semantic_client: TestClient) -> 
     exported = json.loads((ROOT_DIR / "docs" / "api" / "openapi.json").read_text(encoding="utf-8"))
     live = live_semantic_client.get("/api/v1/openapi.json").json()
     assert set(exported["paths"].keys()) == set(live["paths"].keys())
+
+
+def test_spa_served_when_built_and_unknown_api_returns_404(
+    live_semantic_client: TestClient,
+) -> None:
+    dist_index = ROOT_DIR / "frontend" / "dist" / "index.html"
+    if dist_index.exists():
+        root_resp = live_semantic_client.get("/")
+        assert root_resp.status_code == 200
+        assert "<!DOCTYPE html>" in root_resp.text
+
+        discover_resp = live_semantic_client.get("/discover")
+        assert discover_resp.status_code == 200
+        assert "<!DOCTYPE html>" in discover_resp.text
+
+    bad_api = live_semantic_client.get("/api/v1/does-not-exist")
+    assert bad_api.status_code == 404
+    assert bad_api.json()["code"] == "ROUTE_NOT_FOUND"
