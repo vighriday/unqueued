@@ -7,7 +7,8 @@ Every record in `data/seed/*.csv` must meet all five conditions:
 2. **Active Entity**: Live official domain (`canonical_domain` normalized without `www.`) and verified operating status (`active`).
 3. **Current Identifiable Founder**: First-party team/about page or authoritative directory listing a specific current founder (`status = current`).
 4. **Early-Career Relevance**: Plausible technical, product, or founder-office entry point (`selection_reason` stated factually).
-5. **Traceable Provenance**: Official `source_url`, `source_family`, `observed_at` UTC timestamp, nullable `published_at` (never guessed), and explicit `reuse_status`.
+5. **Traceable Provenance**: Official `source_url`, a `source_family` that matches the URL host (`company_official` for the company domain or its ATS, `yc_directory` for YC, `vc_portfolio` for investor sites), `observed_at` UTC timestamp, nullable `published_at` (never guessed), and explicit `reuse_status`.
+6. **Discovery Lead Recorded Separately**: If the company was found through a portfolio or directory, add one `discovery_listing` row on the company pointing at that listing (`portfolio_discovery_only`). A listing is a lead, not a source of company facts.
 
 ## 2. Diversity & Scale Targets
 

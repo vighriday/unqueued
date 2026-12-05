@@ -113,6 +113,42 @@ Returns curated corpus distributions, freshness counts, sanitized aggregate cont
 
 ---
 
+## 2b. `GET /api/v1/catalog/companies`
+
+Company-level view of the active catalog used by the hub map and catalog browser.
+
+**Response `200`** (abridged):
+```json
+{
+  "catalogRelease": "rel_20261205_e78b9a6f",
+  "companies": [
+    {
+      "id": "cmp_bluecopa",
+      "name": "Bluecopa",
+      "canonicalDomain": "bluecopa.com",
+      "city": "Hyderabad",
+      "hub": "Hyderabad",
+      "sector": "Fintech / FinOps",
+      "stage": "Series A",
+      "indiaPresenceType": "india_hq",
+      "summary": "AI-native finance operations and automated business observability SaaS platform.",
+      "skillTags": ["python", "sql", "fastapi", "distributed-systems", "finops"],
+      "founders": [
+        { "affiliationId": "aff_bluecopa_satya_buddhavarapu", "displayName": "Satya Prakash Buddhavarapu", "role": "Co-Founder & CEO", "contactCategory": "unresolved" }
+      ],
+      "primarySignal": { "id": "sig_bluecopa_1", "kind": "open_role", "title": "Engineering & Product Open Roles", "isStale": false, "...": "..." },
+      "discovery": [
+        { "sourceFamily": "vc_portfolio", "investor": "Blume Ventures", "sourceUrl": "https://blume.vc/bluecopa", "observedAt": "2026-12-05T21:30:00Z" }
+      ],
+      "sourceFamilies": ["company_official", "vc_portfolio"]
+    }
+  ]
+}
+```
+`hub` groups New Delhi, Gurugram and Noida as `Delhi NCR`. `primarySignal` is the freshest signal by priority (`open_role` > `hiring_signal` > `product_launch` > `funding_context`).
+
+---
+
 ## 3. `GET /api/v1/people/{affiliationId}`
 
 Returns the full dossier for an `affiliationId` (`aff_...`), including company context, founder background, reviewed evidence links, dated signals, and sanitized `contactCategory` (no email strings).
