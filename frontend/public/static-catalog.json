@@ -1,20 +1,21 @@
 {
   "static_replay": true,
-  "generated_at": "2026-12-05T21:15:18Z",
-  "catalogRelease": "rel_20261205_60a83bf3",
+  "generated_at": "2026-12-05T21:17:37Z",
+  "catalogRelease": "rel_20261205_e78b9a6f",
   "stats": {
-    "catalogRelease": "rel_20261205_60a83bf3",
-    "generatedAt": "2026-12-05T21:15:18Z",
+    "catalogRelease": "rel_20261205_e78b9a6f",
+    "generatedAt": "2026-12-05T21:17:37Z",
     "counts": {
       "companies": 30,
       "founders": 54,
       "affiliations": 54,
-      "reviewedEvidence": 168,
+      "reviewedEvidence": 185,
       "signals": 30
     },
     "sourceFamilies": {
       "company_official": 158,
-      "yc_directory": 10
+      "vc_portfolio": 12,
+      "yc_directory": 15
     },
     "cities": {
       "Bengaluru": 10,
@@ -27,7 +28,7 @@
       "Gurugram": 1
     },
     "sectors": {
-      "AI / Developer Tools": 4,
+      "AI / Developer Tools": 3,
       "Voice & Speech AI": 3,
       "AI / Enterprise SaaS": 1,
       "AI / Enterprise Tooling": 1,
@@ -49,6 +50,7 @@
       "Fintech / Procurement AI": 1,
       "Fintech / RevOps SaaS": 1,
       "HealthTech / Medical AI": 1,
+      "InsurTech / Vertical SaaS": 1,
       "Logistics / Supply Chain SaaS": 1,
       "PropTech / Marketplace": 1,
       "Voice AI & Sales Workflows": 1
@@ -57,7 +59,7 @@
       "nonBengaluruCompanyShare": 0.667,
       "nonYcCompanyShare": 0.833,
       "distinctCities": 8,
-      "distinctSourceFamilies": 2
+      "distinctSourceFamilies": 3
     },
     "contactAuditSummary": {
       "isMeasured": true,
@@ -150,6 +152,19 @@
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
+        },
+        {
+          "id": "ev_cmp_atlan_discovery",
+          "predicate": "discovery_listing",
+          "summary": "Discovery lead: listed in the Peak XV Partners portfolio page. Listing is not a reuse grant; facts come from official sources.",
+          "sourceUrl": "https://www.peakxv.com/companies/atlan",
+          "sourceFamily": "vc_portfolio",
+          "observedAt": "2026-12-05T21:30:00Z",
+          "publishedAt": null,
+          "expiresAt": "2027-03-05T21:30:00Z",
+          "isStale": false,
+          "reviewStatus": "reviewed",
+          "reuseStatus": "portfolio_discovery_only"
         },
         {
           "id": "ev_cmp_atlan_profile",
@@ -270,6 +285,19 @@
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
+        },
+        {
+          "id": "ev_cmp_atlan_discovery",
+          "predicate": "discovery_listing",
+          "summary": "Discovery lead: listed in the Peak XV Partners portfolio page. Listing is not a reuse grant; facts come from official sources.",
+          "sourceUrl": "https://www.peakxv.com/companies/atlan",
+          "sourceFamily": "vc_portfolio",
+          "observedAt": "2026-12-05T21:30:00Z",
+          "publishedAt": null,
+          "expiresAt": "2027-03-05T21:30:00Z",
+          "isStale": false,
+          "reviewStatus": "reviewed",
+          "reuseStatus": "portfolio_discovery_only"
         },
         {
           "id": "ev_cmp_atlan_profile",
@@ -625,6 +653,19 @@
           "reuseStatus": "official_public_paraphrase"
         },
         {
+          "id": "ev_cmp_bluecopa_discovery",
+          "predicate": "discovery_listing",
+          "summary": "Discovery lead: listed in the Blume Ventures portfolio page. Listing is not a reuse grant; facts come from official sources.",
+          "sourceUrl": "https://blume.vc/bluecopa",
+          "sourceFamily": "vc_portfolio",
+          "observedAt": "2026-12-05T21:30:00Z",
+          "publishedAt": null,
+          "expiresAt": "2027-03-05T21:30:00Z",
+          "isStale": false,
+          "reviewStatus": "reviewed",
+          "reuseStatus": "portfolio_discovery_only"
+        },
+        {
           "id": "ev_cmp_bluecopa_profile",
           "predicate": "company_profile",
           "summary": "Bluecopa verified active in Hyderabad (india_hq).",
@@ -745,6 +786,19 @@
           "reuseStatus": "official_public_paraphrase"
         },
         {
+          "id": "ev_cmp_bluecopa_discovery",
+          "predicate": "discovery_listing",
+          "summary": "Discovery lead: listed in the Blume Ventures portfolio page. Listing is not a reuse grant; facts come from official sources.",
+          "sourceUrl": "https://blume.vc/bluecopa",
+          "sourceFamily": "vc_portfolio",
+          "observedAt": "2026-12-05T21:30:00Z",
+          "publishedAt": null,
+          "expiresAt": "2027-03-05T21:30:00Z",
+          "isStale": false,
+          "reviewStatus": "reviewed",
+          "reuseStatus": "portfolio_discovery_only"
+        },
+        {
           "id": "ev_cmp_bluecopa_profile",
           "predicate": "company_profile",
           "summary": "Bluecopa verified active in Hyderabad (india_hq).",
@@ -858,6 +912,19 @@
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
+        },
+        {
+          "id": "ev_cmp_cardboard_discovery",
+          "predicate": "discovery_listing",
+          "summary": "Discovery lead: listed in the Y Combinator directory. Listing is not a reuse grant; facts come from official sources.",
+          "sourceUrl": "https://www.ycombinator.com/companies/cardboard",
+          "sourceFamily": "yc_directory",
+          "observedAt": "2026-12-05T21:30:00Z",
+          "publishedAt": null,
+          "expiresAt": "2027-03-05T21:30:00Z",
+          "isStale": false,
+          "reviewStatus": "reviewed",
+          "reuseStatus": "portfolio_discovery_only"
         },
         {
           "id": "ev_cmp_cardboard_profile",
@@ -974,6 +1041,19 @@
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
+        },
+        {
+          "id": "ev_cmp_cardboard_discovery",
+          "predicate": "discovery_listing",
+          "summary": "Discovery lead: listed in the Y Combinator directory. Listing is not a reuse grant; facts come from official sources.",
+          "sourceUrl": "https://www.ycombinator.com/companies/cardboard",
+          "sourceFamily": "yc_directory",
+          "observedAt": "2026-12-05T21:30:00Z",
+          "publishedAt": null,
+          "expiresAt": "2027-03-05T21:30:00Z",
+          "isStale": false,
+          "reviewStatus": "reviewed",
+          "reuseStatus": "portfolio_discovery_only"
         },
         {
           "id": "ev_cmp_cardboard_profile",
@@ -1562,6 +1642,19 @@
           "reuseStatus": "official_public_paraphrase"
         },
         {
+          "id": "ev_cmp_coulomb_discovery",
+          "predicate": "discovery_listing",
+          "summary": "Discovery lead: listed in the Y Combinator directory (S21). Listing is not a reuse grant; facts come from official sources.",
+          "sourceUrl": "https://www.ycombinator.com/companies/coulomb-ai",
+          "sourceFamily": "yc_directory",
+          "observedAt": "2026-12-05T21:30:00Z",
+          "publishedAt": null,
+          "expiresAt": "2027-03-05T21:30:00Z",
+          "isStale": false,
+          "reviewStatus": "reviewed",
+          "reuseStatus": "portfolio_discovery_only"
+        },
+        {
           "id": "ev_cmp_coulomb_profile",
           "predicate": "company_profile",
           "summary": "Coulomb AI verified active in Bengaluru (india_r_and_d).",
@@ -1679,6 +1772,19 @@
           "reuseStatus": "official_public_paraphrase"
         },
         {
+          "id": "ev_cmp_coulomb_discovery",
+          "predicate": "discovery_listing",
+          "summary": "Discovery lead: listed in the Y Combinator directory (S21). Listing is not a reuse grant; facts come from official sources.",
+          "sourceUrl": "https://www.ycombinator.com/companies/coulomb-ai",
+          "sourceFamily": "yc_directory",
+          "observedAt": "2026-12-05T21:30:00Z",
+          "publishedAt": null,
+          "expiresAt": "2027-03-05T21:30:00Z",
+          "isStale": false,
+          "reviewStatus": "reviewed",
+          "reuseStatus": "portfolio_discovery_only"
+        },
+        {
           "id": "ev_cmp_coulomb_profile",
           "predicate": "company_profile",
           "summary": "Coulomb AI verified active in Bengaluru (india_r_and_d).",
@@ -1792,6 +1898,19 @@
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
+        },
+        {
+          "id": "ev_cmp_dodopayments_discovery",
+          "predicate": "discovery_listing",
+          "summary": "Discovery lead: listed in the Antler portfolio (India). Listing is not a reuse grant; facts come from official sources.",
+          "sourceUrl": "https://www.antler.co/portfolio",
+          "sourceFamily": "vc_portfolio",
+          "observedAt": "2026-12-05T21:30:00Z",
+          "publishedAt": null,
+          "expiresAt": "2027-03-05T21:30:00Z",
+          "isStale": false,
+          "reviewStatus": "reviewed",
+          "reuseStatus": "portfolio_discovery_only"
         },
         {
           "id": "ev_cmp_dodopayments_profile",
@@ -1910,6 +2029,19 @@
           "reuseStatus": "official_public_paraphrase"
         },
         {
+          "id": "ev_cmp_dodopayments_discovery",
+          "predicate": "discovery_listing",
+          "summary": "Discovery lead: listed in the Antler portfolio (India). Listing is not a reuse grant; facts come from official sources.",
+          "sourceUrl": "https://www.antler.co/portfolio",
+          "sourceFamily": "vc_portfolio",
+          "observedAt": "2026-12-05T21:30:00Z",
+          "publishedAt": null,
+          "expiresAt": "2027-03-05T21:30:00Z",
+          "isStale": false,
+          "reviewStatus": "reviewed",
+          "reuseStatus": "portfolio_discovery_only"
+        },
+        {
           "id": "ev_cmp_dodopayments_profile",
           "predicate": "company_profile",
           "summary": "Dodo Payments verified active in Bengaluru (india_hq).",
@@ -2026,6 +2158,19 @@
           "reuseStatus": "official_public_paraphrase"
         },
         {
+          "id": "ev_cmp_equal_discovery",
+          "predicate": "discovery_listing",
+          "summary": "Discovery lead: listed in the Blume Ventures Discovery portfolio. Listing is not a reuse grant; facts come from official sources.",
+          "sourceUrl": "https://blume.vc/discovery#equal",
+          "sourceFamily": "vc_portfolio",
+          "observedAt": "2026-12-05T21:30:00Z",
+          "publishedAt": null,
+          "expiresAt": "2027-03-05T21:30:00Z",
+          "isStale": false,
+          "reviewStatus": "reviewed",
+          "reuseStatus": "portfolio_discovery_only"
+        },
+        {
           "id": "ev_cmp_equal_profile",
           "predicate": "company_profile",
           "summary": "Equal verified active in Hyderabad (india_hq).",
@@ -2138,6 +2283,19 @@
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
+        },
+        {
+          "id": "ev_cmp_equal_discovery",
+          "predicate": "discovery_listing",
+          "summary": "Discovery lead: listed in the Blume Ventures Discovery portfolio. Listing is not a reuse grant; facts come from official sources.",
+          "sourceUrl": "https://blume.vc/discovery#equal",
+          "sourceFamily": "vc_portfolio",
+          "observedAt": "2026-12-05T21:30:00Z",
+          "publishedAt": null,
+          "expiresAt": "2027-03-05T21:30:00Z",
+          "isStale": false,
+          "reviewStatus": "reviewed",
+          "reuseStatus": "portfolio_discovery_only"
         },
         {
           "id": "ev_cmp_equal_profile",
@@ -2488,6 +2646,19 @@
           "reuseStatus": "official_public_paraphrase"
         },
         {
+          "id": "ev_cmp_freightify_discovery",
+          "predicate": "discovery_listing",
+          "summary": "Discovery lead: listed in the Blume Ventures Discovery portfolio. Listing is not a reuse grant; facts come from official sources.",
+          "sourceUrl": "https://blume.vc/discovery#freightify",
+          "sourceFamily": "vc_portfolio",
+          "observedAt": "2026-12-05T21:30:00Z",
+          "publishedAt": null,
+          "expiresAt": "2027-03-05T21:30:00Z",
+          "isStale": false,
+          "reviewStatus": "reviewed",
+          "reuseStatus": "portfolio_discovery_only"
+        },
+        {
           "id": "ev_cmp_freightify_profile",
           "predicate": "company_profile",
           "summary": "Freightify verified active in Chennai (india_team_and_hiring).",
@@ -2601,6 +2772,19 @@
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
+        },
+        {
+          "id": "ev_cmp_greengrahi_discovery",
+          "predicate": "discovery_listing",
+          "summary": "Discovery lead: listed in the Blume Ventures Discovery portfolio. Listing is not a reuse grant; facts come from official sources.",
+          "sourceUrl": "https://blume.vc/discovery#greengrahi",
+          "sourceFamily": "vc_portfolio",
+          "observedAt": "2026-12-05T21:30:00Z",
+          "publishedAt": null,
+          "expiresAt": "2027-03-05T21:30:00Z",
+          "isStale": false,
+          "reviewStatus": "reviewed",
+          "reuseStatus": "portfolio_discovery_only"
         },
         {
           "id": "ev_cmp_greengrahi_profile",
@@ -2718,6 +2902,19 @@
           "reuseStatus": "official_public_paraphrase"
         },
         {
+          "id": "ev_cmp_greengrahi_discovery",
+          "predicate": "discovery_listing",
+          "summary": "Discovery lead: listed in the Blume Ventures Discovery portfolio. Listing is not a reuse grant; facts come from official sources.",
+          "sourceUrl": "https://blume.vc/discovery#greengrahi",
+          "sourceFamily": "vc_portfolio",
+          "observedAt": "2026-12-05T21:30:00Z",
+          "publishedAt": null,
+          "expiresAt": "2027-03-05T21:30:00Z",
+          "isStale": false,
+          "reviewStatus": "reviewed",
+          "reuseStatus": "portfolio_discovery_only"
+        },
+        {
           "id": "ev_cmp_greengrahi_profile",
           "predicate": "company_profile",
           "summary": "GreenGrahi verified active in New Delhi (india_hq).",
@@ -2830,6 +3027,19 @@
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
+        },
+        {
+          "id": "ev_cmp_houseeazy_discovery",
+          "predicate": "discovery_listing",
+          "summary": "Discovery lead: listed in the Antler portfolio (India). Listing is not a reuse grant; facts come from official sources.",
+          "sourceUrl": "https://www.antler.co/portfolio",
+          "sourceFamily": "vc_portfolio",
+          "observedAt": "2026-12-05T21:30:00Z",
+          "publishedAt": null,
+          "expiresAt": "2027-03-05T21:30:00Z",
+          "isStale": false,
+          "reviewStatus": "reviewed",
+          "reuseStatus": "portfolio_discovery_only"
         },
         {
           "id": "ev_cmp_houseeazy_profile",
@@ -2946,6 +3156,19 @@
           "reuseStatus": "official_public_paraphrase"
         },
         {
+          "id": "ev_cmp_houseeazy_discovery",
+          "predicate": "discovery_listing",
+          "summary": "Discovery lead: listed in the Antler portfolio (India). Listing is not a reuse grant; facts come from official sources.",
+          "sourceUrl": "https://www.antler.co/portfolio",
+          "sourceFamily": "vc_portfolio",
+          "observedAt": "2026-12-05T21:30:00Z",
+          "publishedAt": null,
+          "expiresAt": "2027-03-05T21:30:00Z",
+          "isStale": false,
+          "reviewStatus": "reviewed",
+          "reuseStatus": "portfolio_discovery_only"
+        },
+        {
           "id": "ev_cmp_houseeazy_profile",
           "predicate": "company_profile",
           "summary": "HouseEazy verified active in Noida (india_hq).",
@@ -3012,10 +3235,10 @@
         "canonicalDomain": "infer.so",
         "city": "Bengaluru",
         "indiaPresenceType": "india_hq",
-        "sector": "AI / Developer Tools",
+        "sector": "InsurTech / Vertical SaaS",
         "stage": "Seed",
         "activeStatus": "active",
-        "summary": "Applied AI systems and developer workflow software built by a YC-backed Bengaluru team.",
+        "summary": "Operating system for insurance agencies, built by a YC-backed (S21) Bengaluru team.",
         "selectionReason": "Lean Bengaluru engineering startup with explicit public founder contact route.",
         "skillTags": [
           "python",
@@ -3055,6 +3278,19 @@
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
+          "isStale": false,
+          "reviewStatus": "reviewed",
+          "reuseStatus": "portfolio_discovery_only"
+        },
+        {
+          "id": "ev_cmp_infer_discovery",
+          "predicate": "discovery_listing",
+          "summary": "Discovery lead: listed in the Y Combinator directory (S21). Listing is not a reuse grant; facts come from official sources.",
+          "sourceUrl": "https://www.ycombinator.com/companies/infer",
+          "sourceFamily": "yc_directory",
+          "observedAt": "2026-12-05T21:30:00Z",
+          "publishedAt": null,
+          "expiresAt": "2027-03-05T21:30:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "portfolio_discovery_only"
@@ -3128,10 +3364,10 @@
         "canonicalDomain": "infer.so",
         "city": "Bengaluru",
         "indiaPresenceType": "india_hq",
-        "sector": "AI / Developer Tools",
+        "sector": "InsurTech / Vertical SaaS",
         "stage": "Seed",
         "activeStatus": "active",
-        "summary": "Applied AI systems and developer workflow software built by a YC-backed Bengaluru team.",
+        "summary": "Operating system for insurance agencies, built by a YC-backed (S21) Bengaluru team.",
         "selectionReason": "Lean Bengaluru engineering startup with explicit public founder contact route.",
         "skillTags": [
           "python",
@@ -3171,6 +3407,19 @@
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
+          "isStale": false,
+          "reviewStatus": "reviewed",
+          "reuseStatus": "portfolio_discovery_only"
+        },
+        {
+          "id": "ev_cmp_infer_discovery",
+          "predicate": "discovery_listing",
+          "summary": "Discovery lead: listed in the Y Combinator directory (S21). Listing is not a reuse grant; facts come from official sources.",
+          "sourceUrl": "https://www.ycombinator.com/companies/infer",
+          "sourceFamily": "yc_directory",
+          "observedAt": "2026-12-05T21:30:00Z",
+          "publishedAt": null,
+          "expiresAt": "2027-03-05T21:30:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "portfolio_discovery_only"
@@ -3291,6 +3540,19 @@
           "reuseStatus": "official_public_paraphrase"
         },
         {
+          "id": "ev_cmp_lab0_discovery",
+          "predicate": "discovery_listing",
+          "summary": "Discovery lead: listed in the Y Combinator directory. Listing is not a reuse grant; facts come from official sources.",
+          "sourceUrl": "https://www.ycombinator.com/companies/lab0",
+          "sourceFamily": "yc_directory",
+          "observedAt": "2026-12-05T21:30:00Z",
+          "publishedAt": null,
+          "expiresAt": "2027-03-05T21:30:00Z",
+          "isStale": false,
+          "reviewStatus": "reviewed",
+          "reuseStatus": "portfolio_discovery_only"
+        },
+        {
           "id": "ev_cmp_lab0_profile",
           "predicate": "company_profile",
           "summary": "Lab0 verified active in Bengaluru (india_hq).",
@@ -3404,6 +3666,19 @@
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
+        },
+        {
+          "id": "ev_cmp_lab0_discovery",
+          "predicate": "discovery_listing",
+          "summary": "Discovery lead: listed in the Y Combinator directory. Listing is not a reuse grant; facts come from official sources.",
+          "sourceUrl": "https://www.ycombinator.com/companies/lab0",
+          "sourceFamily": "yc_directory",
+          "observedAt": "2026-12-05T21:30:00Z",
+          "publishedAt": null,
+          "expiresAt": "2027-03-05T21:30:00Z",
+          "isStale": false,
+          "reviewStatus": "reviewed",
+          "reuseStatus": "portfolio_discovery_only"
         },
         {
           "id": "ev_cmp_lab0_profile",
@@ -3751,6 +4026,19 @@
           "reuseStatus": "official_public_paraphrase"
         },
         {
+          "id": "ev_cmp_navana_discovery",
+          "predicate": "discovery_listing",
+          "summary": "Discovery lead: listed in the Antler portfolio (India, pre-seed). Listing is not a reuse grant; facts come from official sources.",
+          "sourceUrl": "https://www.antler.co/portfolio",
+          "sourceFamily": "vc_portfolio",
+          "observedAt": "2026-12-05T21:30:00Z",
+          "publishedAt": null,
+          "expiresAt": "2027-03-05T21:30:00Z",
+          "isStale": false,
+          "reviewStatus": "reviewed",
+          "reuseStatus": "portfolio_discovery_only"
+        },
+        {
           "id": "ev_cmp_navana_profile",
           "predicate": "company_profile",
           "summary": "Navana.ai verified active in Mumbai (india_hq).",
@@ -3864,6 +4152,19 @@
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
+        },
+        {
+          "id": "ev_cmp_navana_discovery",
+          "predicate": "discovery_listing",
+          "summary": "Discovery lead: listed in the Antler portfolio (India, pre-seed). Listing is not a reuse grant; facts come from official sources.",
+          "sourceUrl": "https://www.antler.co/portfolio",
+          "sourceFamily": "vc_portfolio",
+          "observedAt": "2026-12-05T21:30:00Z",
+          "publishedAt": null,
+          "expiresAt": "2027-03-05T21:30:00Z",
+          "isStale": false,
+          "reviewStatus": "reviewed",
+          "reuseStatus": "portfolio_discovery_only"
         },
         {
           "id": "ev_cmp_navana_profile",
@@ -3982,6 +4283,19 @@
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
+        },
+        {
+          "id": "ev_cmp_neysa_discovery",
+          "predicate": "discovery_listing",
+          "summary": "Discovery lead: listed in the Z47 (formerly Matrix Partners India) portfolio page. Listing is not a reuse grant; facts come from official sources.",
+          "sourceUrl": "https://www.z47.com/portfolio/neysa",
+          "sourceFamily": "vc_portfolio",
+          "observedAt": "2026-12-05T21:30:00Z",
+          "publishedAt": null,
+          "expiresAt": "2027-03-05T21:30:00Z",
+          "isStale": false,
+          "reviewStatus": "reviewed",
+          "reuseStatus": "portfolio_discovery_only"
         },
         {
           "id": "ev_cmp_neysa_profile",
@@ -4103,6 +4417,19 @@
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
+        },
+        {
+          "id": "ev_cmp_neysa_discovery",
+          "predicate": "discovery_listing",
+          "summary": "Discovery lead: listed in the Z47 (formerly Matrix Partners India) portfolio page. Listing is not a reuse grant; facts come from official sources.",
+          "sourceUrl": "https://www.z47.com/portfolio/neysa",
+          "sourceFamily": "vc_portfolio",
+          "observedAt": "2026-12-05T21:30:00Z",
+          "publishedAt": null,
+          "expiresAt": "2027-03-05T21:30:00Z",
+          "isStale": false,
+          "reviewStatus": "reviewed",
+          "reuseStatus": "portfolio_discovery_only"
         },
         {
           "id": "ev_cmp_neysa_profile",
@@ -4452,6 +4779,19 @@
           "reuseStatus": "official_public_paraphrase"
         },
         {
+          "id": "ev_cmp_qure_discovery",
+          "predicate": "discovery_listing",
+          "summary": "Discovery lead: listed in the Peak XV Partners portfolio page. Listing is not a reuse grant; facts come from official sources.",
+          "sourceUrl": "https://www.peakxv.com/companies/qure-ai",
+          "sourceFamily": "vc_portfolio",
+          "observedAt": "2026-12-05T21:30:00Z",
+          "publishedAt": null,
+          "expiresAt": "2027-03-05T21:30:00Z",
+          "isStale": false,
+          "reviewStatus": "reviewed",
+          "reuseStatus": "portfolio_discovery_only"
+        },
+        {
           "id": "ev_cmp_qure_profile",
           "predicate": "company_profile",
           "summary": "Qure.ai verified active in Mumbai (india_hq).",
@@ -4570,6 +4910,19 @@
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
+        },
+        {
+          "id": "ev_cmp_qure_discovery",
+          "predicate": "discovery_listing",
+          "summary": "Discovery lead: listed in the Peak XV Partners portfolio page. Listing is not a reuse grant; facts come from official sources.",
+          "sourceUrl": "https://www.peakxv.com/companies/qure-ai",
+          "sourceFamily": "vc_portfolio",
+          "observedAt": "2026-12-05T21:30:00Z",
+          "publishedAt": null,
+          "expiresAt": "2027-03-05T21:30:00Z",
+          "isStale": false,
+          "reviewStatus": "reviewed",
+          "reuseStatus": "portfolio_discovery_only"
         },
         {
           "id": "ev_cmp_qure_profile",
@@ -4922,6 +5275,19 @@
           "reuseStatus": "official_public_paraphrase"
         },
         {
+          "id": "ev_cmp_saaslabs_discovery",
+          "predicate": "discovery_listing",
+          "summary": "Discovery lead: listed in the Peak XV Partners portfolio page. Listing is not a reuse grant; facts come from official sources.",
+          "sourceUrl": "https://www.peakxv.com/companies/saas-labs",
+          "sourceFamily": "vc_portfolio",
+          "observedAt": "2026-12-05T21:30:00Z",
+          "publishedAt": null,
+          "expiresAt": "2027-03-05T21:30:00Z",
+          "isStale": false,
+          "reviewStatus": "reviewed",
+          "reuseStatus": "portfolio_discovery_only"
+        },
+        {
           "id": "ev_cmp_saaslabs_profile",
           "predicate": "company_profile",
           "summary": "SaaS Labs verified active in Noida (india_team_and_hiring).",
@@ -5036,6 +5402,19 @@
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
+        },
+        {
+          "id": "ev_cmp_shortloop_discovery",
+          "predicate": "discovery_listing",
+          "summary": "Discovery lead: listed in the Y Combinator directory (W23). Listing is not a reuse grant; facts come from official sources.",
+          "sourceUrl": "https://www.ycombinator.com/companies/shortloop",
+          "sourceFamily": "yc_directory",
+          "observedAt": "2026-12-05T21:30:00Z",
+          "publishedAt": null,
+          "expiresAt": "2027-03-05T21:30:00Z",
+          "isStale": false,
+          "reviewStatus": "reviewed",
+          "reuseStatus": "portfolio_discovery_only"
         },
         {
           "id": "ev_cmp_shortloop_profile",
@@ -6085,6 +6464,19 @@
           "reuseStatus": "official_public_paraphrase"
         },
         {
+          "id": "ev_cmp_truefoundry_discovery",
+          "predicate": "discovery_listing",
+          "summary": "Discovery lead: listed in the Peak XV Partners portfolio page. Listing is not a reuse grant; facts come from official sources.",
+          "sourceUrl": "https://www.peakxv.com/companies/truefoundry-fka-deepl",
+          "sourceFamily": "vc_portfolio",
+          "observedAt": "2026-12-05T21:30:00Z",
+          "publishedAt": null,
+          "expiresAt": "2027-03-05T21:30:00Z",
+          "isStale": false,
+          "reviewStatus": "reviewed",
+          "reuseStatus": "portfolio_discovery_only"
+        },
+        {
           "id": "ev_cmp_truefoundry_profile",
           "predicate": "company_profile",
           "summary": "TrueFoundry verified active in Bengaluru (india_team_and_hiring).",
@@ -6203,6 +6595,19 @@
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
+        },
+        {
+          "id": "ev_cmp_truefoundry_discovery",
+          "predicate": "discovery_listing",
+          "summary": "Discovery lead: listed in the Peak XV Partners portfolio page. Listing is not a reuse grant; facts come from official sources.",
+          "sourceUrl": "https://www.peakxv.com/companies/truefoundry-fka-deepl",
+          "sourceFamily": "vc_portfolio",
+          "observedAt": "2026-12-05T21:30:00Z",
+          "publishedAt": null,
+          "expiresAt": "2027-03-05T21:30:00Z",
+          "isStale": false,
+          "reviewStatus": "reviewed",
+          "reuseStatus": "portfolio_discovery_only"
         },
         {
           "id": "ev_cmp_truefoundry_profile",

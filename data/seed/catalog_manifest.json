@@ -1,24 +1,25 @@
 {
-  "release_id": "rel_20261205_60a83bf3",
-  "generated_at": "2026-12-05T21:15:18Z",
+  "release_id": "rel_20261205_e78b9a6f",
+  "generated_at": "2026-12-05T21:17:37Z",
   "importer_version": "0.3.0",
   "file_sha256": {
-    "companies.csv": "349ec8c68653ff6bf9975933c881ec07076b94e1519754c88a309fa46813f912",
+    "companies.csv": "e2c04d8015c461003c1a6578f877d5b7eb6a9911947a207a65572afbf012fc3c",
     "founders.csv": "6b4eb57f717ab81f65ae6eabf9293008ebf8a95fb74a7ac20cea6a59bbc4fa43",
     "affiliations.csv": "ab0b5d01e7e32d84df10516ac377d7fc9275966b2dcbfbdd178ceb47a8b16ae5",
-    "evidence.csv": "72574c782ff567ca34f6f92d40ab0ff59dd51a4b31813f38412b0f0ac427531f",
+    "evidence.csv": "27aa9cadaec2f657c7c99859fc1dc63a4f4a5b8ff2b73787e0127e340dc95dcf",
     "signals.csv": "9fd0361928edcd703c816408bb1d45f28b27dc17502ece302d18fdf5815e6a34"
   },
   "counts": {
     "companies": 30,
     "founders": 54,
     "affiliations": 54,
-    "evidence": 168,
+    "evidence": 185,
     "signals": 30
   },
   "rejected_count": 0,
   "source_families": [
     "company_official",
+    "vc_portfolio",
     "yc_directory"
   ],
   "cities": [
