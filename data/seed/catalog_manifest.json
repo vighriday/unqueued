@@ -1,13 +1,13 @@
 {
-  "release_id": "rel_20261205_928fb9c0",
-  "generated_at": "2026-12-05T16:40:34Z",
+  "release_id": "rel_20261205_60a83bf3",
+  "generated_at": "2026-12-05T21:15:18Z",
   "importer_version": "0.3.0",
   "file_sha256": {
-    "companies.csv": "13a9e864abf40bc5c059922a00f6b28e326559f1c97962d1bd178771dee01749",
-    "founders.csv": "bbed807f9d8c2ad37861d5ab9e47cc99753efb1ac0971f3a84e8119e31590897",
-    "affiliations.csv": "d9fe3fd6dfce7c704ead2da3a330c52dd5f8a55bdb9ad688adb2ab5a50fe56d9",
-    "evidence.csv": "95583d723cc9210756988c5e0ead71e2893ddab8dee8d1c05d4922427ddf1d32",
-    "signals.csv": "9ca50217831beae72132f3fdf7939f0f85b6f081b206059b419dc501776ab8cd"
+    "companies.csv": "349ec8c68653ff6bf9975933c881ec07076b94e1519754c88a309fa46813f912",
+    "founders.csv": "6b4eb57f717ab81f65ae6eabf9293008ebf8a95fb74a7ac20cea6a59bbc4fa43",
+    "affiliations.csv": "ab0b5d01e7e32d84df10516ac377d7fc9275966b2dcbfbdd178ceb47a8b16ae5",
+    "evidence.csv": "72574c782ff567ca34f6f92d40ab0ff59dd51a4b31813f38412b0f0ac427531f",
+    "signals.csv": "9fd0361928edcd703c816408bb1d45f28b27dc17502ece302d18fdf5815e6a34"
   },
   "counts": {
     "companies": 30,
@@ -19,7 +19,6 @@
   "rejected_count": 0,
   "source_families": [
     "company_official",
-    "vc_portfolio",
     "yc_directory"
   ],
   "cities": [

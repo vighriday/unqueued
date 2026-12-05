@@ -13,6 +13,7 @@ import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 import numpy as np
 
@@ -41,6 +42,37 @@ VALID_REUSE_STATUS = {
     "open_license",
     "restricted",
 }
+VALID_SOURCE_FAMILIES = {"company_official", "vc_portfolio", "yc_directory"}
+# Company-designated applicant tracking systems count as official company sources.
+COMPANY_ATS_HOSTS = frozenset(
+    {"jobs.ashbyhq.com", "jobs.lever.co", "boards.greenhouse.io", "job-boards.greenhouse.io"}
+)
+YC_HOSTS = frozenset({"ycombinator.com"})
+VC_PORTFOLIO_HOSTS = frozenset(
+    {
+        "blume.vc",
+        "peakxv.com",
+        "antler.co",
+        "accel.com",
+        "elevationcapital.com",
+        "lsvp.com",
+        "kalaari.com",
+        "stellarisvp.com",
+        "chiratae.com",
+        "z47.com",
+        "primevp.in",
+        "together.fund",
+        "3one4capital.com",
+        "sequoiacap.com",
+        "matrixpartners.in",
+        "nexusvp.com",
+        "lightspeedindia.com",
+        "speciale.vc",
+        "100x.vc",
+        "iancapital.in",
+    }
+)
+DISCOVERY_PREDICATE = "discovery_listing"
 VALID_SIGNAL_KINDS = {
     "open_role",
     "hiring_signal",
@@ -143,6 +175,29 @@ def _valid_iso(raw: str) -> bool:
         return False
 
 
+def _host_within(host: str, domains: set[str] | frozenset[str]) -> bool:
+    return any(host == d or host.endswith("." + d) for d in domains)
+
+
+def source_family_mismatch(family: str, url: str, company_domains: set[str]) -> str | None:
+    """Return a reason when ``source_family`` does not describe the host of ``source_url``.
+
+    The family records where the evidence itself was read, not how the company was found;
+    discovery provenance gets its own ``discovery_listing`` evidence row.
+    """
+    host = (urlparse(url).hostname or "").lower()
+    if family not in VALID_SOURCE_FAMILIES:
+        return f"Unknown source_family '{family}'."
+    if family == "company_official":
+        if _host_within(host, company_domains) or host in COMPANY_ATS_HOSTS:
+            return None
+        return f"company_official source '{host}' is not on the company domain or a known ATS."
+    allowed = YC_HOSTS if family == "yc_directory" else VC_PORTFOLIO_HOSTS
+    if _host_within(host, allowed):
+        return None
+    return f"{family} source '{host}' is not a recognised {family.replace('_', ' ')} host."
+
+
 def _has_email_literal(row: dict[str, str]) -> str | None:
     for col, val in row.items():
         if val and EMAIL_RE.search(val):
@@ -175,6 +230,7 @@ def validate_seed_directory(seed_dir: Path) -> tuple[dict[str, list[dict[str, An
     # 1. Companies
     company_ids: set[str] = set()
     seen_domains: set[str] = set()
+    company_domain: dict[str, str] = {}
     for idx, row in enumerate(_read_csv(seed_dir / "companies.csv"), start=2):
         cid = row.get("id", "").strip()
         if pii_err := _has_email_literal(row):
@@ -202,6 +258,7 @@ def validate_seed_directory(seed_dir: Path) -> tuple[dict[str, list[dict[str, An
 
         company_ids.add(cid)
         seen_domains.add(domain)
+        company_domain[cid] = domain
         accepted["companies"].append(
             {
                 "id": cid,
@@ -234,6 +291,8 @@ def validate_seed_directory(seed_dir: Path) -> tuple[dict[str, list[dict[str, An
 
     # 3. Affiliations
     aff_ids: set[str] = set()
+    aff_company: dict[str, str] = {}
+    founder_companies: dict[str, set[str]] = {}
     current_pairs: set[tuple[str, str]] = set()
     for idx, row in enumerate(_read_csv(seed_dir / "affiliations.csv"), start=2):
         aid = row.get("id", "").strip()
@@ -272,6 +331,8 @@ def validate_seed_directory(seed_dir: Path) -> tuple[dict[str, list[dict[str, An
             continue
 
         aff_ids.add(aid)
+        aff_company[aid] = cid
+        founder_companies.setdefault(fid, set()).add(cid)
         accepted["affiliations"].append(
             {
                 "id": aid,
@@ -286,6 +347,20 @@ def validate_seed_directory(seed_dir: Path) -> tuple[dict[str, list[dict[str, An
     # Pre-read signals IDs so signal-subject evidence validates cleanly, then cross-check signals.
     raw_signals = _read_csv(seed_dir / "signals.csv")
     candidate_signal_ids = {r.get("id", "").strip() for r in raw_signals if r.get("id", "").strip()}
+    signal_company = {
+        r.get("id", "").strip(): r.get("company_id", "").strip() for r in raw_signals
+    }
+
+    def subject_company_domains(stype: str, sid: str) -> set[str]:
+        if stype == "company":
+            cids = {sid}
+        elif stype == "affiliation":
+            cids = {aff_company.get(sid, "")}
+        elif stype == "signal":
+            cids = {signal_company.get(sid, "")}
+        else:
+            cids = founder_companies.get(sid, set())
+        return {company_domain[c] for c in cids if c in company_domain}
 
     # 4. Evidence
     ev_ids: set[str] = set()
@@ -332,6 +407,20 @@ def validate_seed_directory(seed_dir: Path) -> tuple[dict[str, list[dict[str, An
         if rev_st not in VALID_REVIEW_STATUS or reuse_st not in VALID_REUSE_STATUS:
             reject("evidence", idx, eid, "INVALID_STATUS", "Invalid review_status or reuse_status.")
             continue
+        family = row.get("source_family", "").strip()
+        if family_err := source_family_mismatch(family, url, subject_company_domains(stype, sid)):
+            reject("evidence", idx, eid, "SOURCE_FAMILY_MISMATCH", family_err)
+            continue
+        predicate = row.get("predicate", "").strip()
+        if predicate == DISCOVERY_PREDICATE and (stype != "company" or family == "company_official"):
+            reject(
+                "evidence",
+                idx,
+                eid,
+                "INVALID_DISCOVERY_LISTING",
+                "discovery_listing rows must target a company and cite a portfolio or directory.",
+            )
+            continue
         if not _valid_iso(obs) or (pub and not _valid_iso(pub)) or (exp and not _valid_iso(exp)):
             reject("evidence", idx, eid, "INVALID_TIMESTAMP", "Invalid ISO-8601 timestamp field.")
             continue
@@ -348,10 +437,10 @@ def validate_seed_directory(seed_dir: Path) -> tuple[dict[str, list[dict[str, An
                 "id": eid,
                 "subject_type": stype,
                 "subject_id": sid,
-                "predicate": row.get("predicate", "").strip(),
+                "predicate": predicate,
                 "value_json": json.dumps(val_obj),
                 "source_url": url,
-                "source_family": row.get("source_family", "").strip(),
+                "source_family": family,
                 "observed_at": obs,
                 "published_at": pub,
                 "expires_at": exp,
@@ -544,7 +633,9 @@ def write_manifest(
     file_hashes: dict[str, str] = {}
     combined = hashlib.sha256()
     for name in csv_names:
-        digest = hashlib.sha256((seed_dir / name).read_bytes()).hexdigest()
+        # Hash LF-normalised bytes so Windows (CRLF checkout) and Linux builds agree.
+        raw = (seed_dir / name).read_bytes().replace(b"\r\n", b"\n")
+        digest = hashlib.sha256(raw).hexdigest()
         file_hashes[name] = digest
         combined.update(digest.encode("ascii"))
 
@@ -572,7 +663,12 @@ def write_manifest(
         except Exception:
             existing_audit = {}
 
-    release_id = f"rel_{datetime.now(UTC).strftime('%Y%m%d')}_{combined.hexdigest()[:8]}"
+    # Content-addressed release: the date is the newest observation in the data, never the
+    # build clock, so rebuilding identical CSVs on any machine or day yields the same release.
+    latest_observed = max(
+        (ev["observed_at"] for ev in accepted["evidence"]), default="1970-01-01T00:00:00Z"
+    )
+    release_id = f"rel_{latest_observed[:10].replace('-', '')}_{combined.hexdigest()[:8]}"
     manifest = {
         "release_id": release_id,
         "generated_at": datetime.now(UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
@@ -585,7 +681,7 @@ def write_manifest(
         "license_terms_reviewed": True,
         "contact_audit_summary": existing_audit,
     }
-    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
     return release_id
 
 
@@ -605,7 +701,7 @@ def export_static_snapshot(settings: Settings, output_path: Path) -> None:
         "dossiers": dossiers,
     }
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    output_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -636,7 +732,9 @@ def main(argv: list[str] | None = None) -> int:
 
     if not args.check_only:
         DEFAULT_REJECTED_PATH.parent.mkdir(parents=True, exist_ok=True)
-        DEFAULT_REJECTED_PATH.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        DEFAULT_REJECTED_PATH.write_text(
+            json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n"
+        )
 
     print(
         f"Catalog validation: companies={len(accepted['companies'])}, "

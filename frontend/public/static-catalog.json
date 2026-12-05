@@ -1,10 +1,10 @@
 {
   "static_replay": true,
-  "generated_at": "2026-12-05T16:38:18Z",
-  "catalogRelease": "rel_20261205_928fb9c0",
+  "generated_at": "2026-12-05T21:15:18Z",
+  "catalogRelease": "rel_20261205_60a83bf3",
   "stats": {
-    "catalogRelease": "rel_20261205_928fb9c0",
-    "generatedAt": "2026-12-05T16:38:18Z",
+    "catalogRelease": "rel_20261205_60a83bf3",
+    "generatedAt": "2026-12-05T21:15:18Z",
     "counts": {
       "companies": 30,
       "founders": 54,
@@ -13,9 +13,8 @@
       "signals": 30
     },
     "sourceFamilies": {
-      "company_official": 115,
-      "vc_portfolio": 34,
-      "yc_directory": 19
+      "company_official": 158,
+      "yc_directory": 10
     },
     "cities": {
       "Bengaluru": 10,
@@ -58,7 +57,7 @@
       "nonBengaluruCompanyShare": 0.667,
       "nonYcCompanyShare": 0.833,
       "distinctCities": 8,
-      "distinctSourceFamilies": 3
+      "distinctSourceFamilies": 2
     },
     "contactAuditSummary": {
       "isMeasured": true,
@@ -144,26 +143,26 @@
           "predicate": "founder_role",
           "summary": "Confirmed Prukalpa Sankar as Co-Founder at Atlan.",
           "sourceUrl": "https://atlan.com/about/",
-          "sourceFamily": "vc_portfolio",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_cmp_atlan_profile",
           "predicate": "company_profile",
           "summary": "Atlan verified active in New Delhi (india_team_and_hiring).",
           "sourceUrl": "https://atlan.com/about/",
-          "sourceFamily": "vc_portfolio",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_sig_atlan_1",
@@ -192,6 +191,7 @@
             "data-engineering"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_atlan_1"
@@ -263,26 +263,26 @@
           "predicate": "founder_role",
           "summary": "Confirmed Varun Banka as Co-Founder at Atlan.",
           "sourceUrl": "https://atlan.com/about/",
-          "sourceFamily": "vc_portfolio",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_cmp_atlan_profile",
           "predicate": "company_profile",
           "summary": "Atlan verified active in New Delhi (india_team_and_hiring).",
           "sourceUrl": "https://atlan.com/about/",
-          "sourceFamily": "vc_portfolio",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_sig_atlan_1",
@@ -311,6 +311,7 @@
             "data-engineering"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_atlan_1"
@@ -428,6 +429,7 @@
             "react"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_bitscale_1"
@@ -545,6 +547,7 @@
             "react"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_bitscale_1"
@@ -613,26 +616,26 @@
           "predicate": "founder_role",
           "summary": "Confirmed Nilotpal Chanda as Co-Founder & CBO at Bluecopa.",
           "sourceUrl": "https://www.bluecopa.com/about",
-          "sourceFamily": "vc_portfolio",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_cmp_bluecopa_profile",
           "predicate": "company_profile",
           "summary": "Bluecopa verified active in Hyderabad (india_hq).",
           "sourceUrl": "https://www.bluecopa.com/about",
-          "sourceFamily": "vc_portfolio",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_sig_bluecopa_1",
@@ -661,6 +664,7 @@
             "data-engineering"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_bluecopa_1"
@@ -732,26 +736,26 @@
           "predicate": "founder_role",
           "summary": "Confirmed Satya Prakash Buddhavarapu as Co-Founder & CEO at Bluecopa.",
           "sourceUrl": "https://www.bluecopa.com/about",
-          "sourceFamily": "vc_portfolio",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_cmp_bluecopa_profile",
           "predicate": "company_profile",
           "summary": "Bluecopa verified active in Hyderabad (india_hq).",
           "sourceUrl": "https://www.bluecopa.com/about",
-          "sourceFamily": "vc_portfolio",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_sig_bluecopa_1",
@@ -780,6 +784,7 @@
             "data-engineering"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_bluecopa_1"
@@ -846,26 +851,26 @@
           "predicate": "founder_role",
           "summary": "Confirmed Ishan Sharma as Co-Founder at Cardboard.",
           "sourceUrl": "https://www.cardboard.ai/",
-          "sourceFamily": "yc_directory",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_cmp_cardboard_profile",
           "predicate": "company_profile",
           "summary": "Cardboard verified active in Bengaluru (india_hq).",
           "sourceUrl": "https://www.cardboard.ai/",
-          "sourceFamily": "yc_directory",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_sig_cardboard_1",
@@ -894,6 +899,7 @@
             "python"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_cardboard_1"
@@ -961,26 +967,26 @@
           "predicate": "founder_role",
           "summary": "Confirmed Saksham Aggarwal as Co-Founder at Cardboard.",
           "sourceUrl": "https://www.cardboard.ai/",
-          "sourceFamily": "yc_directory",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_cmp_cardboard_profile",
           "predicate": "company_profile",
           "summary": "Cardboard verified active in Bengaluru (india_hq).",
           "sourceUrl": "https://www.cardboard.ai/",
-          "sourceFamily": "yc_directory",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_sig_cardboard_1",
@@ -1009,6 +1015,7 @@
             "python"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_cardboard_1"
@@ -1127,6 +1134,7 @@
             "fintech"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_cashflo_1"
@@ -1243,6 +1251,7 @@
             "fintech"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_cashflo_1"
@@ -1358,6 +1367,7 @@
             "linux"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_coedge_1"
@@ -1473,6 +1483,7 @@
             "llms"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_composio_1"
@@ -1542,26 +1553,26 @@
           "predicate": "founder_role",
           "summary": "Confirmed Khushboo Shrivastava as Co-Founder & CEO at Coulomb AI.",
           "sourceUrl": "https://www.coulomb.ai/",
-          "sourceFamily": "yc_directory",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_cmp_coulomb_profile",
           "predicate": "company_profile",
           "summary": "Coulomb AI verified active in Bengaluru (india_r_and_d).",
           "sourceUrl": "https://www.coulomb.ai/",
-          "sourceFamily": "yc_directory",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_sig_coulomb_1",
@@ -1589,6 +1600,7 @@
             "data-engineering"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_coulomb_1"
@@ -1658,26 +1670,26 @@
           "predicate": "founder_role",
           "summary": "Confirmed Santanu Mondal as Co-Founder & CTO at Coulomb AI.",
           "sourceUrl": "https://www.coulomb.ai/",
-          "sourceFamily": "yc_directory",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_cmp_coulomb_profile",
           "predicate": "company_profile",
           "summary": "Coulomb AI verified active in Bengaluru (india_r_and_d).",
           "sourceUrl": "https://www.coulomb.ai/",
-          "sourceFamily": "yc_directory",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_sig_coulomb_1",
@@ -1705,6 +1717,7 @@
             "data-engineering"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_coulomb_1"
@@ -1772,26 +1785,26 @@
           "predicate": "founder_role",
           "summary": "Confirmed Ayush Agarwal as Co-Founder & CPTO at Dodo Payments.",
           "sourceUrl": "https://dodopayments.com/about",
-          "sourceFamily": "vc_portfolio",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_cmp_dodopayments_profile",
           "predicate": "company_profile",
           "summary": "Dodo Payments verified active in Bengaluru (india_hq).",
           "sourceUrl": "https://dodopayments.com/about",
-          "sourceFamily": "vc_portfolio",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_sig_dodopayments_1",
@@ -1820,6 +1833,7 @@
             "fintech"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_dodopayments_1"
@@ -1887,26 +1901,26 @@
           "predicate": "founder_role",
           "summary": "Confirmed Rishabh Goel as Co-Founder & CEO at Dodo Payments.",
           "sourceUrl": "https://dodopayments.com/about",
-          "sourceFamily": "vc_portfolio",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_cmp_dodopayments_profile",
           "predicate": "company_profile",
           "summary": "Dodo Payments verified active in Bengaluru (india_hq).",
           "sourceUrl": "https://dodopayments.com/about",
-          "sourceFamily": "vc_portfolio",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_sig_dodopayments_1",
@@ -1935,6 +1949,7 @@
             "fintech"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_dodopayments_1"
@@ -2002,26 +2017,26 @@
           "predicate": "founder_role",
           "summary": "Confirmed Keshav Reddy as Founder at Equal.",
           "sourceUrl": "https://www.equal.in/common/team/",
-          "sourceFamily": "vc_portfolio",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_cmp_equal_profile",
           "predicate": "company_profile",
           "summary": "Equal verified active in Hyderabad (india_hq).",
           "sourceUrl": "https://www.equal.in/common/team/",
-          "sourceFamily": "vc_portfolio",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_sig_equal_1",
@@ -2049,6 +2064,7 @@
             "security"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_equal_1"
@@ -2115,26 +2131,26 @@
           "predicate": "founder_role",
           "summary": "Confirmed Rajeev Ranjan as Co-Founder at Equal.",
           "sourceUrl": "https://www.equal.in/common/team/",
-          "sourceFamily": "vc_portfolio",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_cmp_equal_profile",
           "predicate": "company_profile",
           "summary": "Equal verified active in Hyderabad (india_hq).",
           "sourceUrl": "https://www.equal.in/common/team/",
-          "sourceFamily": "vc_portfolio",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_sig_equal_1",
@@ -2162,6 +2178,7 @@
             "security"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_equal_1"
@@ -2277,6 +2294,7 @@
             "react"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_everstage_1"
@@ -2393,6 +2411,7 @@
             "react"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_everstage_1"
@@ -2460,26 +2479,26 @@
           "predicate": "founder_role",
           "summary": "Confirmed Raghavendran Viswanathan as Founder & CEO at Freightify.",
           "sourceUrl": "https://www.freightify.com/about-us",
-          "sourceFamily": "vc_portfolio",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_cmp_freightify_profile",
           "predicate": "company_profile",
           "summary": "Freightify verified active in Chennai (india_team_and_hiring).",
           "sourceUrl": "https://www.freightify.com/about-us",
-          "sourceFamily": "vc_portfolio",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_sig_freightify_1",
@@ -2507,6 +2526,7 @@
             "apis"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_freightify_1"
@@ -2574,26 +2594,26 @@
           "predicate": "founder_role",
           "summary": "Confirmed Shivali Sugand as Co-Founder at GreenGrahi.",
           "sourceUrl": "https://www.greengrahi.com/",
-          "sourceFamily": "vc_portfolio",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_cmp_greengrahi_profile",
           "predicate": "company_profile",
           "summary": "GreenGrahi verified active in New Delhi (india_hq).",
           "sourceUrl": "https://www.greengrahi.com/",
-          "sourceFamily": "vc_portfolio",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_sig_greengrahi_1",
@@ -2621,6 +2641,7 @@
             "data-engineering"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_greengrahi_1"
@@ -2688,26 +2709,26 @@
           "predicate": "founder_role",
           "summary": "Confirmed Siddharth Sharma as Co-Founder at GreenGrahi.",
           "sourceUrl": "https://www.greengrahi.com/",
-          "sourceFamily": "vc_portfolio",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_cmp_greengrahi_profile",
           "predicate": "company_profile",
           "summary": "GreenGrahi verified active in New Delhi (india_hq).",
           "sourceUrl": "https://www.greengrahi.com/",
-          "sourceFamily": "vc_portfolio",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_sig_greengrahi_1",
@@ -2735,6 +2756,7 @@
             "data-engineering"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_greengrahi_1"
@@ -2801,26 +2823,26 @@
           "predicate": "founder_role",
           "summary": "Confirmed Deepak Bhatia as Co-Founder at HouseEazy.",
           "sourceUrl": "https://www.houseeazy.com/about-us",
-          "sourceFamily": "vc_portfolio",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_cmp_houseeazy_profile",
           "predicate": "company_profile",
           "summary": "HouseEazy verified active in Noida (india_hq).",
           "sourceUrl": "https://www.houseeazy.com/about-us",
-          "sourceFamily": "vc_portfolio",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_sig_houseeazy_1",
@@ -2848,6 +2870,7 @@
             "typescript"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_houseeazy_1"
@@ -2914,26 +2937,26 @@
           "predicate": "founder_role",
           "summary": "Confirmed Tarun Sainani as Co-Founder at HouseEazy.",
           "sourceUrl": "https://www.houseeazy.com/about-us",
-          "sourceFamily": "vc_portfolio",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_cmp_houseeazy_profile",
           "predicate": "company_profile",
           "summary": "HouseEazy verified active in Noida (india_hq).",
           "sourceUrl": "https://www.houseeazy.com/about-us",
-          "sourceFamily": "vc_portfolio",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_sig_houseeazy_1",
@@ -2961,6 +2984,7 @@
             "typescript"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_houseeazy_1"
@@ -3014,7 +3038,7 @@
           "predicate": "contact_category",
           "summary": "Sanitized contact observation: unresolved (DNS: valid_mx)",
           "sourceUrl": "https://www.ycombinator.com/companies/infer/jobs",
-          "sourceFamily": "company_official",
+          "sourceFamily": "yc_directory",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-01-04T16:20:00Z",
@@ -3075,6 +3099,7 @@
             "llms"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_infer_1"
@@ -3129,7 +3154,7 @@
           "predicate": "contact_category",
           "summary": "Sanitized contact observation: published_named (DNS: valid_mx)",
           "sourceUrl": "https://www.ycombinator.com/companies/infer/jobs",
-          "sourceFamily": "company_official",
+          "sourceFamily": "yc_directory",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-01-04T16:20:00Z",
@@ -3190,6 +3215,7 @@
             "llms"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_infer_1"
@@ -3256,26 +3282,26 @@
           "predicate": "founder_role",
           "summary": "Confirmed Lakshya Gupta as Co-Founder at Lab0.",
           "sourceUrl": "https://lab0.ai/about",
-          "sourceFamily": "yc_directory",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_cmp_lab0_profile",
           "predicate": "company_profile",
           "summary": "Lab0 verified active in Bengaluru (india_hq).",
           "sourceUrl": "https://lab0.ai/about",
-          "sourceFamily": "yc_directory",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_sig_lab0_1",
@@ -3303,6 +3329,7 @@
             "llms"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_lab0_1"
@@ -3370,26 +3397,26 @@
           "predicate": "founder_role",
           "summary": "Confirmed Onkar Borade as Co-Founder at Lab0.",
           "sourceUrl": "https://lab0.ai/about",
-          "sourceFamily": "yc_directory",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_cmp_lab0_profile",
           "predicate": "company_profile",
           "summary": "Lab0 verified active in Bengaluru (india_hq).",
           "sourceUrl": "https://lab0.ai/about",
-          "sourceFamily": "yc_directory",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_sig_lab0_1",
@@ -3417,6 +3444,7 @@
             "llms"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_lab0_1"
@@ -3531,6 +3559,7 @@
             "cloud-infrastructure"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_lentra_1"
@@ -3645,6 +3674,7 @@
             "cloud-infrastructure"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_lentra_1"
@@ -3712,26 +3742,26 @@
           "predicate": "founder_role",
           "summary": "Confirmed Jai Nanavati as Co-Founder & CTO at Navana.ai.",
           "sourceUrl": "https://navana.ai/",
-          "sourceFamily": "vc_portfolio",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_cmp_navana_profile",
           "predicate": "company_profile",
           "summary": "Navana.ai verified active in Mumbai (india_hq).",
           "sourceUrl": "https://navana.ai/",
-          "sourceFamily": "vc_portfolio",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_sig_navana_1",
@@ -3759,6 +3789,7 @@
             "pytorch"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_navana_1"
@@ -3826,26 +3857,26 @@
           "predicate": "founder_role",
           "summary": "Confirmed Raoul Nanavati as Co-Founder & CEO at Navana.ai.",
           "sourceUrl": "https://navana.ai/",
-          "sourceFamily": "vc_portfolio",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_cmp_navana_profile",
           "predicate": "company_profile",
           "summary": "Navana.ai verified active in Mumbai (india_hq).",
           "sourceUrl": "https://navana.ai/",
-          "sourceFamily": "vc_portfolio",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_sig_navana_1",
@@ -3873,6 +3904,7 @@
             "pytorch"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_navana_1"
@@ -3943,26 +3975,26 @@
           "predicate": "founder_role",
           "summary": "Confirmed Anindya Das as Co-Founder & CTO at Neysa.",
           "sourceUrl": "https://neysa.ai/about-us/",
-          "sourceFamily": "vc_portfolio",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_cmp_neysa_profile",
           "predicate": "company_profile",
           "summary": "Neysa verified active in Mumbai (india_hq).",
           "sourceUrl": "https://neysa.ai/about-us/",
-          "sourceFamily": "vc_portfolio",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_sig_neysa_1",
@@ -3991,6 +4023,7 @@
             "devops"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_neysa_1"
@@ -4063,26 +4096,26 @@
           "predicate": "founder_role",
           "summary": "Confirmed Sharad Sanghi as Co-Founder & CEO at Neysa.",
           "sourceUrl": "https://neysa.ai/about-us/",
-          "sourceFamily": "vc_portfolio",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_cmp_neysa_profile",
           "predicate": "company_profile",
           "summary": "Neysa verified active in Mumbai (india_hq).",
           "sourceUrl": "https://neysa.ai/about-us/",
-          "sourceFamily": "vc_portfolio",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_sig_neysa_1",
@@ -4111,6 +4144,7 @@
             "devops"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_neysa_1"
@@ -4226,6 +4260,7 @@
             "llmops"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_portkey_1"
@@ -4341,6 +4376,7 @@
             "llmops"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_portkey_1"
@@ -4407,26 +4443,26 @@
           "predicate": "founder_role",
           "summary": "Confirmed Pooja Rao as Co-Founder & Head of R&D at Qure.ai.",
           "sourceUrl": "https://www.qure.ai/about-us",
-          "sourceFamily": "vc_portfolio",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_cmp_qure_profile",
           "predicate": "company_profile",
           "summary": "Qure.ai verified active in Mumbai (india_hq).",
           "sourceUrl": "https://www.qure.ai/about-us",
-          "sourceFamily": "vc_portfolio",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_sig_qure_1",
@@ -4454,6 +4490,7 @@
             "pytorch"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_qure_1"
@@ -4526,26 +4563,26 @@
           "predicate": "founder_role",
           "summary": "Confirmed Prashant Warier as Co-Founder & CEO at Qure.ai.",
           "sourceUrl": "https://www.qure.ai/about-us",
-          "sourceFamily": "vc_portfolio",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_cmp_qure_profile",
           "predicate": "company_profile",
           "summary": "Qure.ai verified active in Mumbai (india_hq).",
           "sourceUrl": "https://www.qure.ai/about-us",
-          "sourceFamily": "vc_portfolio",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_sig_qure_1",
@@ -4573,6 +4610,7 @@
             "pytorch"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_qure_1"
@@ -4689,6 +4727,7 @@
             "llms"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_rocketlane_1"
@@ -4806,6 +4845,7 @@
             "llms"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_rocketlane_1"
@@ -4873,26 +4913,26 @@
           "predicate": "founder_role",
           "summary": "Confirmed Gaurav Sharma as Founder & CEO at SaaS Labs.",
           "sourceUrl": "https://www.saaslabs.co/about",
-          "sourceFamily": "vc_portfolio",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_cmp_saaslabs_profile",
           "predicate": "company_profile",
           "summary": "SaaS Labs verified active in Noida (india_team_and_hiring).",
           "sourceUrl": "https://www.saaslabs.co/about",
-          "sourceFamily": "vc_portfolio",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_sig_saaslabs_1",
@@ -4921,6 +4961,7 @@
             "webrtc"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_saaslabs_1"
@@ -4988,26 +5029,26 @@
           "predicate": "founder_role",
           "summary": "Confirmed Vishnu Vinjam as Co-Founder & CEO at ShortLoop.",
           "sourceUrl": "https://shortloop.ai/contact",
-          "sourceFamily": "yc_directory",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_cmp_shortloop_profile",
           "predicate": "company_profile",
           "summary": "ShortLoop verified active in Bengaluru (india_hq).",
           "sourceUrl": "https://shortloop.ai/contact",
-          "sourceFamily": "yc_directory",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_sig_shortloop_1",
@@ -5036,6 +5077,7 @@
             "fastapi"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_shortloop_1"
@@ -5151,6 +5193,7 @@
             "webrtc"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_smallest_1"
@@ -5266,6 +5309,7 @@
             "webrtc"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_smallest_1"
@@ -5380,6 +5424,7 @@
             "python"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_spendflo_1"
@@ -5494,6 +5539,7 @@
             "python"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_spendflo_1"
@@ -5608,6 +5654,7 @@
             "fastapi"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_squadstack_1"
@@ -5723,6 +5770,7 @@
             "fastapi"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_squadstack_1"
@@ -5841,6 +5889,7 @@
             "kubernetes"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_superops_1"
@@ -5955,6 +6004,7 @@
             "kubernetes"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_superops_1"
@@ -6026,26 +6076,26 @@
           "predicate": "founder_role",
           "summary": "Confirmed Abhishek Choudhary as Co-Founder & CTO at TrueFoundry.",
           "sourceUrl": "https://www.truefoundry.com/",
-          "sourceFamily": "vc_portfolio",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_cmp_truefoundry_profile",
           "predicate": "company_profile",
           "summary": "TrueFoundry verified active in Bengaluru (india_team_and_hiring).",
           "sourceUrl": "https://www.truefoundry.com/",
-          "sourceFamily": "vc_portfolio",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_sig_truefoundry_1",
@@ -6074,6 +6124,7 @@
             "llmops"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_truefoundry_1"
@@ -6145,26 +6196,26 @@
           "predicate": "founder_role",
           "summary": "Confirmed Nikunj Bajaj as Co-Founder & CEO at TrueFoundry.",
           "sourceUrl": "https://www.truefoundry.com/",
-          "sourceFamily": "vc_portfolio",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_cmp_truefoundry_profile",
           "predicate": "company_profile",
           "summary": "TrueFoundry verified active in Bengaluru (india_team_and_hiring).",
           "sourceUrl": "https://www.truefoundry.com/",
-          "sourceFamily": "vc_portfolio",
+          "sourceFamily": "company_official",
           "observedAt": "2026-12-05T16:20:00Z",
           "publishedAt": null,
           "expiresAt": "2027-03-05T16:20:00Z",
           "isStale": false,
           "reviewStatus": "reviewed",
-          "reuseStatus": "portfolio_discovery_only"
+          "reuseStatus": "official_public_paraphrase"
         },
         {
           "id": "ev_sig_truefoundry_1",
@@ -6193,6 +6244,7 @@
             "llmops"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_truefoundry_1"
@@ -6309,6 +6361,7 @@
             "node.js"
           ],
           "postedAt": null,
+          "observedAt": "2026-12-05T16:20:00Z",
           "expiresAt": "2026-12-19T16:20:00Z",
           "isStale": false,
           "evidenceId": "ev_sig_zuper_1"
