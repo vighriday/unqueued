@@ -11,6 +11,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.datastructures import MutableHeaders
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from backend.capture import ApprovalCaptureService
@@ -41,8 +42,71 @@ if not logger.handlers:
         format="%(asctime)s %(levelname)s %(name)s %(message)s",
     )
 
+# Strict same-origin policy for the SPA and JSON API. Google Fonts is the only third-party
+# origin; inline style attributes are required by React style props. The interactive
+# OpenAPI pages load their own CDN assets, so they are exempt from the CSP header only.
+CONTENT_SECURITY_POLICY = "; ".join(
+    [
+        "default-src 'self'",
+        "script-src 'self'",
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+        "font-src 'self' https://fonts.gstatic.com data:",
+        "img-src 'self' data: blob:",
+        "connect-src 'self'",
+        "worker-src 'self' blob:",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+        "frame-ancestors 'none'",
+    ]
+)
+CSP_EXEMPT_PATHS = ("/docs", "/redoc")
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+
+async def _guard_api_post(request: Request, cfg: Settings) -> AppError | None:
+    """Reject cross-origin mutations (no wildcard CORS) and oversized JSON bodies."""
+    origin = request.headers.get("origin")
+    if origin:
+        host_hdr = request.headers.get("host", "").strip()
+        same_origin = {f"http://{host_hdr}", f"https://{host_hdr}"} if host_hdr else set()
+        if origin.rstrip("/") not in set(cfg.allowed_origins) | same_origin:
+            return AppError(
+                status_code=403,
+                code="ORIGIN_NOT_ALLOWED",
+                message="Cross-origin POST request rejected.",
+            )
+
+    too_large = AppError(
+        status_code=413,
+        code="PAYLOAD_TOO_LARGE",
+        message=f"Request body exceeds maximum {cfg.max_json_bytes} bytes.",
+    )
+    content_len = request.headers.get("content-length")
+    if content_len and content_len.isdigit() and int(content_len) > cfg.max_json_bytes:
+        return too_large
+    # Chunked uploads carry no Content-Length, so the buffered body is measured as well.
+    if len(await request.body()) > cfg.max_json_bytes:
+        return too_large
+    return None
+
+
+def _apply_security_headers(path: str, headers: MutableHeaders) -> None:
+    headers["X-Content-Type-Options"] = "nosniff"
+    headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    headers["X-Frame-Options"] = "DENY"
+    headers["Cross-Origin-Opener-Policy"] = "same-origin"
+    headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=()"
+    if not path.startswith(CSP_EXEMPT_PATHS):
+        headers["Content-Security-Policy"] = CONTENT_SECURITY_POLICY
+    if path.startswith("/api/"):
+        headers.setdefault("Cache-Control", "no-store")
+    elif path.startswith("/assets/"):
+        # Vite emits content-hashed filenames, so assets are safe to cache indefinitely.
+        headers["Cache-Control"] = "public, max-age=31536000, immutable"
+
+
+def create_app(settings: Settings | None = None, spa_dist_dir: Path | None = None) -> FastAPI:
+    """Build the API; serve the SPA from ``spa_dist_dir`` or the first built dist found."""
     cfg = settings or Settings.from_env()
     catalog = CatalogStore(cfg)
     embeddings = FastEmbedRuntime(cfg)
@@ -70,47 +134,19 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         request.state.request_id = request_id
         t0 = time.perf_counter()
 
-        # Origin verification on POST mutations (no wildcard CORS)
+        rejection: AppError | None = None
         if request.method == "POST" and request.url.path.startswith("/api/"):
-            origin = request.headers.get("origin")
-            if origin:
-                norm_origin = origin.rstrip("/")
-                host_hdr = request.headers.get("host", "").strip()
-                same_origin_http = f"http://{host_hdr}" if host_hdr else ""
-                same_origin_https = f"https://{host_hdr}" if host_hdr else ""
-                allowed = set(cfg.allowed_origins) | {same_origin_http, same_origin_https}
-                if norm_origin not in allowed:
-                    err = AppError(
-                        status_code=403,
-                        code="ORIGIN_NOT_ALLOWED",
-                        message="Cross-origin POST request rejected.",
-                    )
-                    return JSONResponse(status_code=403, content=err.to_payload(request_id))
+            rejection = await _guard_api_post(request, cfg)
 
-            # Body size guard (<= 64 KB)
-            content_len = request.headers.get("content-length")
-            if content_len and content_len.isdigit() and int(content_len) > cfg.max_json_bytes:
-                err = AppError(
-                    status_code=413,
-                    code="PAYLOAD_TOO_LARGE",
-                    message=f"Request body exceeds maximum {cfg.max_json_bytes} bytes.",
-                )
-                return JSONResponse(status_code=413, content=err.to_payload(request_id))
-
-            raw_body = await request.body()
-            if len(raw_body) > cfg.max_json_bytes:
-                err = AppError(
-                    status_code=413,
-                    code="PAYLOAD_TOO_LARGE",
-                    message=f"Request body exceeds maximum {cfg.max_json_bytes} bytes.",
-                )
-                return JSONResponse(status_code=413, content=err.to_payload(request_id))
-
-        response = await call_next(request)
+        if rejection is not None:
+            response = JSONResponse(
+                status_code=rejection.status_code, content=rejection.to_payload(request_id)
+            )
+        else:
+            response = await call_next(request)
         latency_ms = round((time.perf_counter() - t0) * 1000, 2)
         response.headers["X-Request-ID"] = request_id
-        response.headers["X-Content-Type-Options"] = "nosniff"
-        response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        _apply_security_headers(request.url.path, response.headers)
 
         logger.info(
             "request_id=%s method=%s path=%s status=%s latency_ms=%s release=%s",
@@ -245,39 +281,45 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return capture_svc.verify_and_capture(req, active_catalog_release=release)
 
     # Mount built SPA if present (frontend/dist or web/dist)
-    for dist_candidate in (ROOT_DIR / "frontend" / "dist", ROOT_DIR / "web" / "dist"):
-        index_html = dist_candidate / "index.html"
-        if index_html.exists():
-            assets_dir = dist_candidate / "assets"
-            if assets_dir.exists():
-                application.mount(
-                    "/assets", StaticFiles(directory=str(assets_dir)), name="spa-assets"
-                )
-
-            @application.get("/{full_path:path}", include_in_schema=False)
-            def serve_spa(
-                full_path: str,
-                _dist_dir: Path = dist_candidate,
-                _index: Path = index_html,
-            ):
-                if full_path.startswith("api/"):
-                    raise AppError(
-                        status_code=404,
-                        code="ROUTE_NOT_FOUND",
-                        message=f"Unknown API route '/{full_path}'.",
-                    )
-                candidate: Path = (_dist_dir / full_path).resolve()
-                if (
-                    full_path
-                    and candidate.is_file()
-                    and candidate.is_relative_to(_dist_dir.resolve())
-                ):
-                    return FileResponse(candidate)
-                return FileResponse(_index)
-
-            break
+    dist_dir = spa_dist_dir.resolve() if spa_dist_dir is not None else _locate_spa_dist()
+    if dist_dir is not None:
+        _mount_spa(application, dist_dir)
 
     return application
+
+
+def _locate_spa_dist() -> Path | None:
+    for candidate in (ROOT_DIR / "frontend" / "dist", ROOT_DIR / "web" / "dist"):
+        if (candidate / "index.html").is_file():
+            return candidate.resolve()
+    return None
+
+
+def _mount_spa(application: FastAPI, dist_dir: Path) -> None:
+    """Serve the built SPA with an index.html fallback for client-side routes.
+
+    The dist directory and index file are bound through this closure, never through
+    handler parameters: FastAPI exposes extra handler parameters as query parameters,
+    which would let a caller redirect file serving outside the build directory.
+    """
+    index_html = dist_dir / "index.html"
+    assets_dir = dist_dir / "assets"
+    if assets_dir.is_dir():
+        application.mount("/assets", StaticFiles(directory=str(assets_dir)), name="spa-assets")
+
+    @application.get("/{full_path:path}", include_in_schema=False)
+    def serve_spa(full_path: str) -> FileResponse:
+        if full_path == "api" or full_path.startswith("api/"):
+            raise AppError(
+                status_code=404,
+                code="ROUTE_NOT_FOUND",
+                message=f"Unknown API route '/{full_path}'.",
+            )
+        if full_path:
+            candidate = (dist_dir / full_path).resolve()
+            if candidate.is_relative_to(dist_dir) and candidate.is_file():
+                return FileResponse(candidate)
+        return FileResponse(index_html, headers={"Cache-Control": "no-cache"})
 
 
 app = create_app()
