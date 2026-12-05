@@ -201,8 +201,16 @@ export function DraftReviewPage() {
         )}
 
         {errorMsg && unresolvedClauses.length === 0 && (
-          <div className="p-unit-4 rounded bg-error-container/50 text-on-error-container text-body-sm">
-            {errorMsg}
+          <div className="p-unit-4 rounded bg-error-container/50 text-on-error-container text-body-sm flex flex-wrap items-center justify-between gap-unit-3">
+            <span>{errorMsg}</span>
+            <button
+              type="button"
+              disabled={reviewing}
+              onClick={() => void runReview()}
+              className="px-unit-3 py-unit-1.5 rounded bg-light-surface border border-light-outline-variant font-label text-label-sm text-light-on-surface"
+            >
+              Re-verify &amp; mint fresh token
+            </button>
           </div>
         )}
 

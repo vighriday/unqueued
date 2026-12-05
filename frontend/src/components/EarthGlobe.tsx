@@ -87,6 +87,7 @@ export default function EarthGlobe() {
     let renderer: THREE.WebGLRenderer | null = null;
     let earthTex: THREE.CanvasTexture | null = null;
     let observer: IntersectionObserver | null = null;
+    let resizeObs: ResizeObserver | null = null;
 
     const onPointerUp = () => {
       dragging = false;
@@ -249,6 +250,17 @@ export default function EarthGlobe() {
       });
       observer.observe(stage);
 
+      if ('ResizeObserver' in window) {
+        resizeObs = new ResizeObserver((entries) => {
+          const rect = entries[0]?.contentRect;
+          if (rect && rect.width > 0 && rect.height > 0 && renderer) {
+            const size = Math.min(rect.width, rect.height);
+            renderer.setSize(size, size, false);
+          }
+        });
+        resizeObs.observe(stage);
+      }
+
       const animate = () => {
         animId = requestAnimationFrame(animate);
         if (!active || !renderer || !group) return;
@@ -263,6 +275,7 @@ export default function EarthGlobe() {
     return () => {
       cancelAnimationFrame(animId);
       observer?.disconnect();
+      resizeObs?.disconnect();
       stage.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('pointermove', onPointerMove);

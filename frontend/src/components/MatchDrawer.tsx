@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useWorkspace } from '../state/workspaceContext';
 
@@ -40,6 +41,16 @@ function FeatureRow({
 
 export function MatchDrawer() {
   const { activeDrawerMatch, setActiveDrawerMatch } = useWorkspace();
+
+  useEffect(() => {
+    if (!activeDrawerMatch) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setActiveDrawerMatch(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeDrawerMatch, setActiveDrawerMatch]);
+
   if (!activeDrawerMatch) return null;
 
   const m = activeDrawerMatch;

@@ -553,29 +553,24 @@ export function ProfilePage() {
 
             <div className="flex flex-col gap-unit-1.5 text-label-sm">
               <span>Target role</span>
-              <div className="flex gap-unit-1.5">
-                <input
-                  type="text"
-                  value={roleInput}
-                  onChange={(e) => setRoleInput(e.target.value)}
-                  placeholder={preferences.role?.value || facts.targetRoles[0] || 'Backend Engineer'}
-                  className="w-full rounded px-unit-3 py-unit-1.5 bg-light-surface border border-light-outline-variant text-body-sm"
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    const v = roleInput.trim();
-                    if (v) {
-                      updateFacts((p) => ({ ...p, targetRoles: [v, ...p.targetRoles] }));
-                      updatePreferences({ ...preferences, role: { value: v, hard: false } });
-                      setRoleInput('');
-                    }
-                  }}
-                  className="px-unit-3 py-unit-1.5 rounded border border-light-outline-variant"
-                >
-                  Set
-                </button>
-              </div>
+              <input
+                type="text"
+                value={preferences.role?.value || roleInput}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setRoleInput(val);
+                  updatePreferences({
+                    ...preferences,
+                    role: val.trim() ? { value: val, hard: preferences.role?.hard ?? false } : null,
+                  });
+                  updateFacts((p) => ({
+                    ...p,
+                    targetRoles: val.trim() ? [val.trim()] : [],
+                  }));
+                }}
+                placeholder="e.g. Backend Engineer"
+                className="w-full rounded px-unit-3 py-unit-1.5 bg-light-surface border border-light-outline-variant text-body-sm"
+              />
               {preferences.role && (
                 <label className="inline-flex items-center gap-unit-1.5 font-mono text-mono-sm text-light-on-surface-variant">
                   <input

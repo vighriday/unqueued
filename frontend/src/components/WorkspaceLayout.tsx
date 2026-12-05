@@ -46,6 +46,7 @@ export function WorkspaceLayout({ breadcrumb, stagePill, children }: WorkspaceLa
             <button
               type="button"
               onClick={() => setMobileOpen((v) => !v)}
+              aria-expanded={mobileOpen}
               aria-label="Toggle workspace navigation"
               className="lg:hidden p-unit-1.5 rounded border border-light-outline-variant"
             >

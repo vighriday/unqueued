@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { WorkspaceLayout } from '../components/WorkspaceLayout';
 import { useWorkspace } from '../state/workspaceContext';
 import type { OutreachEvent } from '../types/api';
 
-function csvSafeCell(value: string): string {
+export function csvSafeCell(value: string): string {
   const s = String(value ?? '');
   const escaped = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
   return `"${escaped.replace(/"/g, '""')}"`;
@@ -13,6 +13,15 @@ function csvSafeCell(value: string): string {
 export function OutreachPage() {
   const { outreachEvents, updateOutreachEvent } = useWorkspace();
   const [selectedMimeEvent, setSelectedMimeEvent] = useState<OutreachEvent | null>(null);
+
+  useEffect(() => {
+    if (!selectedMimeEvent) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedMimeEvent(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [selectedMimeEvent]);
 
   const exportCsv = () => {
     const header = ['captureId', 'founderName', 'companyName', 'revision', 'state', 'capturedAt', 'sink', 'manualOutcome', 'note'];

@@ -39,7 +39,8 @@ export function DraftStudioPage() {
     setLoading(true);
     setError(null);
     try {
-      const release = health?.catalogRelease || (await api.getHealth()).catalogRelease;
+      const liveHealth = await api.getHealth();
+      const release = liveHealth.catalogRelease || health?.catalogRelease || 'unreleased';
       const d = persDossier || dossier || (await api.getPersonDossier(targetId));
       if (!dossier) setDossier(d);
       const resp = await api.postDrafts({

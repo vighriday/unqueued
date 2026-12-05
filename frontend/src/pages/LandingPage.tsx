@@ -81,6 +81,7 @@ export function LandingPage() {
           <button
             type="button"
             onClick={() => setMobileMenuOpen((v) => !v)}
+            aria-expanded={mobileMenuOpen}
             aria-label="Open menu"
             className="md:hidden inline-flex items-center justify-center w-unit-10 h-unit-10 rounded border border-dark-outline-variant text-dark-on-surface"
           >
