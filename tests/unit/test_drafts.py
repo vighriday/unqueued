@@ -9,7 +9,13 @@ from backend.catalog import CatalogStore
 from backend.config import Settings
 from backend.drafts import evaluate_draft_claims, generate_grounded_draft
 from backend.errors import AppError
-from backend.schemas import CandidateProject, ConfirmedFacts, DraftRequest, DraftReviewRequest
+from backend.schemas import (
+    CandidateProject,
+    ClaimClause,
+    ConfirmedFacts,
+    DraftRequest,
+    DraftReviewRequest,
+)
 
 
 @pytest.mark.parametrize("angle", ["builder_proof_of_work", "product_insight", "direct_role_ask"])
@@ -232,3 +238,126 @@ def test_all_affiliations_and_angles_stay_within_target_word_range(
                     angle,
                     draft.wordCount,
                 )
+
+
+def _first_draft(store: CatalogStore, facts: ConfirmedFacts, angle: str = "builder_proof_of_work"):
+    rec = store.list_active_affiliations()[0]
+    release = store.catalog_release()
+    draft = generate_grounded_draft(
+        DraftRequest(
+            affiliationId=rec.affiliation_id,
+            profileVersion=1,
+            catalogRelease=release,
+            angle=angle,  # type: ignore[arg-type]
+            candidateName="Aarav Mehta",
+            confirmedFacts=facts,
+        ),
+        rec,
+        catalog_release=release,
+    )
+    return rec, release, draft
+
+
+def _review(store, rec, release, draft, facts, body, claim_map=None, confirmed=None):
+    return evaluate_draft_claims(
+        DraftReviewRequest(
+            draftId=draft.draftId,
+            revision=2,
+            affiliationId=rec.affiliation_id,
+            profileVersion=1,
+            catalogRelease=release,
+            subject=draft.subject,
+            body=body,
+            generatedClaimMap=draft.claimMap if claim_map is None else claim_map,
+            confirmedUserClauses=confirmed or [],
+            confirmedFacts=facts,
+        ),
+        store,
+        rec,
+    )
+
+
+def test_forged_client_claim_map_cannot_mark_fabrications_supported(
+    isolated_settings: Settings,
+) -> None:
+    store = CatalogStore(isolated_settings)
+    facts = ConfirmedFacts(skills=["Python"])
+    rec, release, draft = _first_draft(store, facts)
+    fabricated = "I led the payments team at Google for five years and grew revenue tenfold."
+    forged_map = [
+        *draft.claimMap,
+        ClaimClause(
+            clauseId="cl_forged",
+            citation="[9]",
+            text=fabricated,
+            status="source_supported",
+            evidenceIds=[],
+            candidateFactIds=[],
+        ),
+    ]
+    evaluated, summary = _review(
+        store, rec, release, draft, facts, draft.body + "\n\n" + fabricated, claim_map=forged_map
+    )
+    assert summary.unresolved == 1
+    assert [c.text for c in evaluated if c.status == "unresolved"] == [fabricated]
+
+
+def test_review_ignores_empty_client_claim_map_for_untouched_draft(
+    isolated_settings: Settings,
+) -> None:
+    store = CatalogStore(isolated_settings)
+    facts = ConfirmedFacts(skills=["Python", "FastAPI"])
+    rec, release, draft = _first_draft(store, facts, angle="direct_role_ask")
+    _, summary = _review(store, rec, release, draft, facts, draft.body, claim_map=[])
+    assert summary.unresolved == 0
+    assert summary.sourceSupported >= 3
+
+
+def test_short_free_form_lines_are_reviewed_as_claims(isolated_settings: Settings) -> None:
+    store = CatalogStore(isolated_settings)
+    facts = ConfirmedFacts(skills=["Python"])
+    rec, release, draft = _first_draft(store, facts)
+    for injected in ("Ex-Google SWE", "IIT topper", "Hi Satya, ex-Googler here,"):
+        body = draft.body.replace("\n\nBest,", f"\n\n{injected}\n\nBest,")
+        evaluated, summary = _review(store, rec, release, draft, facts, body)
+        assert summary.unresolved == 1, injected
+        assert any(c.status == "unresolved" and c.text == injected for c in evaluated)
+
+
+def test_signature_after_signoff_is_structural(isolated_settings: Settings) -> None:
+    store = CatalogStore(isolated_settings)
+    facts = ConfirmedFacts(skills=["Python"])
+    rec, release, draft = _first_draft(store, facts)
+    body = draft.body.replace("Best,\nAarav Mehta", "Thanks,\nAarav R. Mehta")
+    _, summary = _review(store, rec, release, draft, facts, body)
+    assert summary.unresolved == 0
+
+
+def test_multi_sentence_project_summary_stays_supported(isolated_settings: Settings) -> None:
+    store = CatalogStore(isolated_settings)
+    facts = ConfirmedFacts(
+        skills=["Python"],
+        projects=[
+            CandidateProject(
+                id="p1",
+                title="Ledger Service",
+                summary="Built a reconciliation API in FastAPI. It validates bank settlement files.",
+            )
+        ],
+    )
+    rec, release, draft = _first_draft(store, facts)
+    _, summary = _review(store, rec, release, draft, facts, draft.body)
+    assert summary.unresolved == 0
+
+
+def test_changed_profile_facts_unground_previous_project_claims(
+    isolated_settings: Settings,
+) -> None:
+    store = CatalogStore(isolated_settings)
+    facts = ConfirmedFacts(
+        skills=["Python"],
+        projects=[CandidateProject(id="p1", title="Ledger Service", summary="Built a ledger API.")],
+    )
+    rec, release, draft = _first_draft(store, facts)
+    _, summary = _review(store, rec, release, draft, ConfirmedFacts(skills=["Python"]), draft.body)
+    assert summary.unresolved >= 1
