@@ -11,7 +11,7 @@ Tracks implementation status and automated verification evidence across every co
 | Curated Seed Catalog | `data/seed/*.csv`, `data/seed/catalog_manifest.json` | `VERIFIED` | `uv run python scripts/import_catalog.py --build-vectors --strict` (`30` companies, `54` affiliations, `0` rejected) |
 | Read-Only Catalog Engine | `backend/catalog.py`, `scripts/import_catalog.py` | `VERIFIED` | `uv run pytest tests/unit/test_catalog.py` (`6/6` passed) |
 | Hybrid Semantic & Lexical Ranker | `backend/embeddings.py`, `backend/ranker.py` | `VERIFIED` | `uv run pytest tests/unit/test_ranker.py` (`11/11` passed) + `scripts/eval_rank.py` |
-| Grounded Draft & Claim Diff Engine | `backend/drafts.py` | `VERIFIED` | `uv run pytest tests/unit/test_drafts.py` (`6/6` passed) |
+| Grounded Draft & Claim Diff Engine | `backend/drafts.py` | `VERIFIED` | `uv run pytest tests/unit/test_drafts.py` (`7/7` passed across `486` affiliation × angle drafts) |
 | HMAC Approval & `.eml` Capture | `backend/capture.py` | `VERIFIED` | `uv run pytest tests/unit/test_capture.py` (`9/9` passed) |
 | CLI, Edge Cases & Hygiene Guards | `scripts/*`, `tests/unit/test_cli_and_edge_cases.py` | `VERIFIED` | `uv run pytest tests/unit/test_cli_and_edge_cases.py` (`8/8` passed) |
 | FastAPI `/api/v1` & Security Guards | `backend/api.py`, `docs/api/openapi.json` | `VERIFIED` | `uv run pytest tests/e2e/` (`8/8` passed) + cold-start `scripts/run.py --no-build` HTTP E2E probe |
