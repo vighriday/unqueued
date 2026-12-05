@@ -353,7 +353,7 @@ export interface CaptureResponse {
 
 export interface PendingExtractionItem {
   id: string;
-  kind: 'skill' | 'project' | 'institution' | 'interest';
+  kind: 'skill' | 'project' | 'institution' | 'interest' | 'employer';
   label: string;
   detail?: string;
   excerpt: string;
@@ -377,18 +377,37 @@ export interface WorkspaceDraftState {
   approval: DraftReviewResponse | null;
 }
 
+export type OutreachStatus =
+  | 'captured'
+  | 'self_test_sent'
+  | 'self_test_received'
+  | 'self_test_failed'
+  | 'sent_manually'
+  | 'replied'
+  | 'conversation'
+  | 'closed';
+
+export interface OutreachHistoryEntry {
+  at: string;
+  status: OutreachStatus;
+  note?: string;
+}
+
 export interface OutreachEvent {
   captureId: string;
   draftId: string;
   affiliationId: string;
   founderName: string;
   companyName: string;
+  subject?: string;
   revision: number;
-  state: 'TEST_CAPTURED' | 'DRAFT';
+  state: 'TEST_CAPTURED';
   capturedAt: string;
   fixedCaptureSink: string;
   emlFilename: string;
   mime: string;
-  manualOutcome: 'Not contacted (capture only)' | 'Self-test confirmed' | 'Follow-up note only';
+  /** Latest status; the full append-only trail lives in `history`. */
+  status: OutreachStatus;
+  history: OutreachHistoryEntry[];
   note: string;
 }
