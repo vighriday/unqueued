@@ -1,0 +1,3 @@
+"""Unqueued stateless career-intelligence and grounded-outreach backend."""
+
+__version__ = "0.3.0"
