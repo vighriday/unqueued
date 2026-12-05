@@ -10,6 +10,7 @@ import pytest
 from backend.catalog import CatalogStore
 from backend.config import Settings
 from backend.embeddings import FastEmbedRuntime
+from backend.errors import AppError
 from backend.ranker import (
     W_COMMON,
     W_PREFS,
@@ -19,6 +20,7 @@ from backend.ranker import (
     RankerService,
     canonicalize_tag,
     compute_interval_bounds,
+    phrase_matches,
 )
 from backend.schemas import (
     CandidatePreferences,
@@ -185,3 +187,98 @@ def test_real_fastembed_semantic_mode_produces_finite_ranked_results() -> None:
     # Verify sort invariant (-floor, -coverage, affiliationId)
     keys = [(-r.floor, -r.coverage, r.affiliationId) for r in resp.results]
     assert keys == sorted(keys)
+
+
+def test_phrase_matching_uses_whole_words() -> None:
+    assert phrase_matches("AI", "AI Cloud & Infrastructure")
+    assert phrase_matches("fintech", "Fintech / FinOps")
+    assert not phrase_matches("AI", "Logistics / Supply Chain SaaS")
+    assert not phrase_matches("AI", "Fintech / RevOps SaaS")
+    assert not phrase_matches("", "Anything")
+
+
+def test_sector_filter_does_not_match_substrings(isolated_settings: Settings) -> None:
+    store = CatalogStore(isolated_settings)
+    ranker = RankerService(FastEmbedRuntime(isolated_settings))
+    req = MatchesRequest(
+        profileVersion=1,
+        confirmedFacts=ConfirmedFacts(skills=["Python"]),
+        filters=MatchFilters(sector="AI", limit=100),
+    )
+    resp = ranker.rank(
+        req, store.list_active_affiliations(), catalog_release=store.catalog_release()
+    )
+    sectors = {r.sector for r in resp.results}
+    assert sectors, "expected AI-sector matches"
+    assert all("ai" in {w.lower() for w in sector.replace("/", " ").split()} for sector in sectors)
+    assert "Logistics / Supply Chain SaaS" not in sectors
+
+
+class _ExplodingEmbeddings:
+    """Semantic-ready stub whose inference fails, to exercise graceful degradation."""
+
+    mode = "hybrid_semantic"
+
+    def __init__(self, error: Exception) -> None:
+        self._error = error
+
+    def is_semantic_ready(self, _release: str) -> bool:
+        return True
+
+    def get_company_vector(self, _company_id: str):
+        return [0.0] * 384
+
+    def embed_texts(self, _texts: list[str]):
+        raise self._error
+
+
+def _project_request() -> MatchesRequest:
+    return MatchesRequest(
+        profileVersion=1,
+        confirmedFacts=ConfirmedFacts(
+            skills=["Python"],
+            projects=[CandidateProject(id="p1", title="Ledger API", summary="Built a ledger API.")],
+        ),
+        filters=MatchFilters(limit=5),
+    )
+
+
+def test_model_failure_degrades_to_labeled_lexical_mode(isolated_settings: Settings) -> None:
+    store = CatalogStore(isolated_settings)
+    ranker = RankerService(_ExplodingEmbeddings(RuntimeError("onnx session crashed")))  # type: ignore[arg-type]
+    resp = ranker.rank(
+        _project_request(), store.list_active_affiliations(), catalog_release=store.catalog_release()
+    )
+    assert resp.mode == "lexical"
+    assert resp.modeReason and "RuntimeError" in resp.modeReason
+    assert all(r.features.projectRelevance.known for r in resp.results)
+
+
+def test_capacity_saturation_still_surfaces_429(isolated_settings: Settings) -> None:
+    store = CatalogStore(isolated_settings)
+    busy = AppError(status_code=429, code="CAPACITY_EXCEEDED", message="busy")
+    ranker = RankerService(_ExplodingEmbeddings(busy))  # type: ignore[arg-type]
+    with pytest.raises(AppError) as exc_info:
+        ranker.rank(
+            _project_request(),
+            store.list_active_affiliations(),
+            catalog_release=store.catalog_release(),
+        )
+    assert exc_info.value.status_code == 429
+
+
+def test_open_role_without_stated_focus_is_not_full_timing_credit(
+    isolated_settings: Settings,
+) -> None:
+    store = CatalogStore(isolated_settings)
+    ranker = RankerService(FastEmbedRuntime(isolated_settings))
+    req = MatchesRequest(
+        profileVersion=1,
+        confirmedFacts=ConfirmedFacts(interests=["fintech"]),
+        filters=MatchFilters(limit=100),
+    )
+    resp = ranker.rank(
+        req, store.list_active_affiliations(), catalog_release=store.catalog_release()
+    )
+    timing_scores = {r.features.timing.score for r in resp.results if r.features.timing.known}
+    assert timing_scores and max(timing_scores) <= 0.5

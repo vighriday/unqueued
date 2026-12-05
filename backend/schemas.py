@@ -114,6 +114,7 @@ class SignalSummary(StrictResponseModel):
     summary: str
     roleTags: list[str]
     postedAt: str | None = None
+    observedAt: str | None = None
     expiresAt: str
     isStale: bool
     evidenceId: str
@@ -271,6 +272,7 @@ class MatchResultItem(StrictResponseModel):
 class MatchesResponse(StrictResponseModel):
     rankVersion: str
     mode: Literal["hybrid_semantic", "lexical"]
+    modeReason: str | None = None
     catalogRelease: str
     totalEligible: int
     results: list[MatchResultItem]

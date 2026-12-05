@@ -401,6 +401,7 @@ class CatalogStore:
                 summary=str(row["summary"]),
                 roleTags=list(json.loads(str(row["role_tags_json"]))),
                 postedAt=row["posted_at"],
+                observedAt=str(row["observed_at"]),
                 expiresAt=str(row["expires_at"]),
                 isStale=compute_is_stale(
                     str(row["observed_at"]), str(row["expires_at"]), SIGNAL_TTL_DAYS, now_dt
