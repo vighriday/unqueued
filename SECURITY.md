@@ -14,6 +14,16 @@ Unqueued is engineered around strict privacy, non-fabrication, and zero-outbound
    - Safe URL scheme allowlisting (`https://` / `http://`) for external references, `noopener noreferrer` links, and CSV formula-prefix escaping on client exports.
    - Structured logs emit only `request_id`, `operation`, `latency_ms`, `status_code`, `catalog_release`, and counts — never candidate facts, draft text, or addresses.
 
+6. **Static Serving & Browser Hardening**:
+   - The SPA fallback resolves files strictly inside the built `frontend/dist` directory; handler configuration is bound at startup, never through request parameters.
+   - Every response carries `Content-Security-Policy` (same-origin scripts, no `eval`, `frame-ancestors 'none'`), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Cross-Origin-Opener-Policy`, and a restrictive `Permissions-Policy`. API responses are `Cache-Control: no-store`.
+7. **Claim Integrity**: Review never trusts client-supplied claim status. Source support is re-derived from the deterministic renderer and live catalog evidence, and the approval digest binds the evaluated claim manifest and approval window.
+
+### Known Limitations
+
+- POST `Origin` checks accept the request's own `Host`, so DNS-rebinding against a loopback instance is not blocked. The API holds no secrets or user state, which bounds the impact; set `UNQUEUED_ALLOWED_ORIGINS` and bind to loopback for local use.
+- `sessionStorage` is not an encrypted vault. Personal-profile persistence is opt-in and cleared by workspace reset.
+
 ## Supported Versions
 
 Only the current `main` branch and tagged `0.x` releases receive security updates.
