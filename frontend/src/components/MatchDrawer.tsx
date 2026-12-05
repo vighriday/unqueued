@@ -1,161 +1,130 @@
-import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { CONTACT_LABEL } from '../lib/labels';
 import { useWorkspace } from '../state/workspaceContext';
+import type { FeatureScoreDetail } from '../types/api';
+import { Drawer } from './Drawer';
+import { FitMeter } from './FitMeter';
 
-function FeatureRow({
-  label,
-  weight,
-  score,
-  known,
-  knownWeight,
-}: {
-  label: string;
-  weight: number;
-  score: number | null;
-  known: boolean;
-  knownWeight?: number | null;
-}) {
-  const effectiveWeight = knownWeight ?? weight;
-  const pts = known && score !== null ? (effectiveWeight * score).toFixed(1) : null;
+const FEATURE_HELP: Record<string, string> = {
+  skillsAndRole: 'Confirmed skills overlapping the company’s reviewed stack and fresh role tags.',
+  projectRelevance: 'How closely your confirmed project text matches what the company builds.',
+  timing: 'A fresh, dated signal: open roles relevant to you score highest.',
+  preferences: 'Your stated sector, role, location and stage preferences.',
+  commonGround: 'Verified shared school, employer or interest with this founder.',
+};
+
+function FeatureRow({ id, label, detail }: { id: string; label: string; detail: FeatureScoreDetail }) {
+  const weight = detail.knownWeight ?? detail.weight;
+  const known = detail.known && detail.score !== null;
+  const points = known ? weight * (detail.score as number) : 0;
   return (
     <div className="flex flex-col gap-unit-1">
-      <div className="flex justify-between text-body-sm">
-        <span>{label}</span>
-        {known && pts !== null ? (
-          <span className="font-mono text-light-primary">
-            {pts} / {effectiveWeight}
+      <div className="flex justify-between gap-unit-3 text-body-sm">
+        <span className="font-label text-label-lg">{label}</span>
+        {known ? (
+          <span className="font-mono text-light-primary tabular-nums">
+            {points.toFixed(1)} / {weight}
+            {detail.knownWeight != null && detail.knownWeight < detail.weight && (
+              <span className="text-light-on-surface-variant"> of {detail.weight}</span>
+            )}
           </span>
         ) : (
-          <span className="font-mono text-light-on-surface-variant">Unknown ({weight}w open)</span>
+          <span className="font-mono text-light-on-surface-variant">Unknown · {detail.weight} pts open</span>
         )}
       </div>
       <div className="h-1.5 w-full rounded bg-light-surface-container overflow-hidden">
         <div
           className={`h-full ${known ? 'bg-light-primary' : 'bg-light-outline-variant'}`}
-          style={{ width: `${known && score !== null ? Math.round(score * 100) : 0}%` }}
+          style={{ width: `${known ? Math.round((detail.score as number) * 100) : 0}%` }}
         />
       </div>
+      <p className="font-body text-body-sm text-light-on-surface-variant">{FEATURE_HELP[id]}</p>
     </div>
   );
 }
 
 export function MatchDrawer() {
-  const { activeDrawerMatch, setActiveDrawerMatch } = useWorkspace();
-
-  useEffect(() => {
-    if (!activeDrawerMatch) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setActiveDrawerMatch(null);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeDrawerMatch, setActiveDrawerMatch]);
-
-  if (!activeDrawerMatch) return null;
-
-  const m = activeDrawerMatch;
+  const { activeDrawerMatch: m, setActiveDrawerMatch } = useWorkspace();
+  const close = () => setActiveDrawerMatch(null);
   return (
-    <div
-      className="fixed inset-0 z-50 bg-obsidian/40 flex justify-end"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="drawer-title"
-      onClick={() => setActiveDrawerMatch(null)}
+    <Drawer
+      open={Boolean(m)}
+      onClose={close}
+      eyebrow="Why this match"
+      title={m ? `${m.founderName} · ${m.companyName}` : ''}
+      subtitle={m ? `${m.founderRole} · ${m.city} · ${m.sector}` : null}
+      footer={
+        m && (
+          <div className="flex gap-unit-3">
+            <Link
+              to={`/drafts/${m.affiliationId}`}
+              onClick={close}
+              className="flex-1 text-center px-unit-5 py-unit-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-md"
+            >
+              Draft a note
+            </Link>
+            <Link
+              to={`/people/${m.affiliationId}`}
+              onClick={close}
+              className="px-unit-4 py-unit-2.5 rounded border border-light-outline-variant font-label text-label-md"
+            >
+              Founder dossier
+            </Link>
+          </div>
+        )
+      }
     >
-      <div
-        className="w-full max-w-lg bg-light-surface-container-low border-l border-light-outline-variant p-unit-6 sm:p-unit-8 overflow-y-auto flex flex-col gap-unit-6"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-start justify-between gap-unit-4 border-b border-light-outline-variant pb-unit-4">
-          <div>
-            <span className="font-mono text-mono-sm text-light-primary block">EXPLAINABLE MATCH BREAKDOWN</span>
-            <h2 id="drawer-title" className="font-headline text-headline-md text-light-on-surface mt-unit-1">
-              {m.founderName} · {m.companyName}
-            </h2>
-            <p className="font-body text-body-sm text-light-on-surface-variant mt-unit-1">
-              {m.founderRole} · {m.city} · {m.sector}
-            </p>
+      {m && (
+        <>
+          <FitMeter floor={m.floor} upper={m.upper} coverage={m.coverage} />
+          <div className="flex flex-col gap-unit-4">
+            <FeatureRow id="skillsAndRole" label="Skills & role · 35" detail={m.features.skillsAndRole} />
+            <FeatureRow id="projectRelevance" label="Project relevance · 30" detail={m.features.projectRelevance} />
+            <FeatureRow id="timing" label="Timing · 15" detail={m.features.timing} />
+            <FeatureRow id="preferences" label="Preferences · 15" detail={m.features.preferences} />
+            <FeatureRow id="commonGround" label="Common ground · 5" detail={m.features.commonGround} />
           </div>
-          <button
-            type="button"
-            onClick={() => setActiveDrawerMatch(null)}
-            aria-label="Close match breakdown"
-            className="p-unit-2 rounded border border-light-outline-variant hover:bg-light-surface-container"
-          >
-            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-              close
-            </span>
-          </button>
-        </div>
 
-        <div className="grid grid-cols-3 gap-unit-3">
-          <div className="p-unit-3 rounded bg-light-surface border border-light-outline-variant">
-            <span className="font-mono text-mono-sm text-light-on-surface-variant block">Floor</span>
-            <span className="font-mono text-title-lg text-light-primary">{m.floor.toFixed(1)}/100</span>
-          </div>
-          <div className="p-unit-3 rounded bg-light-surface border border-light-outline-variant">
-            <span className="font-mono text-mono-sm text-light-on-surface-variant block">Coverage</span>
-            <span className="font-mono text-title-lg">{Math.round(m.coverage)}%</span>
-          </div>
-          <div className="p-unit-3 rounded bg-light-surface border border-light-outline-variant">
-            <span className="font-mono text-mono-sm text-light-on-surface-variant block">Range</span>
-            <span className="font-mono text-title-lg">
-              {m.displayFloor}–{m.displayUpper}
-            </span>
-          </div>
-        </div>
+          {m.reasons.length > 0 && (
+            <section>
+              <h3 className="font-title text-title-md mb-unit-1">Evidence behind the score</h3>
+              <ul className="list-disc pl-unit-5 font-body text-body-sm flex flex-col gap-unit-1">
+                {m.reasons.map((r) => (
+                  <li key={r}>{r}</li>
+                ))}
+              </ul>
+            </section>
+          )}
 
-        <div className="flex flex-col gap-unit-3 font-body">
-          <FeatureRow label="Skills & role (35%)" {...m.features.skillsAndRole} />
-          <FeatureRow label="Projects & semantic fit (30%)" {...m.features.projectRelevance} />
-          <FeatureRow label="Opportunity timing (15%)" {...m.features.timing} />
-          <FeatureRow label="Preference alignment (15%)" {...m.features.preferences} />
-          <FeatureRow label="Verified common ground (5%)" {...m.features.commonGround} />
-        </div>
+          {m.commonGround.length > 0 && (
+            <section className="p-unit-4 rounded bg-success-container/40 text-on-success-container text-body-sm">
+              <h3 className="font-title text-title-md mb-unit-1">Common ground</h3>
+              <ul className="list-disc pl-unit-5">
+                {m.commonGround.map((c) => (
+                  <li key={c}>{c}</li>
+                ))}
+              </ul>
+            </section>
+          )}
 
-        {m.commonGround.length > 0 && (
-          <div className="p-unit-4 rounded bg-success-container/40 text-on-success-container text-body-sm">
-            <strong className="block mb-unit-1">Common ground</strong>
-            <ul className="list-disc pl-unit-4">
-              {m.commonGround.map((c) => (
-                <li key={c}>{c}</li>
-              ))}
-            </ul>
-          </div>
-        )}
+          {m.hardUnknownFlags.length > 0 && (
+            <section className="p-unit-4 rounded bg-warning-container/60 text-on-warning-container text-body-sm">
+              <h3 className="font-title text-title-md mb-unit-1">Hard preferences we couldn&apos;t verify</h3>
+              <ul className="list-disc pl-unit-5">
+                {m.hardUnknownFlags.map((flag) => (
+                  <li key={flag}>{flag}</li>
+                ))}
+              </ul>
+            </section>
+          )}
 
-        {m.hardUnknownFlags.length > 0 && (
-          <div className="p-unit-4 rounded bg-warning-container/60 text-on-warning-container text-body-sm">
-            <strong className="block mb-unit-1">Unverified hard preferences</strong>
-            <ul className="list-disc pl-unit-4">
-              {m.hardUnknownFlags.map((flag) => (
-                <li key={flag}>{flag}</li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        <p className="font-body text-body-sm text-light-on-surface-variant bg-light-surface-container p-unit-4 rounded">
-          Supported evidence bounds, not a hiring probability. Unknown attributes stay explicit rather than collapsing to zero.
-        </p>
-
-        <div className="mt-auto flex gap-unit-3">
-          <Link
-            to={`/people/${m.affiliationId}`}
-            onClick={() => setActiveDrawerMatch(null)}
-            className="flex-1 text-center px-unit-5 py-unit-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-md"
-          >
-            Open founder dossier
-          </Link>
-          <Link
-            to={`/drafts/${m.affiliationId}`}
-            onClick={() => setActiveDrawerMatch(null)}
-            className="px-unit-4 py-unit-2.5 rounded border border-light-outline-variant font-label text-label-md"
-          >
-            Draft note
-          </Link>
-        </div>
-      </div>
-    </div>
+          <p className="font-body text-body-sm text-light-on-surface-variant bg-light-surface-container p-unit-4 rounded">
+            Contact route: <strong>{CONTACT_LABEL[m.contactCategory].label}</strong>. Contact availability never affects
+            the score. The score is an evidence bound, not a hiring probability; unknown factors widen the range instead
+            of counting as zero.
+          </p>
+        </>
+      )}
+    </Drawer>
   );
 }

@@ -95,6 +95,42 @@
   transform: translateY(0);
 }
 
+@keyframes drawerIn {
+  from {
+    transform: translateX(24px);
+    opacity: 0.6;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.anim-drawer-in {
+  animation: drawerIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -48px;
+  z-index: 100;
+  transition: top 0.15s ease;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+:where(a, button, input, select, textarea, [role='button'], [tabindex]):focus-visible {
+  outline: 2px solid #194b3b;
+  outline-offset: 2px;
+}
+
+:where(.bg-dark-surface, .bg-dark-surface-container-low, header.fixed) :where(a, button, [role='button'], [tabindex]):focus-visible {
+  outline-color: #b8f4d1;
+}
+
 .map-pin .map-pin-focus {
   opacity: 0;
 }

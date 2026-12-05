@@ -1,8 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { ConfirmDialog, Drawer } from '../components/Drawer';
+import { MimeViewer } from '../components/MimeViewer';
 import { WorkspaceLayout } from '../components/WorkspaceLayout';
+import { downloadText } from '../lib/draftText';
+import { toneClass } from '../lib/labels';
+import { OUTREACH_STATUS, OUTREACH_STATUS_ORDER } from '../state/outreach';
 import { useWorkspace } from '../state/workspaceContext';
-import type { OutreachEvent } from '../types/api';
+import type { OutreachEvent, OutreachStatus } from '../types/api';
 
 export function csvSafeCell(value: string): string {
   const s = String(value ?? '');
@@ -10,200 +15,245 @@ export function csvSafeCell(value: string): string {
   return `"${escaped.replace(/"/g, '""')}"`;
 }
 
-export function OutreachPage() {
-  const { outreachEvents, updateOutreachEvent } = useWorkspace();
-  const [selectedMimeEvent, setSelectedMimeEvent] = useState<OutreachEvent | null>(null);
+function formatWhen(iso: string): string {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime())
+    ? iso
+    : d.toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+}
 
-  useEffect(() => {
-    if (!selectedMimeEvent) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSelectedMimeEvent(null);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [selectedMimeEvent]);
+const STAGES: Array<{ id: 'test' | 'self_test' | 'outreach' | 'outcome'; label: string }> = [
+  { id: 'test', label: 'Test captured' },
+  { id: 'self_test', label: 'Self-tested' },
+  { id: 'outreach', label: 'Sent by you' },
+  { id: 'outcome', label: 'Outcome' },
+];
+
+function EventCard({ event, onInspect, onRemove }: { event: OutreachEvent; onInspect: () => void; onRemove: () => void }) {
+  const { setOutreachStatus, updateOutreachEvent } = useWorkspace();
+  const [showHistory, setShowHistory] = useState(false);
+  const [note, setNote] = useState(event.note);
+  const meta = OUTREACH_STATUS[event.status];
+
+  return (
+    <li className="p-unit-5 rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-unit-3">
+      <div className="flex flex-wrap items-start justify-between gap-unit-3">
+        <div className="min-w-0">
+          <h3 className="font-title text-title-md">
+            <Link to={`/people/${event.affiliationId}`} className="hover:text-light-primary">
+              {event.founderName}
+            </Link>{' '}
+            <span className="font-body text-body-sm text-light-on-surface-variant">· {event.companyName}</span>
+          </h3>
+          {event.subject && <p className="font-body text-body-sm truncate" title={event.subject}>“{event.subject}”</p>}
+          <p className="font-mono text-mono-sm text-light-on-surface-variant">
+            rev {event.revision} · captured {formatWhen(event.capturedAt)} · {event.captureId}
+          </p>
+        </div>
+        <span className={`px-unit-2.5 py-unit-1 rounded-full font-mono text-mono-sm ${toneClass(meta.tone)}`}>{meta.label}</span>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-unit-3">
+        <label className="flex flex-col gap-unit-1">
+          <span className="font-label text-label-sm text-light-on-surface-variant">Status</span>
+          <select
+            value={event.status}
+            onChange={(e) => setOutreachStatus(event.captureId, e.target.value as OutreachStatus)}
+            className="rounded px-unit-2.5 py-unit-1.5 bg-light-surface border border-light-outline-variant text-body-sm"
+          >
+            {OUTREACH_STATUS_ORDER.map((s) => (
+              <option key={s} value={s}>
+                {OUTREACH_STATUS[s].label}
+              </option>
+            ))}
+          </select>
+          <span className="font-body text-body-sm text-light-on-surface-variant">{meta.description}</span>
+        </label>
+        <label className="flex flex-col gap-unit-1">
+          <span className="font-label text-label-sm text-light-on-surface-variant">Note</span>
+          <textarea
+            rows={2}
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            onBlur={() => note !== event.note && updateOutreachEvent(event.captureId, { note })}
+            placeholder="Follow-up date, reply summary, next step…"
+            className="rounded px-unit-2.5 py-unit-1.5 bg-light-surface border border-light-outline-variant text-body-sm"
+          />
+        </label>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-unit-2 pt-unit-2 border-t border-light-outline-variant">
+        <button
+          type="button"
+          onClick={() => setShowHistory((v) => !v)}
+          aria-expanded={showHistory}
+          className="font-label text-label-sm text-light-on-surface-variant hover:text-light-primary"
+        >
+          {showHistory ? 'Hide' : 'Show'} timeline ({event.history.length})
+        </button>
+        <div className="flex flex-wrap gap-unit-3 font-label text-label-sm">
+          <button type="button" onClick={onInspect} className="text-light-primary hover:underline">
+            Inspect email
+          </button>
+          <button type="button" onClick={() => downloadText(event.emlFilename, event.mime, 'message/rfc822')} className="text-light-primary hover:underline">
+            Download .eml
+          </button>
+          <button type="button" onClick={onRemove} className="text-light-on-surface-variant hover:text-error">
+            Remove
+          </button>
+        </div>
+      </div>
+      {showHistory && (
+        <ol className="border-l-2 border-light-outline-variant pl-unit-4 flex flex-col gap-unit-2">
+          {event.history.map((h, i) => (
+            <li key={`${h.at}-${i}`} className="font-body text-body-sm">
+              <span className="font-mono text-mono-sm text-light-on-surface-variant">{formatWhen(h.at)}</span> ·{' '}
+              {OUTREACH_STATUS[h.status]?.label ?? h.status}
+              {h.note ? ` — ${h.note}` : ''}
+            </li>
+          ))}
+        </ol>
+      )}
+    </li>
+  );
+}
+
+export function OutreachPage() {
+  const { outreachEvents, draftsByAff, removeOutreachEvent, profileMode, persistPersonalSession, setPersistPersonalSession } = useWorkspace();
+  const [inspecting, setInspecting] = useState<OutreachEvent | null>(null);
+  const [removing, setRemoving] = useState<OutreachEvent | null>(null);
+
+  const captured = new Set(outreachEvents.map((e) => e.draftId));
+  const inProgress = Object.values(draftsByAff).filter((d) => !captured.has(d.draftId));
+  const byStage = STAGES.map((s) => ({ ...s, count: outreachEvents.filter((e) => OUTREACH_STATUS[e.status].stage === s.id).length }));
 
   const exportCsv = () => {
-    const header = ['captureId', 'founderName', 'companyName', 'revision', 'state', 'capturedAt', 'sink', 'manualOutcome', 'note'];
-    const lines = [
-      header.join(','),
-      ...outreachEvents.map((ev) =>
-        [
-          csvSafeCell(ev.captureId),
-          csvSafeCell(ev.founderName),
-          csvSafeCell(ev.companyName),
-          String(ev.revision),
-          csvSafeCell(ev.state),
-          csvSafeCell(ev.capturedAt),
-          csvSafeCell(ev.fixedCaptureSink),
-          csvSafeCell(ev.manualOutcome),
-          csvSafeCell(ev.note),
-        ].join(','),
-      ),
-    ];
-    const blob = new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'unqueued-outreach-tracker.csv';
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
-  const downloadEml = (ev: OutreachEvent) => {
-    const blob = new Blob([ev.mime], { type: 'message/rfc822' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = ev.emlFilename;
-    a.click();
-    URL.revokeObjectURL(url);
+    const header = ['captureId', 'founder', 'company', 'subject', 'revision', 'capturedAt', 'status', 'statusChanges', 'note'];
+    const rows = outreachEvents.map((ev) =>
+      [
+        csvSafeCell(ev.captureId),
+        csvSafeCell(ev.founderName),
+        csvSafeCell(ev.companyName),
+        csvSafeCell(ev.subject ?? ''),
+        String(ev.revision),
+        csvSafeCell(ev.capturedAt),
+        csvSafeCell(OUTREACH_STATUS[ev.status].label),
+        String(ev.history.length),
+        csvSafeCell(ev.note),
+      ].join(','),
+    );
+    downloadText('unqueued-outreach-tracker.csv', [header.join(','), ...rows].join('\r\n'), 'text/csv;charset=utf-8');
   };
 
   return (
-    <WorkspaceLayout breadcrumb="Workspace / Outreach Tracker" stagePill="Stage 4: Track">
+    <WorkspaceLayout breadcrumb="Workspace / Outreach tracker" stagePill="Step 4 · Track">
       <div className="flex flex-col gap-unit-6">
-        <div className="flex flex-wrap items-center justify-between gap-unit-4">
-          <div>
-            <h1 className="font-headline text-headline-lg">Outreach tracker</h1>
-            <p className="font-body text-body-md text-light-on-surface-variant">
-              Capture receipts are strictly separated from real outreach outcomes. No founder is ever marked contacted from a test capture.
+        <div className="flex flex-wrap items-end justify-between gap-unit-4">
+          <div className="max-w-2xl">
+            <h1 className="font-headline text-headline-lg-mobile sm:text-headline-lg">Outreach tracker</h1>
+            <p className="font-body text-body-md text-light-on-surface-variant mt-unit-1">
+              Test captures and real outcomes stay separate. A founder only counts as contacted when you mark a note{' '}
+              <strong>Sent by me</strong> after sending it from your own email.
             </p>
           </div>
           {outreachEvents.length > 0 && (
-            <button
-              type="button"
-              onClick={exportCsv}
-              className="px-unit-4 py-unit-2 rounded border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm hover:bg-light-surface-container"
-            >
-              Export sanitized CSV
+            <button type="button" onClick={exportCsv} className="px-unit-4 py-unit-2 rounded border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm hover:bg-light-surface-container">
+              Export CSV
             </button>
           )}
         </div>
 
+        {profileMode === 'custom' && !persistPersonalSession && outreachEvents.length > 0 && (
+          <div className="p-unit-4 rounded bg-info-container/60 text-on-info-container font-body text-body-sm flex flex-wrap items-center justify-between gap-unit-3">
+            <span>Your personal tracker lives in memory and clears on reload. Keep it for this tab’s session?</span>
+            <button type="button" onClick={() => setPersistPersonalSession(true)} className="px-unit-3 py-unit-1.5 rounded bg-light-surface border border-light-outline-variant font-label text-label-sm text-light-on-surface">
+              Keep in this tab
+            </button>
+          </div>
+        )}
+
+        <dl className="grid grid-cols-2 sm:grid-cols-4 gap-unit-3">
+          {byStage.map((s) => (
+            <div key={s.id} className="p-unit-4 rounded-md bg-light-surface-container-low border border-light-outline-variant">
+              <dt className="font-mono text-mono-sm text-light-on-surface-variant">{s.label}</dt>
+              <dd className="font-headline text-headline-md tabular-nums">{s.count}</dd>
+            </div>
+          ))}
+        </dl>
+
+        {inProgress.length > 0 && (
+          <section className="flex flex-col gap-unit-2">
+            <h2 className="font-title text-title-md">In progress ({inProgress.length})</h2>
+            <ul className="flex flex-wrap gap-unit-2">
+              {inProgress.map((d) => (
+                <li key={d.affiliationId}>
+                  <Link
+                    to={d.approval ? `/drafts/${d.affiliationId}/review` : `/drafts/${d.affiliationId}`}
+                    className="inline-flex items-center gap-unit-2 px-unit-3 py-unit-1.5 rounded border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm hover:border-light-primary"
+                  >
+                    {d.founderName} · {d.companyName}
+                    <span className="font-mono text-mono-sm text-light-on-surface-variant">{d.approval ? 'reviewed' : 'draft'}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         {outreachEvents.length === 0 ? (
           <div className="p-unit-8 rounded-md bg-light-surface-container-low border border-light-outline-variant text-center flex flex-col items-center gap-unit-3">
-            <h2 className="font-title text-title-lg">No captured test messages yet</h2>
+            <h2 className="font-title text-title-lg">No captured test emails yet</h2>
             <p className="font-body text-body-sm text-light-on-surface-variant max-w-md">
-              Select a founder in Discover, review your grounded draft, and capture an RFC 5322 <code className="font-mono">.eml</code> test message to inspect it here.
+              Review a draft and capture it as a test email. It appears here with its exact MIME, and you can track what happens
+              after you send it yourself.
             </p>
-            <Link to="/discover" className="px-unit-5 py-unit-2 rounded bg-light-primary text-light-on-primary font-label text-label-md">
-              Open Discover →
+            <Link to={inProgress.length ? '/drafts' : '/discover'} className="px-unit-5 py-unit-2 rounded bg-light-primary text-light-on-primary font-label text-label-md">
+              {inProgress.length ? 'Go to drafts' : 'Open Discover'}
             </Link>
           </div>
         ) : (
-          <div className="bg-light-surface-container-low border border-light-outline-variant rounded-md overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-light-outline-variant bg-light-surface-container">
-                  <th className="px-unit-4 py-unit-3 font-label text-label-md">Intended Founder</th>
-                  <th className="px-unit-4 py-unit-3 font-label text-label-md">Capture State</th>
-                  <th className="px-unit-4 py-unit-3 font-label text-label-md">Manual Status</th>
-                  <th className="px-unit-4 py-unit-3 font-label text-label-md">Notes</th>
-                  <th className="px-unit-4 py-unit-3 font-label text-label-md">MIME / .eml</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-light-outline-variant font-body text-body-sm">
-                {outreachEvents.map((ev) => (
-                  <tr key={ev.captureId}>
-                    <td className="px-unit-4 py-unit-3">
-                      <strong>{ev.founderName}</strong>
-                      <span className="block text-light-on-surface-variant">
-                        {ev.companyName} · rev_{ev.revision}
-                      </span>
-                    </td>
-                    <td className="px-unit-4 py-unit-3">
-                      <span className="px-unit-2.5 py-unit-1 rounded-full bg-info-container text-on-info-container font-mono text-mono-sm">
-                        {ev.state}
-                      </span>
-                      <span className="block font-mono text-mono-sm text-light-on-surface-variant mt-unit-1">
-                        {ev.capturedAt.slice(0, 19).replace('T', ' ')}Z
-                      </span>
-                    </td>
-                    <td className="px-unit-4 py-unit-3">
-                      <select
-                        value={ev.manualOutcome}
-                        onChange={(e) =>
-                          updateOutreachEvent(ev.captureId, {
-                            manualOutcome: e.target.value as OutreachEvent['manualOutcome'],
-                          })
-                        }
-                        className="rounded px-unit-2.5 py-unit-1 bg-light-surface border border-light-outline-variant font-mono text-mono-sm"
-                      >
-                        <option value="Not contacted (capture only)">Not contacted (capture only)</option>
-                        <option value="Self-test confirmed">Self-test confirmed</option>
-                        <option value="Follow-up note only">Follow-up note only</option>
-                      </select>
-                    </td>
-                    <td className="px-unit-4 py-unit-3">
-                      <input
-                        type="text"
-                        value={ev.note}
-                        onChange={(e) => updateOutreachEvent(ev.captureId, { note: e.target.value })}
-                        className="w-full min-w-[160px] rounded px-unit-2.5 py-unit-1 bg-light-surface border border-light-outline-variant text-body-sm"
-                      />
-                    </td>
-                    <td className="px-unit-4 py-unit-3 whitespace-nowrap">
-                      <button
-                        type="button"
-                        onClick={() => setSelectedMimeEvent(ev)}
-                        className="text-light-primary hover:underline font-label text-label-sm mr-unit-3"
-                      >
-                        Inspect MIME
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => downloadEml(ev)}
-                        className="font-mono text-mono-sm text-light-on-surface-variant hover:text-light-on-surface"
-                      >
-                        .eml ↓
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <ul className="flex flex-col gap-unit-4">
+            {outreachEvents.map((ev) => (
+              <EventCard key={ev.captureId} event={ev} onInspect={() => setInspecting(ev)} onRemove={() => setRemoving(ev)} />
+            ))}
+          </ul>
         )}
       </div>
 
-      {selectedMimeEvent && (
-        <div
-          className="fixed inset-0 z-50 bg-obsidian/40 flex justify-end"
-          role="dialog"
-          aria-modal="true"
-          onClick={() => setSelectedMimeEvent(null)}
-        >
-          <div
-            className="w-full max-w-xl bg-light-surface-container-low border-l border-light-outline-variant p-unit-6 overflow-y-auto flex flex-col gap-unit-4"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between border-b border-light-outline-variant pb-unit-3">
-              <div>
-                <span className="font-mono text-mono-sm text-light-primary">CAPTURED MIME ARTIFACT</span>
-                <h2 className="font-title text-title-lg">{selectedMimeEvent.emlFilename}</h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelectedMimeEvent(null)}
-                className="px-unit-3 py-unit-1 rounded border border-light-outline-variant"
-              >
-                Close
-              </button>
-            </div>
-            <pre className="p-unit-4 rounded bg-dark-surface text-dark-on-surface font-mono text-mono-sm overflow-x-auto whitespace-pre-wrap">
-              {selectedMimeEvent.mime}
-            </pre>
+      <Drawer
+        open={Boolean(inspecting)}
+        onClose={() => setInspecting(null)}
+        eyebrow="Captured test email"
+        title={inspecting?.emlFilename ?? ''}
+        subtitle="Exact RFC 5322 message addressed to the .invalid sink. Nothing was sent."
+        width="lg"
+        footer={
+          inspecting && (
             <button
               type="button"
-              onClick={() => downloadEml(selectedMimeEvent)}
-              className="self-start px-unit-4 py-unit-2 rounded bg-light-primary text-light-on-primary font-label text-label-sm"
+              onClick={() => downloadText(inspecting.emlFilename, inspecting.mime, 'message/rfc822')}
+              className="px-unit-4 py-unit-2 rounded bg-light-primary text-light-on-primary font-label text-label-sm"
             >
-              Download {selectedMimeEvent.emlFilename}
+              Download {inspecting.emlFilename}
             </button>
-          </div>
-        </div>
-      )}
+          )
+        }
+      >
+        {inspecting && <MimeViewer mime={inspecting.mime} maxHeight="max-h-none" />}
+      </Drawer>
+
+      <ConfirmDialog
+        open={Boolean(removing)}
+        title="Remove this tracker entry?"
+        body="The captured test email and its timeline are removed from this tab. This can’t be undone."
+        confirmLabel="Remove"
+        tone="danger"
+        onCancel={() => setRemoving(null)}
+        onConfirm={() => {
+          if (removing) removeOutreachEvent(removing.captureId);
+          setRemoving(null);
+        }}
+      />
     </WorkspaceLayout>
   );
 }

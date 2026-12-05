@@ -157,13 +157,13 @@ describe('DiscoverPage + MatchDrawer + Settings reset', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Explain fit' }));
     expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(screen.getByText('Skills & role (35%)')).toBeInTheDocument();
+    expect(screen.getByText('Skills & role · 35')).toBeInTheDocument();
 
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('link', { name: 'Workspace settings' }));
     fireEvent.click(screen.getByRole('button', { name: 'Reset workspace' }));
-    expect(window.sessionStorage.getItem('unqueued_workspace_v1')).toBeNull();
+    expect(window.sessionStorage.getItem('unqueued_workspace_v2')).toBeNull();
   });
 });
