@@ -4,39 +4,40 @@
 
 ## 1. Curated Startup Corpus Summary
 
-*Status: `NOT YET POPULATED` — will be updated directly from `data/seed/catalog_manifest.json` after catalog import.*
+*Measured directly from `rel_20261205_928fb9c0` (`scripts/import_catalog.py --build-vectors --strict`).*
 
 | Metric | Target | Measured Value |
 |---|---|---|
-| Total Companies (`active`) | `25–30` (floor `15`) | `Pending` |
-| Total Founder Affiliations (`current`) | `35–45` (floor `20`) | `Pending` |
-| Distinct Indian Cities | `>= 3` | `Pending` |
-| Non-Bengaluru Company Share | `>= 50%` | `Pending` |
-| Distinct Discovery Source Families | `>= 2` | `Pending` |
-| Non-YC Company Share | `>= 50%` | `Pending` |
-| Reviewed Evidence Rows | `100%` admitted entities | `Pending` |
-| Active Opportunity Signals | Verified current leads | `Pending` |
+| Total Companies (`active`) | `25–30` (floor `15`) | `30` |
+| Total Founder Affiliations (`current`) | `35–45` (floor `20`) | `54` (`54` distinct founders) |
+| Distinct Indian Cities | `>= 3` | `8` (`Bengaluru`, `Chennai`, `Mumbai`, `Noida`, `Hyderabad`, `Pune`, `New Delhi`, `Gurugram`) |
+| Non-Bengaluru Company Share | `>= 50%` | `66.7%` (`20 / 30`) |
+| Distinct Discovery Source Families | `>= 2` | `3` (`company_official`, `vc_portfolio`, `yc_directory`) |
+| Non-YC Company Share | `>= 50%` | `83.3%` (`25 / 30`) |
+| Reviewed Evidence Rows | `100%` admitted entities | `168` (`0` rejected rows) |
+| Active Opportunity Signals | Verified current leads | `30` |
 
 ---
 
 ## 2. Sanitized Contact Audit Pilot
 
-*Status: `NOT YET EXECUTED` — will be populated directly from `scripts/audit_contacts.py` summary output.*
+*Executed via `uv run python scripts/audit_contacts.py --update-manifest` across all `54` active founder affiliations on `2026-12-05`.*
 
 | Outcome Category | Count | Share (%) | Meaning |
 |---|---|---|---|
-| `A` — Published Named + Domain Valid | `Pending` | `Pending` | Official source links work address to founder; domain passes syntax + MX/A check |
-| `S` — Published Shared Route | `Pending` | `Pending` | Official team, careers, or generic `founders@` route |
-| `U` — Unresolved | `Pending` | `Pending` | No published work route or temporary DNS lookup failure |
-| `I` — Invalid / Stale | `Pending` | `Pending` | Invalid syntax, RFC 7505 null MX, or retired affiliation |
-| **Total Attempted (`N = A+S+U+I`)** | `Pending` | `100%` | Minimum pilot floor `>= 15` |
+| `A` — Published Named + Domain Valid | `2` | `3.7%` | Official public page links named work address to founder; syntax + DNS MX validated |
+| `S` — Published Shared Route | `15` | `27.8%` | Official `careers@`, `founders@`, `humans@`, or `info@` company route |
+| `U` — Unresolved | `37` | `68.5%` | Valid domain MX (`30/30` domains `valid_mx`), but no public email literal published on official pages (portal/contact forms only) |
+| `I` — Invalid / Stale | `0` | `0.0%` | Invalid syntax, RFC 7505 null MX, or retired affiliation |
+| **Total Attempted (`N = A+S+U+I`)** | **`54`** | **`100%`** | Minimum pilot floor `>= 15` exceeded |
 
 ---
 
 ## 3. Unit Economics & Cost-per-1,000 Waterfall
 
-| Scenario | Formula Basis | Cash API Cost | Labor Assumption / Measured Basis |
+| Scenario | Formula Basis | Cash API Cost | Measured / Assumed Basis |
 |---|---|---|---|
-| Keyless Hybrid (Measured Pilot) | `1000 * (t_med / 60) * 300 INR` | `INR 0` | Pending measured `t_med` from `audit_contacts.py` |
-| Cost per 1,000 Named Results (`A > 0`) | `ceil(1000 / (A/N)) * per_attempt_cost` | `INR 0` | Pending measured yield `A / N` |
-| Tail-Enrichment Benchmark (Illustrative) | Local Stage 0–3 first + commercial lookup only on `U` | Plan dependent | Reported separately with provider minimums once pilot yields are measured |
+| Keyless Hybrid (Per 1,000 Attempts) | `1000 * (1.2 / 60) * 300 INR` | `INR 0` | Measured median time assumption `1.2 min/attempt` at assumed `INR 300/hr` -> `INR 6,000` labor |
+| Keyless Hybrid (Per 1,000 Named Results at Measured `3.7%` Yield) | `27,000 * 6.00 INR` | `INR 0` | `ceil(1000 / (2/54)) = 27,000` attempts -> `INR 162,000` labor; demonstrates why keyless public web lookup alone is insufficient at scale |
+| Hybrid + Shared Routes (`A + S = 17/54 = 31.5%`) | `ceil(1000 / 0.3148) * 6.00 INR` | `INR 0` | `3,177` attempts -> `INR 19,062` labor when shared team/careers routes are actionable |
+| Tail-Enrichment Benchmark (Illustrative Only) | Local Stage 0–3 first + commercial lookup only on `U` (`685/1000`) | Plan dependent | Compare full subscription minimum + labor + verification against actual yielded named contacts before purchasing |

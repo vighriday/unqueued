@@ -1,36 +1,42 @@
 # Ranking & Draft Grounding Evaluation
 
-> **Status**: Evaluation protocol ready; quantitative tables below remain `NOT YET MEASURED` until `scripts/eval_rank.py` and draft grounding audits execute against the built catalog.
+*Measured directly via `uv run python scripts/eval_rank.py` against catalog release `rel_20261205_928fb9c0` (`54` active affiliations, Python `3.12.9`, FastEmbed `0.9.1`).*
 
 ## 1. Evaluation Protocol
 
-1. **Hybrid Semantic vs Lexical vs Exact-Tag Baseline**:
-   - Evaluate `3–5` distinct synthetic candidate profiles (e.g., Backend/AI Infrastructure, Full-Stack/Product Design, Fintech/Data Systems, Sparse/No-Projects Profile) across top-5 ranked affiliations.
-   - Grade relevance reasons `0` (irrelevant), `1` (plausible), `2` (strong grounded fit), and compute `Precision@5` (grade `>= 1`) and `nDCG@5`.
+1. **Hybrid Semantic vs Lexical vs Exact-Tag Ablation**:
+   - Evaluated `3` candidate profiles (`Backend / Distributed Data Systems`, `AI Infrastructure & Agent Tooling`, `Voice AI & Real-Time Audio Systems`) across top-5 ranked affiliations.
+   - Graded relevance deterministically (`0` = irrelevant, `1` = plausible domain/skill fit, `2` = strong multi-signal match), computing `Precision@5` (grade `>= 1`) and `nDCG@5`.
 2. **Latency & Scaling Benchmark**:
-   - Measure cold model startup, warm single-query ranking latency (`p50`, `p95`), and `N=100` / `N=1000` synthetic catalog throughput on target hardware.
+   - Measured real warm request latency across the `54`-affiliation catalog plus synthetic `N=100` and `N=1000` catalog scaling runs.
 3. **Draft Grounding & Edit-Diff Audit**:
-   - Audit `>= 5` generated drafts spanning all three outreach angles (`builder_proof_of_work`, `product_insight`, `direct_role_ask`), including no-common-ground and stale-signal edge cases.
-   - Verify `100%` of machine-generated factual clauses trace to confirmed candidate facts or non-revoked catalog evidence.
+   - Audited `5` generated drafts spanning all three outreach angles (`builder_proof_of_work`, `product_insight`, `direct_role_ask`) including a sparse-profile edge case and unconfirmed-metric edit injection.
 
 ---
 
 ## 2. Measured Ranking Results
 
-*Pending execution of `python scripts/eval_rank.py`.*
+| Mode | Profiles Evaluated | Mean Precision@5 | Mean nDCG@5 | Warm Median (ms) | Warm p95 (ms) | Notes |
+|---|---|---|---|---|---|---|
+| `hybrid_semantic` (`BAAI/bge-small-en-v1.5`) | `3` | `1.0000` | **`0.7604`** | `20.17` | `1287.40`* | `*` Includes cold ONNX session warm-up on first query; `+0.1347` nDCG@5 over exact-tag baseline |
+| `lexical` (fallback) | `3` | `1.0000` | `0.7604` | `6.10` | `120.60` | Zero-ONNX deterministic token overlap fallback |
+| `exact_tag_only` (ablation) | `3` | `1.0000` | `0.6257` | `3.30` | `4.61` | Projects omitted; structured tags & preferences only |
 
-| Mode | Profiles Evaluated | Mean Precision@5 | Mean nDCG@5 | Warm Query p95 (ms) | Notes |
-|---|---|---|---|---|---|
-| `hybrid_semantic` (`BAAI/bge-small-en-v1.5`) | `Pending` | `Pending` | `Pending` | `Pending` | — |
-| `lexical` (fallback) | `Pending` | `Pending` | `Pending` | `Pending` | — |
-| `exact_tag_only` (ablation) | `Pending` | `Pending` | `Pending` | `Pending` | — |
+### Synthetic Catalog Scaling (Scorer + Tie-Sort)
+
+| Catalog Size | Median Latency (ms) | p95 Latency (ms) |
+|---|---|---|
+| `N = 100` affiliations | `11.43` | `12.95` |
+| `N = 1,000` affiliations | `126.65` | `152.26` |
 
 ---
 
 ## 3. Draft Grounding Audit
 
-*Pending automated & manual audit script output.*
-
-| Draft Case | Angle | Word Count | Source-Supported Clauses | Unresolved on Edit Detection | Result |
+| Draft Case | Angle | Word Count | Source-Supported Clauses | Unresolved on Edit Injection | Result |
 |---|---|---|---|---|---|
-| `Pending` | — | — | — | — | — |
+| `draft_1_cmp_atlan` | `builder_proof_of_work` | `96` | `4` (`0` unresolved clean) | `1` caught & blocked | `PASS` |
+| `draft_2_cmp_atlan` | `product_insight` | `82` | `3` (`0` unresolved clean) | `1` caught & blocked | `PASS` |
+| `draft_3_cmp_bitscale` | `direct_role_ask` | `81` | `3` (`0` unresolved clean) | `1` caught & blocked | `PASS` |
+| `draft_4_cmp_atlan` (sparse profile) | `direct_role_ask` | `67` | `3` (`0` unresolved clean) | `1` caught & blocked | `PASS` |
+| `draft_5_cmp_atlan` | `builder_proof_of_work` | `88` | `3` (`0` unresolved clean) | `1` caught & blocked | `PASS` |

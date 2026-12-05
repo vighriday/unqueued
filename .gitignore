@@ -68,6 +68,7 @@ frontend/dist/
 web/node_modules/
 web/dist/
 .vite/
+*.tsbuildinfo
 
 # OS / IDE clutter
 .DS_Store

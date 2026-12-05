@@ -91,8 +91,9 @@ See [DESIGN.md](DESIGN.md) for full architectural details and [docs/api/contract
 
 ```text
 backend/                 Stateless FastAPI app, catalog reader, hybrid ranker, draft & capture engine
+frontend/                React + Vite + TypeScript SPA, lazy Three.js globe, PDF.js worker, v1 client
 data/
-  seed/                  Curated public CSVs (companies, founders, affiliations, evidence, signals) + manifest
+  seed/                  Curated 30-startup / 54-affiliation Indian seed CSVs + catalog_manifest.json
   examples/              Reference fixture schemas & sample validation rejection reports
 docs/
   architecture/          System overview, data model, ranking & drafting specifications
