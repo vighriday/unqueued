@@ -95,6 +95,20 @@ CREATE INDEX idx_signals_company_expires ON signals(company_id, expires_at);
 
 ---
 
+### Source Families & Discovery Provenance
+
+`source_family` always describes the host of `source_url`, never how a company was found:
+
+| Family | Allowed hosts |
+|---|---|
+| `company_official` | The company's canonical domain or a subdomain, or a company-designated ATS (`jobs.ashbyhq.com`, `jobs.lever.co`, Greenhouse boards) |
+| `yc_directory` | `ycombinator.com` |
+| `vc_portfolio` | Recognised investor portfolio hosts (e.g. `blume.vc`, `peakxv.com`, `antler.co`, `z47.com`) |
+
+How a company entered the catalog is recorded separately as a `discovery_listing` evidence row on the company (portfolio or directory URL, `investor` in `value_json`, `reuse_status = portfolio_discovery_only`). The importer rejects family/host mismatches (`SOURCE_FAMILY_MISMATCH`) and discovery rows that cite official sites or target non-company subjects.
+
+Release IDs are content-addressed: `rel_<newest observed_at date>_<hash of LF-normalised CSVs>`, so identical data yields the same release on any OS or build day.
+
 ## 3. Sanitized Contact Metadata vs Private Audit Data
 
 Raw contact research (`data/private/contact_audit.csv`, gitignored) records founder-level discovery attempts, minutes spent, failure reasons, and DNS outcomes. Public catalog `evidence` rows with `predicate = "contact_category"` expose **only**:

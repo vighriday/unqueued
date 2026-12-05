@@ -145,3 +145,58 @@ def test_build_sqlite_rolls_back_on_fk_violation(tmp_path: Path) -> None:
     with pytest.raises(sqlite3.IntegrityError):
         build_sqlite_catalog(bad_accepted, target)
     assert not target.exists()
+
+
+@pytest.mark.parametrize(
+    ("family", "url", "ok"),
+    [
+        ("company_official", "https://www.bluecopa.com/about", True),
+        ("company_official", "https://ats.bluecopa.com/jobs", True),
+        ("company_official", "https://jobs.ashbyhq.com/composio", True),
+        ("company_official", "https://www.ycombinator.com/companies/infer", False),
+        ("vc_portfolio", "https://www.bluecopa.com/about", False),
+        ("vc_portfolio", "https://blume.vc/discovery/location%3Achennai", True),
+        ("yc_directory", "https://www.ycombinator.com/companies/infer/jobs", True),
+        ("yc_directory", "https://notycombinator.com.evil.example/x", False),
+        ("made_up_family", "https://www.bluecopa.com/about", False),
+    ],
+)
+def test_source_family_must_describe_the_source_url(family: str, url: str, ok: bool) -> None:
+    from scripts.import_catalog import source_family_mismatch
+
+    assert (source_family_mismatch(family, url, {"bluecopa.com", "composio.dev"}) is None) is ok
+
+
+def test_importer_rejects_mislabeled_evidence_family(tmp_path: Path) -> None:
+    seed = tmp_path / "seed"
+    shutil.copytree(ROOT_DIR / "data" / "seed", seed)
+    path = seed / "evidence.csv"
+    with path.open(encoding="utf-8", newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    target = next(r for r in rows if r["predicate"] == "company_profile")
+    target["source_family"] = "vc_portfolio"  # official company URL mislabeled as portfolio
+    with path.open("w", encoding="utf-8", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
+        writer.writeheader()
+        writer.writerows(rows)
+    _, rejections = validate_seed_directory(seed)
+    assert [(r["record_id"], r["error_code"]) for r in rejections] == [
+        (target["id"], "SOURCE_FAMILY_MISMATCH")
+    ]
+
+
+def test_release_id_is_stable_across_line_endings(tmp_path: Path) -> None:
+    from scripts.import_catalog import write_manifest
+
+    ids = []
+    for variant, newline in (("lf", b"\n"), ("crlf", b"\r\n")):
+        seed = tmp_path / variant
+        shutil.copytree(ROOT_DIR / "data" / "seed", seed)
+        (seed / "catalog_manifest.json").unlink()
+        for csv_path in seed.glob("*.csv"):
+            data = csv_path.read_bytes().replace(b"\r\n", b"\n")
+            csv_path.write_bytes(data.replace(b"\n", newline))
+        accepted, rejections = validate_seed_directory(seed)
+        ids.append(write_manifest(seed, accepted, rejections))
+    assert ids[0] == ids[1]
+    assert ids[0].startswith("rel_")

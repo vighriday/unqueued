@@ -169,6 +169,47 @@ class PersonDossierResponse(StrictResponseModel):
     signals: list[SignalSummary]
 
 
+ContactCategory = Literal["published_named", "published_shared", "unresolved", "invalid"]
+
+
+class CompanyFounderRef(StrictResponseModel):
+    affiliationId: str
+    displayName: str
+    role: str
+    contactCategory: ContactCategory
+
+
+class DiscoveryListing(StrictResponseModel):
+    """Where the company was discovered (portfolio or directory), separate from its evidence."""
+
+    sourceFamily: str
+    investor: str | None = None
+    sourceUrl: str
+    observedAt: str
+
+
+class CompanyListItem(StrictResponseModel):
+    id: str
+    name: str
+    canonicalDomain: str
+    city: str
+    hub: str
+    sector: str
+    stage: str | None = None
+    indiaPresenceType: str
+    summary: str
+    skillTags: list[str]
+    founders: list[CompanyFounderRef]
+    primarySignal: SignalSummary | None = None
+    discovery: list[DiscoveryListing]
+    sourceFamilies: list[str]
+
+
+class CatalogCompaniesResponse(StrictResponseModel):
+    catalogRelease: str
+    companies: list[CompanyListItem]
+
+
 class CandidateProject(StrictRequestModel):
     id: str = Field(min_length=1, max_length=64)
     title: str = Field(min_length=1, max_length=120)

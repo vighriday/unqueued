@@ -189,3 +189,22 @@ def test_spa_served_when_built_and_unknown_api_returns_404(
     bad_api = live_semantic_client.get("/api/v1/does-not-exist")
     assert bad_api.status_code == 404
     assert bad_api.json()["code"] == "ROUTE_NOT_FOUND"
+
+
+def test_catalog_companies_endpoint_groups_founders_and_hubs(api_client: TestClient) -> None:
+    resp = api_client.get("/api/v1/catalog/companies")
+    assert resp.status_code == 200
+    body = resp.json()
+    companies = body["companies"]
+    stats = api_client.get("/api/v1/catalog/stats").json()
+    assert len(companies) == stats["counts"]["companies"]
+    assert sum(len(c["founders"]) for c in companies) == stats["counts"]["affiliations"]
+    assert [c["name"].lower() for c in companies] == sorted(c["name"].lower() for c in companies)
+    hubs = {c["city"]: c["hub"] for c in companies}
+    assert hubs.get("Gurugram", "Delhi NCR") == "Delhi NCR"
+    assert hubs.get("Noida", "Delhi NCR") == "Delhi NCR"
+    for company in companies:
+        for listing in company["discovery"]:
+            assert listing["sourceFamily"] in {"vc_portfolio", "yc_directory"}
+            assert listing["sourceUrl"].startswith("https://")
+    assert "@" not in resp.text

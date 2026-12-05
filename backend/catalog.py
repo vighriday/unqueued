@@ -18,11 +18,15 @@ from backend.config import (
 )
 from backend.errors import AppError
 from backend.schemas import (
+    CatalogCompaniesResponse,
     CatalogCounts,
     CatalogStatsResponse,
+    CompanyFounderRef,
+    CompanyListItem,
     CompanySummary,
     ContactAuditSummary,
     CostEstimateSummary,
+    DiscoveryListing,
     DiversityMetrics,
     EvidenceSummary,
     FounderBackground,
@@ -132,6 +136,15 @@ class AffiliationRecord:
         return " | ".join(p for p in parts if p)
 
 
+# Metro groupings used for hub-level maps and filters; other cities are their own hub.
+HUB_BY_CITY = {"New Delhi": "Delhi NCR", "Gurugram": "Delhi NCR", "Noida": "Delhi NCR"}
+SIGNAL_PRIORITY = ("open_role", "hiring_signal", "product_launch", "funding_context", "no_open_roles")
+
+
+def hub_for_city(city: str) -> str:
+    return HUB_BY_CITY.get(city, city)
+
+
 CONTACT_GUIDANCE = {
     "published_named": "Official public source associates a named work route; domain mail configuration checked. Public app captures to .invalid sink only.",
     "published_shared": "Official company careers or shared founders/team route published; no individual founder inbox attributed.",
@@ -225,22 +238,21 @@ class CatalogStore:
 
         source_families: dict[str, int] = {}
         reviewed_count = 0
-        company_source_families: dict[str, set[str]] = {}
         for ev in ev_rows:
             if ev["review_status"] == "reviewed":
                 reviewed_count += 1
             sf = str(ev["source_family"])
             source_families[sf] = source_families.get(sf, 0) + 1
-            if ev["subject_type"] == "company":
-                cid = str(ev["subject_id"])
-                company_source_families.setdefault(cid, set()).add(sf)
 
         total_companies = len(companies)
-        yc_companies = sum(
-            1
-            for row in companies
-            if "yc_directory" in company_source_families.get(str(row["id"]), set())
-        )
+        # A company counts as YC-sourced when any reviewed evidence tied to it (company,
+        # founder affiliation or signal) comes from the YC directory.
+        yc_company_ids = {
+            rec.company_id
+            for rec in self.list_active_affiliations()
+            if "yc_directory" in rec.source_families
+        }
+        yc_companies = sum(1 for row in companies if str(row["id"]) in yc_company_ids)
         non_blr_share = round(non_blr / total_companies, 3) if total_companies else 0.0
         non_yc_share = (
             round((total_companies - yc_companies) / total_companies, 3) if total_companies else 0.0
@@ -483,6 +495,74 @@ class CatalogStore:
             )
 
         return records
+
+    def list_companies(self, now: datetime | None = None) -> CatalogCompaniesResponse:
+        """Company-level view of the active catalog with founders, lead signal and discovery."""
+        records = self.list_active_affiliations(now=now)
+        conn = open_readonly_connection(self._settings.catalog_db_path)
+        try:
+            discovery_rows = conn.execute(
+                """
+                SELECT subject_id, value_json, source_url, source_family, observed_at
+                FROM evidence
+                WHERE predicate = 'discovery_listing' AND subject_type = 'company'
+                  AND review_status = 'reviewed'
+                ORDER BY id ASC
+                """
+            ).fetchall()
+        finally:
+            conn.close()
+
+        discovery: dict[str, list[DiscoveryListing]] = {}
+        for row in discovery_rows:
+            value = json.loads(str(row["value_json"]))
+            discovery.setdefault(str(row["subject_id"]), []).append(
+                DiscoveryListing(
+                    sourceFamily=str(row["source_family"]),
+                    investor=value.get("investor"),
+                    sourceUrl=str(row["source_url"]),
+                    observedAt=str(row["observed_at"]),
+                )
+            )
+
+        by_company: dict[str, list[AffiliationRecord]] = {}
+        for rec in records:
+            by_company.setdefault(rec.company_id, []).append(rec)
+
+        items: list[CompanyListItem] = []
+        for company_id, recs in by_company.items():
+            head = recs[0]
+            fresh = [s for s in head.signals if not s.isStale]
+            fresh.sort(key=lambda s: SIGNAL_PRIORITY.index(s.kind) if s.kind in SIGNAL_PRIORITY else 99)
+            families = sorted({fam for rec in recs for fam in rec.source_families})
+            items.append(
+                CompanyListItem(
+                    id=company_id,
+                    name=head.company_name,
+                    canonicalDomain=head.canonical_domain,
+                    city=head.city,
+                    hub=hub_for_city(head.city),
+                    sector=head.sector,
+                    stage=head.stage,
+                    indiaPresenceType=head.india_presence_type,
+                    summary=head.company_summary,
+                    skillTags=head.skill_tags,
+                    founders=[
+                        CompanyFounderRef(
+                            affiliationId=rec.affiliation_id,
+                            displayName=rec.display_name,
+                            role=rec.role,
+                            contactCategory=rec.contact.category,
+                        )
+                        for rec in recs
+                    ],
+                    primarySignal=fresh[0] if fresh else None,
+                    discovery=discovery.get(company_id, []),
+                    sourceFamilies=families,
+                )
+            )
+        items.sort(key=lambda c: c.name.lower())
+        return CatalogCompaniesResponse(catalogRelease=self.catalog_release(), companies=items)
 
     def get_affiliation(self, affiliation_id: str, now: datetime | None = None) -> AffiliationRecord:
         for rec in self.list_active_affiliations(now=now):

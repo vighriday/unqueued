@@ -207,6 +207,28 @@
         "title": "CaptureResponse",
         "type": "object"
       },
+      "CatalogCompaniesResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "catalogRelease": {
+            "title": "Catalogrelease",
+            "type": "string"
+          },
+          "companies": {
+            "items": {
+              "$ref": "#/components/schemas/CompanyListItem"
+            },
+            "title": "Companies",
+            "type": "array"
+          }
+        },
+        "required": [
+          "catalogRelease",
+          "companies"
+        ],
+        "title": "CatalogCompaniesResponse",
+        "type": "object"
+      },
       "CatalogCounts": {
         "additionalProperties": false,
         "properties": {
@@ -377,6 +399,143 @@
           "unresolved"
         ],
         "title": "ClaimSummaryCounts",
+        "type": "object"
+      },
+      "CompanyFounderRef": {
+        "additionalProperties": false,
+        "properties": {
+          "affiliationId": {
+            "title": "Affiliationid",
+            "type": "string"
+          },
+          "contactCategory": {
+            "enum": [
+              "published_named",
+              "published_shared",
+              "unresolved",
+              "invalid"
+            ],
+            "title": "Contactcategory",
+            "type": "string"
+          },
+          "displayName": {
+            "title": "Displayname",
+            "type": "string"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "affiliationId",
+          "displayName",
+          "role",
+          "contactCategory"
+        ],
+        "title": "CompanyFounderRef",
+        "type": "object"
+      },
+      "CompanyListItem": {
+        "additionalProperties": false,
+        "properties": {
+          "canonicalDomain": {
+            "title": "Canonicaldomain",
+            "type": "string"
+          },
+          "city": {
+            "title": "City",
+            "type": "string"
+          },
+          "discovery": {
+            "items": {
+              "$ref": "#/components/schemas/DiscoveryListing"
+            },
+            "title": "Discovery",
+            "type": "array"
+          },
+          "founders": {
+            "items": {
+              "$ref": "#/components/schemas/CompanyFounderRef"
+            },
+            "title": "Founders",
+            "type": "array"
+          },
+          "hub": {
+            "title": "Hub",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "indiaPresenceType": {
+            "title": "Indiapresencetype",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "primarySignal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SignalSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sector": {
+            "title": "Sector",
+            "type": "string"
+          },
+          "skillTags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Skilltags",
+            "type": "array"
+          },
+          "sourceFamilies": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sourcefamilies",
+            "type": "array"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "canonicalDomain",
+          "city",
+          "hub",
+          "sector",
+          "indiaPresenceType",
+          "summary",
+          "skillTags",
+          "founders",
+          "discovery",
+          "sourceFamilies"
+        ],
+        "title": "CompanyListItem",
         "type": "object"
       },
       "CompanySummary": {
@@ -594,6 +753,42 @@
           "notes"
         ],
         "title": "CostEstimateSummary",
+        "type": "object"
+      },
+      "DiscoveryListing": {
+        "additionalProperties": false,
+        "description": "Where the company was discovered (portfolio or directory), separate from its evidence.",
+        "properties": {
+          "investor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Investor"
+          },
+          "observedAt": {
+            "title": "Observedat",
+            "type": "string"
+          },
+          "sourceFamily": {
+            "title": "Sourcefamily",
+            "type": "string"
+          },
+          "sourceUrl": {
+            "title": "Sourceurl",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sourceFamily",
+          "sourceUrl",
+          "observedAt"
+        ],
+        "title": "DiscoveryListing",
         "type": "object"
       },
       "DiversityMetrics": {
@@ -1704,6 +1899,27 @@
         "summary": "Post Capture",
         "tags": [
           "capture"
+        ]
+      }
+    },
+    "/api/v1/catalog/companies": {
+      "get": {
+        "operationId": "get_catalog_companies_api_v1_catalog_companies_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogCompaniesResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Catalog Companies",
+        "tags": [
+          "catalog"
         ]
       }
     },

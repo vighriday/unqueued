@@ -4,7 +4,7 @@
 
 ## 1. Curated Startup Corpus Summary
 
-*Measured directly from `rel_20261205_928fb9c0` (`scripts/import_catalog.py --build-vectors --strict`).*
+*Measured directly from `rel_20261205_e78b9a6f` (`scripts/import_catalog.py --build-vectors --strict`).*
 
 | Metric | Target | Measured Value |
 |---|---|---|
@@ -14,7 +14,8 @@
 | Non-Bengaluru Company Share | `>= 50%` | `66.7%` (`20 / 30`) |
 | Distinct Discovery Source Families | `>= 2` | `3` (`company_official`, `vc_portfolio`, `yc_directory`) |
 | Non-YC Company Share | `>= 50%` | `83.3%` (`25 / 30`) |
-| Reviewed Evidence Rows | `100%` admitted entities | `168` (`0` rejected rows) |
+| Reviewed Evidence Rows | `100%` admitted entities | `185` (`0` rejected rows; `158` company-official, `15` YC directory, `12` VC portfolio) |
+| Verified Discovery Listings | Lead provenance recorded | `17` (Blume `4`, Peak XV `4`, Antler `3`, Z47 `1`, YC `5`); remaining `13` found via official company sources |
 | Active Opportunity Signals | Verified current leads | `30` |
 
 ---
