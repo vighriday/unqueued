@@ -8,28 +8,25 @@ on:
 
 jobs:
   backend-and-hygiene:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up Python 3.12.9
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12.9"
-
-      - name: Install uv
+      - name: Install uv and Python 3.12.9
         uses: astral-sh/setup-uv@v5
         with:
           version: "latest"
+          python-version: "3.12.9"
+          enable-cache: true
 
-      - name: Install dependencies
+      - name: Install locked dependencies
         run: uv sync --frozen --dev
 
       - name: Run repository hygiene and secret guard
         run: uv run python scripts/check_repo_hygiene.py
 
-      - name: Validate and build seed catalog (lexical check)
-        run: uv run python scripts/import_catalog.py --check-only
+      - name: Validate and build catalog with FastEmbed vectors
+        run: uv run python scripts/import_catalog.py --build-vectors --strict
 
       - name: Run ruff lint
         run: uv run ruff check backend scripts tests
@@ -37,29 +34,24 @@ jobs:
       - name: Run pytest suite
         run: uv run pytest -v --tb=short
 
+      - name: Verify ranking and draft grounding evaluation
+        run: uv run python scripts/eval_rank.py
+
   frontend-check:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check if frontend exists
-        id: check_fe
-        run: |
-          if [ -f "frontend/package.json" ]; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
-
       - name: Set up Node 22
-        if: steps.check_fe.outputs.exists == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
 
-      - name: Install and build frontend
-        if: steps.check_fe.outputs.exists == 'true'
+      - name: Typecheck and build frontend
         working-directory: frontend
         run: |
           npm ci
+          npm run typecheck
           npm run build
