@@ -7,7 +7,7 @@ import re
 
 from backend.catalog import AffiliationRecord, CatalogStore
 from backend.errors import AppError
-from backend.ranker import canonical_tag_set
+from backend.ranker import canonical_tag_set, canonicalize_tag
 from backend.schemas import (
     ClaimClause,
     ClaimSummaryCounts,
@@ -115,23 +115,135 @@ def build_supported_clause_bank(
     return bank
 
 
+TARGET_MIN_WORDS = 70
+TARGET_MAX_WORDS = 130
+SUBJECT_MAX_CHARS = 70
+PROJECT_SENTENCE_MAX_WORDS = 40
+CITATION_EXCLUDED_PREDICATES = frozenset({"contact_category", "discovery_listing"})
+SIGNAL_KIND_PRIORITY = ("open_role", "hiring_signal", "product_launch", "funding_context")
+LEADING_VERB_RE = re.compile(
+    r"^(built|implemented|created|developed|designed|engineered|shipped|wrote|led|trained|"
+    r"deployed|launched|automated|architected|optimi[sz]ed|migrated|scaled|prototyped)\b",
+    re.IGNORECASE,
+)
+TITLE_NOISE_WORDS = frozenset(
+    {"careers", "career", "jobs", "job", "openings", "opening", "roles", "role", "open", "join"}
+)
+TEAM_NOISE_WORDS = frozenset({"team", "teams", "growth"})
+WORD_EXPANSIONS = {"eng": "engineering", "ops": "ops"}
+PROPER_WORDS = frozenset(
+    {
+        "bengaluru", "chennai", "delhi", "gurugram", "hyderabad", "mumbai", "ncr", "noida",
+        "pune", "india", "flo", "mcp", "gtm", "saas",
+    }
+)
+
+
+def _fresh_evidence(rec: AffiliationRecord, predicate: str) -> str | None:
+    for ev in rec.evidence:
+        if ev.predicate == predicate and not ev.isStale:
+            return ev.id
+    return None
+
+
 def _pick_company_evidence_id(rec: AffiliationRecord) -> str | None:
-    for ev in rec.evidence:
-        if ev.predicate in {"company_profile", "founder_role"} and not ev.isStale:
-            return ev.id
-    for ev in rec.evidence:
-        if not ev.isStale:
-            return ev.id
-    return rec.evidence[0].id if rec.evidence else None
+    """Evidence for company-level claims: the company profile, else the founder-role source.
+
+    Contact observations and discovery listings never back message claims.
+    """
+    return (
+        _fresh_evidence(rec, "company_profile")
+        or _fresh_evidence(rec, "founder_role")
+        or next(
+            (
+                ev.id
+                for ev in rec.evidence
+                if not ev.isStale and ev.predicate not in CITATION_EXCLUDED_PREDICATES
+            ),
+            None,
+        )
+    )
 
 
 def _pick_fresh_signal(rec: AffiliationRecord):
     fresh = [s for s in rec.signals if not s.isStale]
-    for kind in ("open_role", "hiring_signal", "product_launch", "funding_context"):
-        for s in fresh:
-            if s.kind == kind:
-                return s
+    for kind in SIGNAL_KIND_PRIORITY:
+        for sig in fresh:
+            if sig.kind == kind:
+                return sig
     return None
+
+
+def _lower_first(text: str) -> str:
+    """Lowercase a leading word unless it is an acronym or brand-style token (AI-native, B2B)."""
+    if len(text) > 1 and (text[1].isupper() or text[1].isdigit()):
+        return text
+    return text[:1].lower() + text[1:]
+
+
+def _natural_word(word: str) -> str:
+    bare = word.strip(".,").lower()
+    if bare in WORD_EXPANSIONS:
+        return WORD_EXPANSIONS[bare]
+    if bare in PROPER_WORDS or any(ch.isupper() for ch in word[1:]) or any(ch.isdigit() for ch in word):
+        return word
+    return word.lower()
+
+
+def _join_list(items: list[str]) -> str:
+    if len(items) <= 1:
+        return "".join(items)
+    return f"{', '.join(items[:-1])} and {items[-1]}"
+
+
+def _signal_words(title: str, company_name: str, drop: frozenset[str]) -> list[str]:
+    company_words = {w.lower() for w in company_name.split()}
+    cleaned = re.sub(r"\([^)]*\)", " ", title)
+    words = [
+        w
+        for w in cleaned.split()
+        if w.lower() not in company_words and w.lower().strip(".,") not in drop
+    ]
+    while words and words[0] in {"&", "and", "-"}:
+        words.pop(0)
+    while words and words[-1] in {"&", "and", "-"}:
+        words.pop()
+    return [_natural_word(w) for w in words]
+
+
+def _is_city_only(words: list[str], city: str) -> bool:
+    return bool(words) and " ".join(words).lower() == city.lower()
+
+
+def signal_sentence(sig, rec: AffiliationRecord) -> str:
+    """Plain-language, evidence-bounded description of a dated signal (no internal jargon)."""
+    company = rec.company_name
+    if sig.kind == "open_role":
+        words = _signal_words(sig.title, company, TITLE_NOISE_WORDS)
+        if not words:
+            return f"{company} has open roles listed"
+        if _is_city_only(words, rec.city):
+            return f"{company} is hiring in {rec.city}"
+        return f"{company} is hiring for {' '.join(words)} roles"
+    if sig.kind == "hiring_signal":
+        words = _signal_words(sig.title, company, TEAM_NOISE_WORDS | TITLE_NOISE_WORDS)
+        return f"{company} is growing its {' '.join(words)} team" if words else f"{company} is growing its team"
+    if sig.kind == "product_launch":
+        title = sig.title.strip()
+        if title.lower().startswith(company.lower() + " "):
+            title = "its " + title[len(company) + 1 :]
+        return f"{company} recently launched {title}"
+    return f"{company} recently shared {_lower_first(sig.title.strip())}"
+
+
+def _company_phrase(rec: AffiliationRecord, *, name_company: bool = True) -> str:
+    summary = _lower_first(rec.company_summary.strip().rstrip("."))
+    builder = f"you're building at {rec.company_name}" if name_company else "your team is building"
+    return f"the {summary} {builder}"
+
+
+def _role_words(sig, rec: AffiliationRecord) -> list[str]:
+    return _signal_words(sig.title, rec.company_name, TITLE_NOISE_WORDS)
 
 
 def _pick_common_ground(facts: ConfirmedFacts, rec: AffiliationRecord) -> str | None:
@@ -140,18 +252,66 @@ def _pick_common_ground(facts: ConfirmedFacts, rec: AffiliationRecord) -> str | 
     for item in bg.get("institutions") or []:
         key = str(item).strip().lower()
         if key in cand_inst:
-            return f"We share an academic background from {cand_inst[key]}"
+            return f"I noticed we both studied at {cand_inst[key]}"
     cand_emp = {x.strip().lower(): x.strip() for x in facts.pastEmployers if x.strip()}
     for item in bg.get("pastEmployers") or []:
         key = str(item).strip().lower()
         if key in cand_emp:
-            return f"We both previously worked at {cand_emp[key]}"
+            return f"I noticed we have both worked at {cand_emp[key]}"
     cand_int = {x.strip().lower(): x.strip() for x in facts.interests if x.strip()}
     for item in bg.get("interests") or []:
         key = str(item).strip().lower()
         if key in cand_int:
-            return f"We share a strong focus on {cand_int[key]}"
+            return f"I noticed we share an interest in {cand_int[key]}"
     return None
+
+
+def _smart_truncate(text: str, limit: int) -> str:
+    text = " ".join(text.split())
+    if len(text) <= limit:
+        return text
+    cut = text[: limit + 1].rsplit(" ", 1)[0].rstrip(" ,;:&-—")
+    return cut or text[:limit]
+
+
+def _first_sentence(summary: str) -> tuple[str, bool]:
+    """Return the first sentence of a project summary (capped), and whether it was shortened."""
+    text = " ".join(summary.split())
+    parts = SENTENCE_SPLIT_RE.split(text, maxsplit=1)
+    first = parts[0].strip().rstrip(".")
+    shortened = len(parts) > 1
+    words = first.split()
+    if len(words) > PROJECT_SENTENCE_MAX_WORDS:
+        first = " ".join(words[:PROJECT_SENTENCE_MAX_WORDS]).rstrip(",;:") + "…"
+        shortened = True
+    return first, shortened
+
+
+def _project_sentence(title: str, summary: str) -> str:
+    label = title if title.lower().endswith("project") else f"{title} project"
+    if LEADING_VERB_RE.match(summary):
+        return f"For my {label}, I {_lower_first(summary)}"
+    return f"In my {label}: {_lower_first(summary)}"
+
+
+def _subject_for(req: DraftRequest, rec: AffiliationRecord, signal) -> str:
+    company = rec.company_name
+    facts = req.confirmedFacts
+    if req.angle == "builder_proof_of_work":
+        if facts.projects:
+            room = SUBJECT_MAX_CHARS - len(f"{company}:  as a work sample")
+            return f"{company}: {_smart_truncate(facts.projects[0].title, room)} as a work sample"
+        return f"Early-career engineer interested in {company}"
+    if req.angle == "product_insight":
+        head = " ".join(_natural_word(w) for w in rec.sector.split("/")[0].split())
+        return f"Question about {company}'s {head} work"
+    if signal is not None and signal.kind == "open_role":
+        words = _role_words(signal, rec)
+        if words and not _is_city_only(words, rec.city):
+            room = SUBJECT_MAX_CHARS - len(f"Interest in {company}'s  roles")
+            return f"Interest in {company}'s {_smart_truncate(' '.join(words), room)} roles"
+        return f"Interest in joining {company} in {rec.city}"
+    return f"Early-career engineering interest at {company}"
 
 
 def generate_grounded_draft(
@@ -159,7 +319,13 @@ def generate_grounded_draft(
     rec: AffiliationRecord,
     catalog_release: str,
 ) -> DraftResponse:
-    """Render a deterministic, citation-linked outreach draft strictly from approved facts."""
+    """Render a deterministic, citation-linked outreach draft strictly from approved facts.
+
+    Citations: ``[1]`` marks claims backed by reviewed catalog evidence, ``[2]`` marks claims
+    taken verbatim from the candidate's confirmed facts. Optional sentences (stack overlap,
+    common ground, the dated signal) are dropped in that order if the body exceeds the
+    70-130 word target; nothing is ever invented to pad a short draft.
+    """
     if req.catalogRelease != catalog_release:
         raise AppError(
             status_code=409,
@@ -167,167 +333,206 @@ def generate_grounded_draft(
             message=f"Draft request targets release '{req.catalogRelease}', active is '{catalog_release}'.",
         )
 
+    facts = req.confirmedFacts
+    company = rec.company_name
     first_name = rec.display_name.split()[0]
-    company_ev_id = _pick_company_evidence_id(rec)
-    fresh_signal = _pick_fresh_signal(rec)
-    common_sentence = _pick_common_ground(req.confirmedFacts, rec)
+    company_ev = _pick_company_evidence_id(rec)
+    founder_ev = _fresh_evidence(rec, "founder_role") or company_ev
+    signal = _pick_fresh_signal(rec)
+    common_text = _pick_common_ground(facts, rec)
     warnings: list[str] = []
+    if not common_text:
+        warnings.append("No verified shared school, employer or interest; the opening uses company context only.")
+    if signal is None:
+        warnings.append("No fresh dated signal for this company; the draft is an exploratory note.")
 
-    if not common_sentence:
-        warnings.append("No verified shared school/employer/interest; opening uses verified company context.")
+    # Keep the candidate's own spelling ("FastAPI", not the canonical "fastapi") in the copy.
+    display_skill: dict[str, str] = {}
+    for raw_skill in facts.skills:
+        display_skill.setdefault(canonicalize_tag(raw_skill), raw_skill.strip())
+    shared_canonical = sorted(set(display_skill) & canonical_tag_set(rec.skill_tags))
+    shared_skills = [display_skill[c] for c in shared_canonical]
+    top_project = facts.projects[0] if facts.projects else None
 
-    cand_skills = canonical_tag_set(req.confirmedFacts.skills)
-    comp_skills = canonical_tag_set(rec.skill_tags)
-    shared_skills = sorted(cand_skills & comp_skills)
+    def opening(include_signal: bool) -> tuple[str, list[str]]:
+        ev_ids = [company_ev] if company_ev else []
+        use_signal = include_signal and signal is not None
+        if use_signal:
+            ev_ids.append(signal.evidenceId)
+        if req.angle == "direct_role_ask":
+            if signal is not None and signal.kind == "open_role":
+                # The role signal is the point of this angle, so it is never dropped.
+                return (
+                    f"I saw that {signal_sentence(signal, rec)} [1], and "
+                    f"{_company_phrase(rec, name_company=False)} is exactly the kind of work I "
+                    "want to contribute to.",
+                    [*ev_ids, signal.evidenceId],
+                )
+            return (
+                "I know there may not be a public opening that fits right now, but "
+                f"{_company_phrase(rec)} [1] is exactly the kind of work I want to contribute to.",
+                ev_ids,
+            )
+        lead = "I've been following" if req.angle == "builder_proof_of_work" else "I've been studying"
+        text = f"{lead} {_company_phrase(rec)} [1]."
+        if use_signal:
+            if req.angle == "product_insight" and signal.kind == "product_launch":
+                launch = signal_sentence(signal, rec).split(" recently launched ", 1)[1]
+                text += f" The launch of {launch} especially caught my attention [1]."
+            else:
+                text += f" I also saw that {signal_sentence(signal, rec)} [1]."
+        return text, ev_ids
 
-    top_project = req.confirmedFacts.projects[0] if req.confirmedFacts.projects else None
     if top_project:
-        summary_clean = top_project.summary.rstrip(".")
-        bridge = (
-            f", and I would value the chance to bring that execution to core engineering problems at {rec.company_name}"
-            if len(summary_clean.split()) < 14
-            else ""
-        )
-        proof_clause_text = (
-            f"Recently I built {top_project.title}: {summary_clean}"
-            + (f", working with {', '.join(shared_skills[:3])}" if shared_skills else "")
-            + f"{bridge} [2]."
-        )
-        proof_fact_ids = [top_project.id]
+        sentence, shortened = _first_sentence(top_project.summary)
+        if shortened:
+            warnings.append("Project summary shortened to its first sentence to keep the note concise.")
+        proof_text = f"{_project_sentence(top_project.title, sentence)} [2]."
+        proof_facts = [top_project.id]
     elif shared_skills:
-        proof_clause_text = (
-            f"My recent hands-on engineering work centers on {', '.join(shared_skills[:4])} [2], "
-            f"and I would love to apply those skills to the technical problems {rec.company_name} is solving in {rec.sector.lower()}."
-        )
-        proof_fact_ids = [f"skill:{s}" for s in shared_skills[:4]]
+        proof_text = f"Most of my recent hands-on work has been in {_join_list(shared_skills[:3])} [2]."
+        proof_facts = [f"skill:{c}" for c in shared_canonical[:3]]
+    elif facts.skills:
+        proof_text = f"I'm an early-career engineer working with {_join_list(facts.skills[:3])} [2]."
+        proof_facts = [f"skill:{s.strip().lower()}" for s in facts.skills[:3]]
+        warnings.append("No confirmed project or overlapping skill; the proof sentence stays general.")
     else:
-        skill_hint = (
-            f"across {', '.join(req.confirmedFacts.skills[:3])}"
-            if req.confirmedFacts.skills
-            else "on practical engineering systems"
+        proof_text = (
+            "I'm an early-career engineer looking for a team where I can learn quickly "
+            "and ship real work."
         )
-        proof_clause_text = (
-            f"I am an early-career builder working {skill_hint} [2] "
-            f"and want to learn how {rec.company_name} approaches core technical challenges in {rec.sector.lower()}."
-        )
-        proof_fact_ids = ["profile:general"]
-        warnings.append("Candidate provided limited project/skill facts; proof clause kept minimal.")
+        proof_facts = []
+        warnings.append("No confirmed projects or skills; add facts to your profile for a stronger note.")
 
-    # Build signal / company opening clause
-    opening_ev_ids: list[str] = []
-    if company_ev_id:
-        opening_ev_ids.append(company_ev_id)
+    stack_text = (
+        f"I also work with {_join_list(shared_skills[:3])}, which overlaps with your team's stack [1]."
+        if top_project and shared_skills
+        else None
+    )
 
     if req.angle == "builder_proof_of_work":
-        subject = f"{(top_project.title if top_project else rec.sector)[:38]} note for {rec.company_name}"
-        if fresh_signal:
-            opening_ev_ids.append(fresh_signal.evidenceId)
-            opening_text = (
-                f"I saw {rec.company_name}'s recent {fresh_signal.title} signal and have been following "
-                f"your work on {rec.company_summary.rstrip('.')} [1]."
-            )
-        else:
-            opening_text = (
-                f"I have been closely studying {rec.company_name}'s focus on "
-                f"{rec.company_summary.rstrip('.')} [1]."
-            )
         cta_text = (
-            f"If your {rec.city} team has room for an early-career builder, I would be glad to share "
-            "a short technical walkthrough or contribute to a focused engineering task."
+            f"If there's room on the {rec.city} team for an early-career engineer, I'd be glad to "
+            "walk you through my work or take on a small, well-scoped task."
         )
     elif req.angle == "product_insight":
-        subject = f"Question on {rec.company_name}'s {rec.sector.split('/')[0].strip()} workflow"
-        opening_text = (
-            f"Studying {rec.company_name}'s approach to {rec.company_summary.rstrip('.')} "
-            f"stood out because {rec.selection_reason.rstrip('.')} [1]."
+        cta_text = (
+            "Would you be open to a 10-minute chat about where an early-career engineer could be "
+            f"most useful at {company} right now?"
         )
-        if fresh_signal:
-            opening_ev_ids.append(fresh_signal.evidenceId)
-            cta_text = (
-                f"Given your {fresh_signal.title} signal, would you be open to a brief 10-minute chat "
-                "on where an early-career engineer could help?"
-            )
-        else:
-            cta_text = (
-                "Would you be open to a short note exchange on the toughest engineering bottleneck "
-                f"on {rec.company_name}'s roadmap right now?"
-            )
-    else:  # direct_role_ask
-        if fresh_signal and fresh_signal.kind == "open_role":
-            subject = f"Early-career interest: {fresh_signal.title[:35]} at {rec.company_name}"
-            opening_ev_ids.append(fresh_signal.evidenceId)
-            opening_text = (
-                f"I noticed {rec.company_name}'s {fresh_signal.title} opening in {rec.city} [1] "
-                f"while researching teams solving {rec.company_summary.rstrip('.')}."
-            )
-            cta_text = (
-                "Could I share my work sample and learn what you value most in an early-career hire for this team?"
-            )
-        else:
-            subject = f"Exploring early-career engineering at {rec.company_name}"
-            if fresh_signal:
-                opening_ev_ids.append(fresh_signal.evidenceId)
-            opening_text = (
-                f"I know {rec.company_name} may not have a junior listing posted publicly right now, "
-                f"but your work on {rec.company_summary.rstrip('.')} [1] matches what I want to build."
-            )
-            cta_text = (
-                "If you occasionally take on early-career engineers or interns, may I send a brief repo link?"
-            )
-
-    subject = validate_safe_subject(subject[:70])
-
-    clauses: list[ClaimClause] = [
-        ClaimClause(
-            clauseId="cl_1",
-            citation="[1]",
-            text=opening_text,
-            status="source_supported",
-            evidenceIds=list(dict.fromkeys(opening_ev_ids)),
-            candidateFactIds=[],
+    elif signal is not None and signal.kind == "open_role":
+        cta_text = (
+            "Could I share a short work sample and learn what you look for in early-career hires "
+            "on this team?"
         )
-    ]
+    else:
+        cta_text = "If you ever take on early-career engineers or interns, could I send you a short repo link?"
 
-    paragraphs = [f"Hi {first_name},", opening_text]
-    if common_sentence:
-        cl_cg = ClaimClause(
-            clauseId="cl_common",
-            citation="[1]",
-            text=f"{common_sentence}.",
-            status="source_supported",
-            evidenceIds=list(dict.fromkeys(opening_ev_ids)),
-            candidateFactIds=["profile:common_ground"],
-        )
-        clauses.append(cl_cg)
-        paragraphs.append(cl_cg.text)
+    signoff = f"Best,\n{req.candidateName.strip()}"
 
-    cl_proof = ClaimClause(
-        clauseId="cl_2",
-        citation="[2]",
-        text=proof_clause_text,
-        status="source_supported",
-        evidenceIds=[],
-        candidateFactIds=proof_fact_ids,
+    # A statement of intent, not a factual claim: used only to lift very sparse notes to the
+    # minimum length instead of inventing detail.
+    intent_text = (
+        "I'm looking for a small team where I can take ownership early, learn quickly and "
+        "contribute to real work."
     )
-    clauses.append(cl_proof)
-    paragraphs.append(proof_clause_text)
 
-    cl_cta = ClaimClause(
-        clauseId="cl_3",
-        citation="",
-        text=cta_text,
-        status="source_supported",
-        evidenceIds=list(dict.fromkeys(opening_ev_ids)),
-        candidateFactIds=[],
-    )
-    clauses.append(cl_cta)
-    paragraphs.append(cta_text)
+    def assemble(
+        include_stack: bool,
+        include_common: bool,
+        include_signal: bool,
+        include_intent: bool = False,
+    ):
+        open_text, open_ev = opening(include_signal)
+        clauses = [
+            ClaimClause(
+                clauseId="cl_1",
+                citation="[1]",
+                text=open_text,
+                status="source_supported",
+                evidenceIds=list(dict.fromkeys(open_ev)),
+                candidateFactIds=[],
+            )
+        ]
+        if include_common and common_text:
+            clauses.append(
+                ClaimClause(
+                    clauseId="cl_common",
+                    citation="[1]",
+                    text=f"{common_text} [1].",
+                    status="source_supported",
+                    evidenceIds=[founder_ev] if founder_ev else [],
+                    candidateFactIds=["profile:common_ground"],
+                )
+            )
+        clauses.append(
+            ClaimClause(
+                clauseId="cl_2",
+                citation="[2]" if proof_facts else "",
+                text=proof_text,
+                status="source_supported",
+                evidenceIds=[],
+                candidateFactIds=proof_facts,
+            )
+        )
+        if include_stack and stack_text:
+            clauses.append(
+                ClaimClause(
+                    clauseId="cl_stack",
+                    citation="[1]",
+                    text=stack_text,
+                    status="source_supported",
+                    evidenceIds=[company_ev] if company_ev else [],
+                    candidateFactIds=[f"skill:{c}" for c in shared_canonical[:3]],
+                )
+            )
+        if include_intent:
+            clauses.append(
+                ClaimClause(
+                    clauseId="cl_intent",
+                    citation="",
+                    text=intent_text,
+                    status="source_supported",
+                    evidenceIds=[],
+                    candidateFactIds=[],
+                )
+            )
+        clauses.append(
+            ClaimClause(
+                clauseId="cl_3",
+                citation="",
+                text=cta_text,
+                status="source_supported",
+                evidenceIds=[company_ev] if company_ev else [],
+                candidateFactIds=[],
+            )
+        )
+        proof_block = " ".join(
+            c.text for c in clauses if c.clauseId in {"cl_2", "cl_stack", "cl_intent"}
+        )
+        paragraphs = [f"Hi {first_name},", clauses[0].text]
+        if include_common and common_text:
+            paragraphs.append(clauses[1].text)
+        paragraphs.extend([proof_block, cta_text, signoff])
+        body = "\n\n".join(paragraphs)
+        return clauses, body
 
-    paragraphs.append(f"Best,\n{req.candidateName.strip()}")
-    body = "\n\n".join(paragraphs)
+    # Drop optional sentences in priority order until the body fits the word budget.
+    variants = [(True, True, True), (False, True, True), (False, False, True), (False, False, False)]
+    clauses, body = assemble(*variants[0])
+    for variant in variants[1:]:
+        if len(body.split()) <= TARGET_MAX_WORDS:
+            break
+        clauses, body = assemble(*variant)
+    if len(body.split()) < TARGET_MIN_WORDS:
+        clauses, body = assemble(*variants[0], include_intent=True)
     word_count = len(body.split())
+    if word_count < TARGET_MIN_WORDS:
+        warnings.append(f"Draft is {word_count} words; add a project or skills for a fuller note.")
 
-    draft_seed = f"{rec.affiliation_id}:{req.profileVersion}:{catalog_release}:{req.angle}:{word_count}"
+    subject = validate_safe_subject(_smart_truncate(_subject_for(req, rec, signal), SUBJECT_MAX_CHARS))
+    body_digest = hashlib.sha256(f"{subject}\n{body}".encode()).hexdigest()[:10]
+    draft_seed = f"{rec.affiliation_id}:{req.profileVersion}:{catalog_release}:{req.angle}:{body_digest}"
     draft_id = "drf_" + hashlib.sha256(draft_seed.encode("utf-8")).hexdigest()[:12]
 
     return DraftResponse(

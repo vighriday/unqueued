@@ -361,3 +361,100 @@ def test_changed_profile_facts_unground_previous_project_claims(
     rec, release, draft = _first_draft(store, facts)
     _, summary = _review(store, rec, release, draft, ConfirmedFacts(skills=["Python"]), draft.body)
     assert summary.unresolved >= 1
+
+
+_COPY_PROFILES = {
+    "empty": ConfirmedFacts(),
+    "skills_only": ConfirmedFacts(skills=["Python", "Go"]),
+    "no_overlap": ConfirmedFacts(skills=["Haskell"]),
+    "rich": ConfirmedFacts(
+        skills=["Python", "FastAPI", "PostgreSQL", "React"],
+        projects=[
+            CandidateProject(
+                id="p1",
+                title="Ledger Pipeline",
+                summary="Built a Python service validating bank settlement files.",
+            )
+        ],
+        institutions=["IIT Bombay"],
+        interests=["finops"],
+    ),
+    "long_summary": ConfirmedFacts(
+        skills=["Python"],
+        projects=[
+            CandidateProject(
+                id="p1",
+                title="A Very Long Project Title For A Settlement Reconciliation Platform",
+                summary=" ".join(["Built a reconciliation engine"] + ["with careful checks"] * 20)
+                + ". Then more detail.",
+            )
+        ],
+    ),
+}
+
+
+def _all_drafts(store: CatalogStore):
+    release = store.catalog_release()
+    for name, facts in _COPY_PROFILES.items():
+        for rec in store.list_active_affiliations():
+            for angle in ("builder_proof_of_work", "product_insight", "direct_role_ask"):
+                draft = generate_grounded_draft(
+                    DraftRequest(
+                        affiliationId=rec.affiliation_id,
+                        profileVersion=1,
+                        catalogRelease=release,
+                        angle=angle,  # type: ignore[arg-type]
+                        candidateName="Aarav Mehta",
+                        confirmedFacts=facts,
+                    ),
+                    rec,
+                    catalog_release=release,
+                )
+                yield name, facts, rec, draft
+
+
+def test_draft_copy_reads_naturally_and_never_leaks_internal_text(
+    isolated_settings: Settings,
+) -> None:
+    store = CatalogStore(isolated_settings)
+    for name, _facts, rec, draft in _all_drafts(store):
+        context = (name, rec.affiliation_id, draft.angle)
+        lowered = draft.body.lower()
+        assert " signal" not in lowered, context
+        assert rec.selection_reason.rstrip(".") not in draft.body, context
+        assert ": built " not in lowered, context
+        assert 70 <= draft.wordCount <= 130, (*context, draft.wordCount)
+        assert len(draft.subject) <= 70, context
+        assert not draft.subject.endswith(("&", "-", ",", ":")), context
+
+
+def test_citations_map_to_the_right_kind_of_source(isolated_settings: Settings) -> None:
+    store = CatalogStore(isolated_settings)
+    for name, facts, rec, draft in _all_drafts(store):
+        excluded = {
+            ev.id for ev in rec.evidence if ev.predicate in {"contact_category", "discovery_listing"}
+        }
+        skills = {s.lower() for s in facts.skills}
+        for clause in draft.claimMap:
+            context = (name, rec.affiliation_id, draft.angle, clause.clauseId)
+            assert not excluded & set(clause.evidenceIds), context
+            if "[1]" in clause.text:
+                assert clause.evidenceIds, context
+            if "[2]" in clause.text:
+                assert clause.candidateFactIds, context
+            if clause.clauseId == "cl_stack":
+                listed = clause.text.split("I also work with ", 1)[1].split(", which")[0]
+                named = {part.strip().lower() for part in listed.replace(" and ", ", ").split(",")}
+                assert named <= skills, context
+
+
+def test_signal_sentences_are_plain_language(isolated_settings: Settings) -> None:
+    from backend.drafts import signal_sentence
+
+    store = CatalogStore(isolated_settings)
+    for rec in store.list_active_affiliations():
+        for sig in rec.signals:
+            sentence = signal_sentence(sig, rec)
+            assert sentence.startswith(rec.company_name), sentence
+            assert "careers" not in sentence.lower() and "join " not in sentence.lower(), sentence
+            assert "  " not in sentence, sentence
