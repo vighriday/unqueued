@@ -230,3 +230,67 @@ def test_contact_cost_waterfall_retains_misses_and_handles_zero_yield() -> None:
         [{"category": "unresolved", "dns_status": "valid_mx", "minutes": 1.2, "cash_inr": 0.0}]
     )
     assert zero_res["cost_per_1k_named_inr"] is None
+
+
+def test_canonical_digest_binds_claim_manifest_and_approval_window(
+    isolated_settings: Settings,
+) -> None:
+    svc = ApprovalCaptureService(isolated_settings)
+    rev_req = _sample_review_req("rel_bind")
+    now = datetime(2026, 12, 5, 18, 0, 0, tzinfo=UTC)
+    summary = ClaimSummaryCounts(sourceSupported=1, userConfirmed=0, unresolved=0)
+    base = svc.issue_approval(rev_req, rev_req.generatedClaimMap, summary, now=now)
+
+    relabeled = [c.model_copy(update={"status": "user_confirmed"}) for c in rev_req.generatedClaimMap]
+    other_manifest = svc.issue_approval(rev_req, relabeled, summary, now=now)
+    later_window = svc.issue_approval(
+        rev_req, rev_req.generatedClaimMap, summary, now=now + timedelta(seconds=1)
+    )
+    assert len({base.canonicalDigest, other_manifest.canonicalDigest, later_window.canonicalDigest}) == 3
+
+    # Each approval still captures, and replaying one approval stays idempotent.
+    def capture(approval):
+        return svc.verify_and_capture(
+            CaptureRequest(
+                draftId=rev_req.draftId,
+                revision=rev_req.revision,
+                affiliationId=rev_req.affiliationId,
+                profileVersion=rev_req.profileVersion,
+                catalogRelease="rel_bind",
+                subject=rev_req.subject,
+                body=rev_req.body,
+                canonicalDigest=approval.canonicalDigest,
+                approvalToken=approval.approvalToken,
+            ),
+            "rel_bind",
+            now=now,
+        )
+
+    assert capture(base).captureId == capture(base).captureId
+    assert capture(base).captureId != capture(other_manifest).captureId
+
+
+def test_profile_version_mismatch_is_rejected(isolated_settings: Settings) -> None:
+    svc = ApprovalCaptureService(isolated_settings)
+    rev_req = _sample_review_req("rel_pv")
+    approval = svc.issue_approval(
+        rev_req,
+        rev_req.generatedClaimMap,
+        ClaimSummaryCounts(sourceSupported=1, userConfirmed=0, unresolved=0),
+    )
+    with pytest.raises(AppError) as exc_info:
+        svc.verify_and_capture(
+            CaptureRequest(
+                draftId=rev_req.draftId,
+                revision=rev_req.revision,
+                affiliationId=rev_req.affiliationId,
+                profileVersion=rev_req.profileVersion + 1,
+                catalogRelease="rel_pv",
+                subject=rev_req.subject,
+                body=rev_req.body,
+                canonicalDigest=approval.canonicalDigest,
+                approvalToken=approval.approvalToken,
+            ),
+            "rel_pv",
+        )
+    assert exc_info.value.code == "STALE_REVISION_OR_DIGEST"

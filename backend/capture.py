@@ -27,6 +27,21 @@ def canonicalize_body(body: str) -> str:
     return body.replace("\r\n", "\n").replace("\r", "\n").strip()
 
 
+def compute_claim_manifest_digest(claims: list[ClaimClause]) -> str:
+    """SHA-256 over the evaluated claim manifest (clause, status, text, cited evidence)."""
+    payload = [
+        {
+            "id": c.clauseId,
+            "status": c.status,
+            "text": c.text,
+            "evidenceIds": sorted(c.evidenceIds),
+        }
+        for c in claims
+    ]
+    encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+    return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
+
+
 def compute_canonical_digest(
     *,
     draft_id: str,
@@ -37,9 +52,11 @@ def compute_canonical_digest(
     subject: str,
     body: str,
     fixed_sink: str,
-    claim_manifest: list[ClaimClause] | None = None,
+    claim_manifest_digest: str,
+    issued_at: str,
+    expires_at: str,
 ) -> str:
-    """Compute canonical SHA-256 digest over exact message content and bindings."""
+    """Compute the canonical SHA-256 digest binding exact content, claims and approval window."""
     payload: dict[str, Any] = {
         "draftId": draft_id,
         "revision": revision,
@@ -49,11 +66,10 @@ def compute_canonical_digest(
         "subject": subject.strip(),
         "body": canonicalize_body(body),
         "fixedCaptureSink": fixed_sink,
+        "claimManifestDigest": claim_manifest_digest,
+        "issuedAt": issued_at,
+        "expiresAt": expires_at,
     }
-    if claim_manifest is not None:
-        payload["claims"] = [
-            {"id": c.clauseId, "status": c.status, "text": c.text} for c in claim_manifest
-        ]
     encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
     return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
 
@@ -85,6 +101,7 @@ class ApprovalCaptureService:
         issued_at = now_dt.isoformat().replace("+00:00", "Z")
         expires_at = expires_dt.isoformat().replace("+00:00", "Z")
 
+        manifest_digest = compute_claim_manifest_digest(evaluated_claims)
         digest = compute_canonical_digest(
             draft_id=req.draftId,
             revision=req.revision,
@@ -94,6 +111,9 @@ class ApprovalCaptureService:
             subject=req.subject,
             body=req.body,
             fixed_sink=FIXED_CAPTURE_SINK,
+            claim_manifest_digest=manifest_digest,
+            issued_at=issued_at,
+            expires_at=expires_at,
         )
 
         token_claims = {
@@ -103,6 +123,7 @@ class ApprovalCaptureService:
             "affiliationId": req.affiliationId,
             "catalogRelease": req.catalogRelease,
             "canonicalDigest": digest,
+            "claimManifestDigest": manifest_digest,
             "fixedCaptureSink": FIXED_CAPTURE_SINK,
             "issuedAt": issued_at,
             "expiresAt": expires_at,
@@ -174,9 +195,20 @@ class ApprovalCaptureService:
                 message="Approval token payload corrupted.",
             ) from exc
 
+        try:
+            issued_at = str(claims["issuedAt"])
+            expires_at = str(claims["expiresAt"])
+            manifest_digest = str(claims["claimManifestDigest"])
+            exp_dt = datetime.fromisoformat(expires_at.replace("Z", "+00:00"))
+            issued_dt = datetime.fromisoformat(issued_at.replace("Z", "+00:00"))
+        except (KeyError, TypeError, ValueError) as exc:
+            raise AppError(
+                status_code=409,
+                code="APPROVAL_TOKEN_INVALID",
+                message="Approval token format is outdated; re-review the draft.",
+            ) from exc
+
         now_dt = now or datetime.now(UTC)
-        exp_raw = str(claims.get("expiresAt", ""))
-        exp_dt = datetime.fromisoformat(exp_raw.replace("Z", "+00:00"))
         if now_dt > exp_dt:
             raise AppError(
                 status_code=409,
@@ -200,15 +232,20 @@ class ApprovalCaptureService:
             subject=req.subject,
             body=req.body,
             fixed_sink=FIXED_CAPTURE_SINK,
+            claim_manifest_digest=manifest_digest,
+            issued_at=issued_at,
+            expires_at=expires_at,
         )
 
-        if (
-            claims.get("canonicalDigest") != req.canonicalDigest
-            or claims.get("canonicalDigest") != recomputed_digest
-            or claims.get("revision") != req.revision
-            or claims.get("draftId") != req.draftId
-            or claims.get("affiliationId") != req.affiliationId
-        ):
+        bound_fields_match = (
+            claims.get("canonicalDigest") == req.canonicalDigest == recomputed_digest
+            and claims.get("revision") == req.revision
+            and claims.get("draftId") == req.draftId
+            and claims.get("affiliationId") == req.affiliationId
+            and claims.get("profileVersion") == req.profileVersion
+            and claims.get("catalogRelease") == req.catalogRelease
+        )
+        if not bound_fields_match:
             raise AppError(
                 status_code=409,
                 code="STALE_REVISION_OR_DIGEST",
@@ -228,8 +265,6 @@ class ApprovalCaptureService:
                     message=f"Header field '{field_name}' contains invalid control characters.",
                 )
 
-        issued_at = str(claims["issuedAt"])
-        issued_dt = datetime.fromisoformat(issued_at.replace("Z", "+00:00"))
         capture_id = "cap_" + recomputed_digest[:16]
         message_id = f"<unqueued-{recomputed_digest[:24]}@example.invalid>"
 
