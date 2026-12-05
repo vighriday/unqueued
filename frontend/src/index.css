@@ -2,20 +2,22 @@
 @tailwind components;
 @tailwind utilities;
 
-.material-symbols-outlined {
-  display: inline-block;
-  width: 1em;
-  height: 1em;
-  line-height: 1 !important;
-  box-sizing: content-box;
-  overflow: hidden;
-  white-space: nowrap;
-  direction: ltr;
-  vertical-align: middle;
-}
+@layer components {
+  .material-symbols-outlined {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    line-height: 1 !important;
+    box-sizing: content-box;
+    overflow: hidden;
+    white-space: nowrap;
+    direction: ltr;
+    vertical-align: middle;
+  }
 
-.hero-atmosphere {
-  background: radial-gradient(circle at 72% 46%, rgba(25, 75, 59, 0.42) 0%, rgba(17, 22, 20, 0) 60%);
+  .hero-atmosphere {
+    background-image: radial-gradient(circle at 72% 46%, rgba(25, 75, 59, 0.42) 0%, rgba(17, 22, 20, 0) 60%);
+  }
 }
 
 @keyframes pulseRing {

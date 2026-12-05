@@ -50,7 +50,7 @@ export function NarrativeSection() {
   return (
     <section id="narrative" className="bg-dark-surface text-dark-on-surface border-t border-dark-outline-variant py-unit-20">
       <div className="max-w-[1280px] mx-auto px-unit-4 sm:px-unit-8 grid grid-cols-1 lg:grid-cols-12 gap-unit-10 items-start">
-        <div className="lg:col-span-5 flex flex-col gap-unit-8 lg:py-unit-4">
+        <div className="lg:col-span-5 min-w-0 flex flex-col gap-unit-8 lg:py-unit-4">
           {CHAPTERS.map((ch, idx) => {
             const active = scene === idx;
             return (
@@ -79,7 +79,7 @@ export function NarrativeSection() {
           })}
         </div>
 
-        <div className="lg:col-span-7 lg:sticky lg:top-24 bg-dark-surface-container-low border border-dark-outline-variant rounded-lg p-unit-6 sm:p-unit-8 min-h-[420px] flex flex-col justify-between gap-unit-6">
+        <div className="lg:col-span-7 min-w-0 w-full lg:sticky lg:top-24 bg-dark-surface-container-low border border-dark-outline-variant rounded-lg p-unit-6 sm:p-unit-8 min-h-[420px] flex flex-col justify-between gap-unit-6">
           <div className="flex items-center justify-between border-b border-dark-outline-variant pb-unit-3">
             <span className="font-mono text-mono-md text-signal-mint">{CHAPTERS[scene].badge}</span>
             <span className="font-mono text-mono-sm text-dark-on-surface-variant">Interactive visual</span>

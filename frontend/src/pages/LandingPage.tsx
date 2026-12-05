@@ -41,7 +41,7 @@ export function LandingPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-light-surface text-light-on-surface">
+    <div className="min-h-screen bg-light-surface text-light-on-surface overflow-x-clip">
       <header
         className={`fixed top-0 inset-x-0 z-50 transition-all duration-transition ease-transition ${
           scrolled ? 'bg-dark-surface/95 border-b border-dark-outline-variant' : ''
@@ -124,7 +124,7 @@ export function LandingPage() {
         {/* Hero + Lazy 3D Earth */}
         <section className="relative min-h-screen bg-dark-surface text-dark-on-surface hero-atmosphere pt-unit-24 pb-unit-16 flex items-center overflow-hidden">
           <div className="max-w-[1280px] mx-auto px-unit-4 sm:px-unit-8 w-full grid grid-cols-1 lg:grid-cols-12 gap-unit-8 items-center relative z-10">
-            <div className="lg:col-span-6 flex flex-col gap-unit-6">
+            <div className="lg:col-span-6 min-w-0 flex flex-col gap-unit-6">
               <p className="font-mono text-mono-sm text-signal-mint tracking-wide">
                 00 · PERSONAL OPPORTUNITY INTELLIGENCE
               </p>
@@ -184,7 +184,7 @@ export function LandingPage() {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-unit-8 items-stretch">
-              <div className="lg:col-span-5 bg-light-surface-container border border-light-outline-variant rounded-lg p-unit-6 flex flex-col justify-between gap-unit-5 scroll-reveal">
+              <div className="lg:col-span-5 min-w-0 bg-light-surface-container border border-light-outline-variant rounded-lg p-unit-6 flex flex-col justify-between gap-unit-5 scroll-reveal">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-mono-sm text-light-on-surface-variant">CROWDED PORTAL QUEUE</span>
                   <span className="font-mono text-mono-sm text-light-on-surface-variant">Bottleneck</span>
@@ -208,7 +208,7 @@ export function LandingPage() {
                 </p>
               </div>
 
-              <div className="lg:col-span-7 bg-light-primary text-light-on-primary rounded-lg p-unit-6 sm:p-unit-8 flex flex-col justify-between gap-unit-6 scroll-reveal">
+              <div className="lg:col-span-7 min-w-0 bg-light-primary text-light-on-primary rounded-lg p-unit-6 sm:p-unit-8 flex flex-col justify-between gap-unit-6 scroll-reveal">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-mono-sm text-signal-mint">THE UNQUEUED PATH</span>
                   <span className="px-unit-2.5 py-unit-0.5 rounded-full bg-dark-surface text-signal-mint font-mono text-mono-sm">

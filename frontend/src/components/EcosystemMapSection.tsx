@@ -104,7 +104,7 @@ export function EcosystemMapSection() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-unit-6 items-center">
-          <div className="lg:col-span-5 bg-dark-surface text-dark-on-surface rounded-lg p-unit-6 border border-dark-outline-variant">
+          <div className="lg:col-span-5 min-w-0 bg-dark-surface text-dark-on-surface rounded-lg p-unit-6 border border-dark-outline-variant">
             <div className="flex items-center justify-between mb-unit-3">
               <span className="font-mono text-mono-sm text-signal-mint">HUB · {city.toUpperCase()}</span>
               <span className="font-mono text-mono-sm text-dark-on-surface-variant">{meta.coords}</span>
@@ -167,7 +167,7 @@ export function EcosystemMapSection() {
             </svg>
           </div>
 
-          <div className="lg:col-span-7 grid grid-cols-1 gap-unit-4">
+          <div className="lg:col-span-7 min-w-0 grid grid-cols-1 gap-unit-4">
             {meta.items.map((item) => (
               <article
                 key={item.name}

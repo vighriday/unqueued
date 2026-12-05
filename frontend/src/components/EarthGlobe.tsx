@@ -110,7 +110,8 @@ export default function EarthGlobe() {
     try {
       renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.setSize(stage.clientWidth || 500, stage.clientHeight || 500, false);
+      const initSize = Math.max(240, Math.min(stage.clientWidth || 320, stage.clientHeight || 500, 500));
+      renderer.setSize(initSize, initSize, false);
 
       const mask = document.createElement('canvas');
       mask.width = 1024;
@@ -285,10 +286,10 @@ export default function EarthGlobe() {
   }, []);
 
   return (
-    <div className="lg:col-span-6 relative flex flex-col items-center justify-center gap-unit-4">
+    <div className="lg:col-span-6 min-w-0 w-full relative flex flex-col items-center justify-center gap-unit-4">
       <div
         ref={stageRef}
-        className="relative w-full max-w-[500px] aspect-square flex items-center justify-center cursor-grab active:cursor-grabbing"
+        className="relative w-full max-w-[360px] sm:max-w-[500px] aspect-square flex items-center justify-center cursor-grab active:cursor-grabbing"
       >
         <div className="absolute inset-8 rounded-full bg-light-primary/25 blur-3xl pointer-events-none" />
         {useFallback ? (
@@ -296,7 +297,7 @@ export default function EarthGlobe() {
         ) : (
           <canvas
             ref={canvasRef}
-            className="w-full h-full block relative z-10"
+            className="w-full max-w-full h-full block relative z-10"
             aria-label="Interactive 3D globe highlighting Indian startup ecosystems"
           />
         )}
