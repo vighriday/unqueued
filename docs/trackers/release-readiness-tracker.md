@@ -13,9 +13,10 @@ Tracks implementation status and automated verification evidence across every co
 | Hybrid Semantic & Lexical Ranker | `backend/embeddings.py`, `backend/ranker.py` | `VERIFIED` | `uv run pytest tests/unit/test_ranker.py` (`11/11` passed) + `scripts/eval_rank.py` |
 | Grounded Draft & Claim Diff Engine | `backend/drafts.py` | `VERIFIED` | `uv run pytest tests/unit/test_drafts.py` (`6/6` passed) |
 | HMAC Approval & `.eml` Capture | `backend/capture.py` | `VERIFIED` | `uv run pytest tests/unit/test_capture.py` (`9/9` passed) |
+| CLI, Edge Cases & Hygiene Guards | `scripts/*`, `tests/unit/test_cli_and_edge_cases.py` | `VERIFIED` | `uv run pytest tests/unit/test_cli_and_edge_cases.py` (`7/7` passed) |
 | FastAPI `/api/v1` & Security Guards | `backend/api.py`, `docs/api/openapi.json` | `VERIFIED` | `uv run pytest tests/e2e/` (`8/8` passed) + live `scripts/run.py` probe |
 | Operator CLIs (`audit`, `eval`, `self_test`, `run`) | `scripts/{audit_contacts,eval_rank,self_test,run}.py` | `VERIFIED` | Executed CLI checks & live `http://127.0.0.1:8011/api/v1/health` |
-| Frontend React + Vite + PDF.js SPA | `frontend/src/**` | `VERIFIED (BUILD)` | `npm run typecheck && npm run build` (`tsc --noEmit` + Vite `5.23s`, live SPA `200` served); interactive browser walkthrough pending external test pass |
+| Frontend React + Vite + PDF.js SPA | `frontend/src/**`, `frontend/public/static-catalog.json` | `VERIFIED (BUILD)` | `npm run typecheck && npm run build` (`tsc --noEmit` + Vite build, SPA & static snapshot served via FastAPI); interactive Chrome walkthrough pending local browser session |
 
 ---
 

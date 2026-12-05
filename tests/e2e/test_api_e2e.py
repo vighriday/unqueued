@@ -162,7 +162,8 @@ def test_exported_openapi_matches_live_app(live_semantic_client: TestClient) -> 
 def test_spa_served_when_built_and_unknown_api_returns_404(
     live_semantic_client: TestClient,
 ) -> None:
-    dist_index = ROOT_DIR / "frontend" / "dist" / "index.html"
+    dist_dir = ROOT_DIR / "frontend" / "dist"
+    dist_index = dist_dir / "index.html"
     if dist_index.exists():
         root_resp = live_semantic_client.get("/")
         assert root_resp.status_code == 200
@@ -171,6 +172,18 @@ def test_spa_served_when_built_and_unknown_api_returns_404(
         discover_resp = live_semantic_client.get("/discover")
         assert discover_resp.status_code == 200
         assert "<!DOCTYPE html>" in discover_resp.text
+
+        static_cat = live_semantic_client.get("/static-catalog.json")
+        if (dist_dir / "static-catalog.json").exists():
+            assert static_cat.status_code == 200
+            assert "@" not in static_cat.text
+
+        assets_dir = dist_dir / "assets"
+        if assets_dir.exists():
+            js_assets = list(assets_dir.glob("index-*.js"))
+            if js_assets:
+                asset_resp = live_semantic_client.get(f"/assets/{js_assets[0].name}")
+                assert asset_resp.status_code == 200
 
     bad_api = live_semantic_client.get("/api/v1/does-not-exist")
     assert bad_api.status_code == 404

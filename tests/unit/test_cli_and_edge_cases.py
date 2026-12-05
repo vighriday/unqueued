@@ -1,0 +1,153 @@
+"""CLI, hygiene negative checks, sparse-profile, concurrency-limit, and stale-release tests."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+from backend.api import create_app
+from backend.catalog import CatalogStore
+from backend.config import Settings
+from backend.embeddings import FastEmbedRuntime
+from backend.errors import AppError
+from backend.ranker import RankerService
+from backend.schemas import ConfirmedFacts, MatchesRequest, MatchFilters
+from fastapi.testclient import TestClient
+from scripts.check_repo_hygiene import EMAIL_REGEX, FORBIDDEN_TEXT_PATTERNS
+from scripts.eval_rank import run_evaluation
+from scripts.import_catalog import main as import_catalog_main
+
+
+def test_sparse_zero_feature_profile_returns_full_uncertainty_interval(
+    isolated_settings: Settings,
+) -> None:
+    store = CatalogStore(isolated_settings)
+    ranker = RankerService(FastEmbedRuntime(isolated_settings))
+    resp = ranker.rank(
+        MatchesRequest(
+            profileVersion=1,
+            confirmedFacts=ConfirmedFacts(),
+            filters=MatchFilters(limit=10),
+        ),
+        store.list_active_affiliations(),
+        catalog_release=store.catalog_release(),
+        force_lexical=True,
+    )
+    assert len(resp.results) == 10
+    for item in resp.results:
+        # Skills unknown, projects unknown, prefs unknown, common ground unknown; timing may be known
+        assert 0.0 <= item.floor <= item.upper <= 100.0
+        assert item.features.skillsAndRole.known is False
+        assert item.features.projectRelevance.known is False
+        assert item.features.preferences.known is False
+
+
+def test_stale_catalog_release_returns_409_across_draft_and_review(
+    api_client: TestClient,
+) -> None:
+    d_resp = api_client.post(
+        "/api/v1/drafts",
+        json={
+            "affiliationId": "aff_bluecopa_satya_buddhavarapu",
+            "profileVersion": 1,
+            "catalogRelease": "rel_outdated_0000",
+            "angle": "builder_proof_of_work",
+            "candidateName": "Test Candidate",
+            "confirmedFacts": {"skills": ["Python"]},
+        },
+    )
+    assert d_resp.status_code == 409
+    assert d_resp.json()["code"] == "STALE_CATALOG_RELEASE"
+
+    r_resp = api_client.post(
+        "/api/v1/drafts/review",
+        json={
+            "draftId": "drf_1",
+            "revision": 1,
+            "affiliationId": "aff_bluecopa_satya_buddhavarapu",
+            "profileVersion": 1,
+            "catalogRelease": "rel_outdated_0000",
+            "subject": "Python note",
+            "body": "Body text",
+            "generatedClaimMap": [],
+            "confirmedUserClauses": [],
+            "confirmedFacts": {"skills": ["Python"]},
+        },
+    )
+    assert r_resp.status_code == 409
+    assert r_resp.json()["code"] == "STALE_CATALOG_RELEASE"
+
+
+def test_embedding_concurrency_capacity_limit_raises_429() -> None:
+    settings = Settings(max_concurrent_inferences=1, rank_mode="hybrid_semantic")
+    runtime = FastEmbedRuntime(settings)
+    # Swap lightweight fake model object so test stays fast & deterministic
+    runtime._model = object()
+    # Acquire the single semaphore slot externally to force 429 timeout
+    assert runtime._semaphore.acquire(blocking=False)
+    try:
+        with pytest.raises(AppError) as exc_info:
+            runtime.embed_texts(["test snippet"])
+        assert exc_info.value.status_code == 429
+        assert exc_info.value.code == "CAPACITY_EXCEEDED"
+    finally:
+        runtime._semaphore.release()
+
+
+def test_import_catalog_cli_check_only_and_static_export(
+    isolated_settings: Settings, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("UNQUEUED_CATALOG_DB", str(isolated_settings.catalog_db_path))
+    monkeypatch.setenv("UNQUEUED_CATALOG_MANIFEST", str(isolated_settings.catalog_manifest_path))
+    rc = import_catalog_main(["--check-only", "--strict"])
+    assert rc == 0
+
+    static_out = tmp_path / "static-catalog.json"
+    rc2 = import_catalog_main(["--export-static", str(static_out)])
+    assert rc2 == 0
+    assert static_out.exists()
+    text = static_out.read_text(encoding="utf-8")
+    assert "@" not in text
+    parsed = json.loads(text)
+    assert parsed["static_replay"] is True
+    assert parsed["stats"]["counts"]["companies"] >= 25
+
+
+def test_eval_rank_script_meets_precision_and_grounding_gates() -> None:
+    settings = Settings.from_env()
+    report = run_evaluation(settings)
+    assert report["affiliation_count"] >= 20
+    lex = report["ranking_modes"]["lexical"]
+    assert lex["mean_precision_at_5"] >= 0.8
+    if "hybrid_semantic" in report["ranking_modes"]:
+        sem = report["ranking_modes"]["hybrid_semantic"]
+        assert sem["mean_precision_at_5"] >= 0.8
+    assert all(case["passed"] for case in report["draft_grounding_audit"])
+
+
+def test_hygiene_patterns_catch_forbidden_strings_and_emails() -> None:
+    samples = {
+        "internal_doc_path": "See " + "docs/" + "internal/notes.txt",
+        "openai_like_key": "TOKEN=" + "sk-" + "1234567890abcdefghijklmnop",
+        "internal_version_ref": "Built per " + "v3." + "0 draft",
+    }
+    for label, line in samples.items():
+        matched = [lbl for lbl, pat in FORBIDDEN_TEXT_PATTERNS if pat.search(line)]
+        assert label in matched
+    assert EMAIL_REGEX.search("founder@startup.in") is not None
+
+
+def test_startup_app_factory_with_missing_db_returns_503(tmp_path: Path) -> None:
+    bad_settings = Settings(
+        catalog_db_path=tmp_path / "missing.db",
+        catalog_manifest_path=tmp_path / "missing_manifest.json",
+    )
+    client = TestClient(create_app(bad_settings))
+    h = client.get("/api/v1/health")
+    assert h.status_code == 200
+    assert h.json()["ready"] is False
+
+    s = client.get("/api/v1/catalog/stats")
+    assert s.status_code == 503
+    assert s.json()["code"] == "CATALOG_UNAVAILABLE"

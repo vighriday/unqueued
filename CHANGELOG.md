@@ -10,8 +10,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Full backend implementation under `backend/` (read-only SQLite catalog service, hybrid semantic/lexical ranker, grounded 3-angle draft builder, conservative claim diffing, HMAC approval token verifier, and RFC 5322 `.eml` capture builder).
 - Curated 30-startup, 54-affiliation Indian startup seed corpus under `data/seed/` across 8 cities (`66.7%` non-Bengaluru, `83.3%` non-YC) with 168 reviewed evidence records, 30 signals, and sanitized contact audit metadata.
 - Offline CLI suite under `scripts/` (`import_catalog.py`, `audit_contacts.py`, `eval_rank.py`, `self_test.py`, `run.py`, `check_repo_hygiene.py`).
-- Comprehensive `pytest` suite (`40/40` passing) covering unit invariants, 10k interval property tests, 40-thread concurrency replay, security boundaries, OpenAPI schema parity, and live semantic E2E flows.
-- React 19 + Vite 6 + TypeScript frontend under `frontend/` featuring a lazy-loaded Three.js 3D globe (with reduced-motion SVG fallback), scroll-controlled 4-chapter narrative, India hub map, browser `PDF.js` extraction Web Worker, explainable match breakdown drawer, split-pane draft studio, claim confirmation review, MIME inspector drawer, and sanitized CSV export.
+- Comprehensive `pytest` suite (`47/47` passing) covering unit invariants, 10k interval property tests, 40-thread concurrency replay, CLI & capacity guards, security boundaries, OpenAPI schema parity, and live semantic E2E flows.
+- React 19 + Vite 6 + TypeScript frontend under `frontend/` featuring a lazy-loaded Three.js 3D globe (with reduced-motion SVG fallback), scroll-controlled 4-chapter narrative, India hub map, browser `PDF.js` extraction Web Worker, explainable match breakdown drawer, split-pane draft studio with live diff meter & cited sources, claim confirmation review, MIME inspector drawer, sanitized CSV export, and static replay snapshot fallback (`static-catalog.json`).
 - Public GitHub repository structure, CI pipeline, Render deployment manifest, architecture documentation, ADRs, runbooks, and release trackers.
 
 ## [0.3.0] - 2026-12-05
