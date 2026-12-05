@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: unqueued
+    runtime: python
+    plan: free
+    buildCommand: >-
+      pip install --upgrade pip &&
+      pip install -r requirements.txt &&
+      (if [ -f frontend/package.json ]; then cd frontend && npm ci && npm run build && cd ..; fi) &&
+      python scripts/import_catalog.py --build-vectors
+    startCommand: python scripts/run.py --no-build
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.9
+      - key: UNQUEUED_HOST
+        value: 0.0.0.0
+      - key: UNQUEUED_RANK_MODE
+        value: auto
+      - key: UNQUEUED_MODEL_CACHE_DIR
+        value: .models_cache
+      - key: UNQUEUED_APPROVAL_TTL_SECONDS
+        value: "900"
