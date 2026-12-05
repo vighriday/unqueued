@@ -25,6 +25,7 @@ from backend.ranker import RankerService
 from backend.schemas import (
     CaptureRequest,
     CaptureResponse,
+    CatalogCompaniesResponse,
     CatalogStatsResponse,
     DraftRequest,
     DraftResponse,
@@ -231,6 +232,12 @@ def create_app(settings: Settings | None = None, spa_dist_dir: Path | None = Non
     @application.get("/api/v1/catalog/stats", response_model=CatalogStatsResponse, tags=["catalog"])
     def get_catalog_stats() -> CatalogStatsResponse:
         return catalog.get_stats()
+
+    @application.get(
+        "/api/v1/catalog/companies", response_model=CatalogCompaniesResponse, tags=["catalog"]
+    )
+    def get_catalog_companies() -> CatalogCompaniesResponse:
+        return catalog.list_companies()
 
     @application.get(
         "/api/v1/people/{affiliation_id}",
