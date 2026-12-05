@@ -28,12 +28,14 @@ Let `K` be the set of known features (counting individual known preference subfe
 Sorting order: `(-L, -C, affiliation_id)` using exact double-precision floats. Display scores round `L` and `U` only at presentation while preserving exact floating values in API payloads.
 
 **Worked Example**:
-- `skills = 0.8` (`28.0`), `project = 0.6` (`18.0`), `timing = 1.0` (`15.0`), `preferences`: 2 of 4 stated & matched = `0.5 * 15` (`7.5` known weight out of `15`? Wait: if 2 of 4 are stated and BOTH match, known weight is `7.5` with `f=1.0 -> 7.5`; if all 4 are stated and 2 match / 2 mismatch, known weight is `15.0` with `f=0.5 -> 7.5`!), `common_ground = null` (`unknown`):
-  - When all 4 preferences are stated (`0.5` match) and common ground is unknown:
+- `skills = 0.8` (`28.0`), `project = 0.6` (`18.0`), `timing = 1.0` (`15.0`), all four preferences stated with two matches and two mismatches (`f = 0.5` over the full `15` known weight, contributing `7.5`), `common_ground = null` (unknown).
+
+  Note that the same `7.5` preference points can arise two ways with different coverage: two stated preferences that both match give `f = 1.0` over a known weight of `7.5` (coverage rises by `7.5`), while four stated preferences with two matches give `f = 0.5` over a known weight of `15` (coverage rises by `15`).
+- With these values:
     - $L = 28.0 + 18.0 + 15.0 + 7.5 = 68.5$
     - $C = 35 + 30 + 15 + 15 = 95.0$
     - $U = 68.5 + (100 - 95.0) = 73.5$
-  - If `project` is also `null` (unknown):
+- If `project` is also `null` (unknown):
     - $L = 28.0 + 15.0 + 7.5 = 50.5$
     - $C = 35 + 15 + 15 = 65.0$
     - $U = 50.5 + (100 - 65.0) = 85.5$
@@ -45,15 +47,15 @@ All values are strictly checked via `math.isfinite()`. Any `NaN` or `Inf` raises
 ## 2. Grounded Drafting Pipeline
 
 ### 2.1 Clause Construction
-1. Select the strongest confirmed candidate proof-of-work snippet (or confirmed skill summary if no project is provided).
-2. Select reviewed company context (`companies.summary` + `selection_reason` backed by `reviewed` evidence IDs).
-3. Include optional verified common ground only if `common_ground == 1.0` (never invent shared schools or familiarity).
-4. Include optional fresh `Why Now` clause only if a non-expired reviewed `signal` exists (never equate funding context with an open job).
-5. Render according to the requested angle:
-   - `builder_proof_of_work`
-   - `product_insight`
-   - `direct_role_ask`
-6. Enforce constraints: subject `<= 70` chars, no `RE:`/`FWD:`, no `\r`/`\n`, body target `70–130` words, inline citations `[1]`, `[2]` mapped to `claimMap`.
+1. **Proof of work** — the first confirmed project, quoted from the candidate's own words (first sentence, capped at 40 words). A summary that starts with a verb renders as "For my *Title* project, I built …"; otherwise "In my *Title* project: …". Without a project, overlapping confirmed skills are named instead. Cited `[2]`.
+2. **Company context** — the reviewed company summary, rendered as "the … you're building at *Company*", backed by the fresh `company_profile` evidence (falling back to the founder-role source). Curator notes such as `selection_reason` never appear in messages, and contact or discovery evidence is never cited. Cited `[1]`.
+3. **Why now** — only a fresh, reviewed signal, phrased by kind in plain language: open roles become "*Company* is hiring for … roles", team signals "is growing its … team", and launches "recently launched …". Funding context is never presented as a job opening.
+4. **Common ground** — only verified overlap between the candidate and the founder's reviewed background ("I noticed we both studied at …"), backed by the founder-role evidence.
+5. **Stack overlap** — "I also work with A, B and C, which overlaps with your team's stack": it names only confirmed candidate skills that match the company's reviewed tags, and never claims a project used them.
+6. **Angles** — `builder_proof_of_work` leads with the company and proof, `product_insight` with the product (and any launch), and `direct_role_ask` with the open role or, if there is none, an explicitly exploratory note.
+7. **Constraints** — subject `<= 70` characters truncated on a word boundary, no `RE:`/`FWD:`, no `
+`/`
+`, body `70–130` words. Over budget, optional sentences drop in this order: stack overlap, common ground, why-now (except in a role ask). Under budget, one non-factual intent sentence may be added; nothing is invented.
 
 ### 2.2 Conservative Edit Diff & Claim Meter
 When `POST /api/v1/drafts/review` receives an edited `subject` and `body`:
