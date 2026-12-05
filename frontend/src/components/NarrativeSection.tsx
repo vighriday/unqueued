@@ -60,8 +60,17 @@ export function NarrativeSection() {
                   refs.current[idx] = el;
                 }}
                 data-scene={idx}
+                role="button"
+                tabIndex={0}
+                aria-pressed={active}
                 onClick={() => setScene(idx)}
-                className={`border-l-2 pl-unit-5 py-unit-2 cursor-pointer transition-colors ${
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setScene(idx);
+                  }
+                }}
+                className={`border-l-2 pl-unit-5 py-unit-2 cursor-pointer transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-signal-mint ${
                   active ? 'border-signal-mint' : 'border-dark-outline-variant'
                 }`}
               >
@@ -161,15 +170,15 @@ export function NarrativeSection() {
               <div className="anim-stage-enter flex flex-col gap-unit-4">
                 <div className="p-unit-4 rounded bg-dark-surface border border-dark-outline-variant flex flex-col gap-unit-2">
                   <div className="flex justify-between font-mono text-mono-sm text-dark-on-surface-variant">
-                    <span>INTENDED: Satya Prakash (Bluecopa)</span>
-                    <span className="text-signal-mint">rev_1 · [1][2]</span>
+                    <span>Draft to a Bluecopa co-founder</span>
+                    <span className="text-signal-mint">rev 1 · [1] catalog · [2] you</span>
                   </div>
                   <p className="font-body text-body-sm text-dark-on-surface">
-                    &ldquo;I saw Bluecopa&apos;s engineering openings <span className="text-signal-mint font-mono">[1]</span> and built a Python + FastAPI reconciliation pipeline <span className="text-signal-mint font-mono">[2]</span>.&rdquo;
+                    &ldquo;I saw that Bluecopa is hiring for engineering &amp; product roles <span className="text-signal-mint font-mono">[1]</span>. For my ledger project, I built a Python + FastAPI reconciliation service <span className="text-signal-mint font-mono">[2]</span>.&rdquo;
                   </p>
                 </div>
                 <div className="flex items-center justify-between p-unit-3 rounded bg-dark-surface border border-signal-mint/50">
-                  <span className="font-mono text-mono-sm text-signal-mint">Capture sink locked · HMAC approval required</span>
+                  <span className="font-mono text-mono-sm text-signal-mint">Test capture only · signed approval required</span>
                   <Link to="/discover" className="px-unit-3 py-unit-1 rounded bg-signal-mint text-obsidian font-label text-label-sm">
                     Open studio →
                   </Link>
@@ -185,7 +194,8 @@ export function NarrativeSection() {
                   key={ch.badge}
                   type="button"
                   onClick={() => setScene(idx)}
-                  aria-label={`Scene ${idx + 1}`}
+                  aria-label={`Show chapter ${idx + 1}: ${ch.title}`}
+                  aria-pressed={scene === idx}
                   className={`h-1.5 rounded-full transition-all ${
                     scene === idx ? 'w-6 bg-signal-mint' : 'w-2.5 bg-dark-outline-variant'
                   }`}

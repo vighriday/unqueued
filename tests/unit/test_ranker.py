@@ -282,3 +282,17 @@ def test_open_role_without_stated_focus_is_not_full_timing_credit(
     )
     timing_scores = {r.features.timing.score for r in resp.results if r.features.timing.known}
     assert timing_scores and max(timing_scores) <= 0.5
+
+
+def test_hub_filter_groups_delhi_ncr_cities(isolated_settings: Settings) -> None:
+    store = CatalogStore(isolated_settings)
+    ranker = RankerService(FastEmbedRuntime(isolated_settings))
+    req = MatchesRequest(
+        profileVersion=1,
+        confirmedFacts=ConfirmedFacts(skills=["Python"]),
+        filters=MatchFilters(hub="Delhi NCR", limit=100),
+    )
+    resp = ranker.rank(req, store.list_active_affiliations(), catalog_release=store.catalog_release())
+    cities = {r.city for r in resp.results}
+    assert cities and cities <= {"New Delhi", "Gurugram", "Noida"}
+    assert len(cities) >= 2

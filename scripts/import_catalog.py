@@ -698,6 +698,7 @@ def export_static_snapshot(settings: Settings, output_path: Path) -> None:
         "generated_at": stats["generatedAt"],
         "catalogRelease": stats["catalogRelease"],
         "stats": stats,
+        "companies": store.list_companies().model_dump()["companies"],
         "dossiers": dossiers,
     }
     output_path.parent.mkdir(parents=True, exist_ok=True)

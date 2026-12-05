@@ -79,6 +79,1685 @@
       "notes": "Illustrative planning baseline assumes 1.2 min/attempt at INR 300/hr and INR 0 mandatory paid API spend; measured yield adjusts effective cost per named result."
     }
   },
+  "companies": [
+    {
+      "id": "cmp_atlan",
+      "name": "Atlan",
+      "canonicalDomain": "atlan.com",
+      "city": "New Delhi",
+      "hub": "Delhi NCR",
+      "sector": "Data & AI Infrastructure",
+      "stage": "Growth",
+      "indiaPresenceType": "india_team_and_hiring",
+      "summary": "Active metadata and enterprise context layer powering data governance and AI readiness.",
+      "skillTags": [
+        "typescript",
+        "go",
+        "python",
+        "kubernetes",
+        "postgresql"
+      ],
+      "founders": [
+        {
+          "affiliationId": "aff_atlan_prukalpa_sankar",
+          "displayName": "Prukalpa Sankar",
+          "role": "Co-Founder",
+          "contactCategory": "unresolved"
+        },
+        {
+          "affiliationId": "aff_atlan_varun_banka",
+          "displayName": "Varun Banka",
+          "role": "Co-Founder",
+          "contactCategory": "unresolved"
+        }
+      ],
+      "primarySignal": {
+        "id": "sig_atlan_1",
+        "kind": "open_role",
+        "title": "Atlan Engineering & Product Careers",
+        "summary": "Active global and India roles published on Atlan's official careers page.",
+        "roleTags": [
+          "go",
+          "typescript",
+          "kubernetes",
+          "data-engineering"
+        ],
+        "postedAt": null,
+        "observedAt": "2026-12-05T16:20:00Z",
+        "expiresAt": "2026-12-19T16:20:00Z",
+        "isStale": false,
+        "evidenceId": "ev_sig_atlan_1"
+      },
+      "discovery": [
+        {
+          "sourceFamily": "vc_portfolio",
+          "investor": "Peak XV Partners",
+          "sourceUrl": "https://www.peakxv.com/companies/atlan",
+          "observedAt": "2026-12-05T21:30:00Z"
+        }
+      ],
+      "sourceFamilies": [
+        "company_official",
+        "vc_portfolio"
+      ]
+    },
+    {
+      "id": "cmp_bitscale",
+      "name": "Bitscale",
+      "canonicalDomain": "bitscale.ai",
+      "city": "Gurugram",
+      "hub": "Delhi NCR",
+      "sector": "AI / GTM Data Workflows",
+      "stage": "Seed",
+      "indiaPresenceType": "india_hq",
+      "summary": "AI-powered B2B enrichment and programmable GTM data layer for revenue teams.",
+      "skillTags": [
+        "typescript",
+        "python",
+        "next.js",
+        "postgresql",
+        "llms"
+      ],
+      "founders": [
+        {
+          "affiliationId": "aff_bitscale_abhinay_kumar",
+          "displayName": "Abhinay Kumar",
+          "role": "Co-Founder",
+          "contactCategory": "unresolved"
+        },
+        {
+          "affiliationId": "aff_bitscale_sanket_goyal",
+          "displayName": "Sanket Goyal",
+          "role": "Co-Founder & CEO",
+          "contactCategory": "unresolved"
+        }
+      ],
+      "primarySignal": {
+        "id": "sig_bitscale_1",
+        "kind": "hiring_signal",
+        "title": "Bitscale GTM Data Platform Growth",
+        "summary": "Active engineering and product expansion highlighted on official Bitscale channels.",
+        "roleTags": [
+          "typescript",
+          "python",
+          "llms",
+          "react"
+        ],
+        "postedAt": null,
+        "observedAt": "2026-12-05T16:20:00Z",
+        "expiresAt": "2026-12-19T16:20:00Z",
+        "isStale": false,
+        "evidenceId": "ev_sig_bitscale_1"
+      },
+      "discovery": [],
+      "sourceFamilies": [
+        "company_official"
+      ]
+    },
+    {
+      "id": "cmp_bluecopa",
+      "name": "Bluecopa",
+      "canonicalDomain": "bluecopa.com",
+      "city": "Hyderabad",
+      "hub": "Hyderabad",
+      "sector": "Fintech / FinOps",
+      "stage": "Series A",
+      "indiaPresenceType": "india_hq",
+      "summary": "AI-native finance operations and automated business observability SaaS platform.",
+      "skillTags": [
+        "python",
+        "sql",
+        "fastapi",
+        "distributed-systems",
+        "finops"
+      ],
+      "founders": [
+        {
+          "affiliationId": "aff_bluecopa_nilotpal_chanda",
+          "displayName": "Nilotpal Chanda",
+          "role": "Co-Founder & CBO",
+          "contactCategory": "unresolved"
+        },
+        {
+          "affiliationId": "aff_bluecopa_satya_buddhavarapu",
+          "displayName": "Satya Prakash Buddhavarapu",
+          "role": "Co-Founder & CEO",
+          "contactCategory": "unresolved"
+        }
+      ],
+      "primarySignal": {
+        "id": "sig_bluecopa_1",
+        "kind": "open_role",
+        "title": "Engineering & Product Open Roles",
+        "summary": "Active technical openings listed on Bluecopa's official ATS portal.",
+        "roleTags": [
+          "python",
+          "backend",
+          "sql",
+          "data-engineering"
+        ],
+        "postedAt": null,
+        "observedAt": "2026-12-05T16:20:00Z",
+        "expiresAt": "2026-12-19T16:20:00Z",
+        "isStale": false,
+        "evidenceId": "ev_sig_bluecopa_1"
+      },
+      "discovery": [
+        {
+          "sourceFamily": "vc_portfolio",
+          "investor": "Blume Ventures",
+          "sourceUrl": "https://blume.vc/bluecopa",
+          "observedAt": "2026-12-05T21:30:00Z"
+        }
+      ],
+      "sourceFamilies": [
+        "company_official",
+        "vc_portfolio"
+      ]
+    },
+    {
+      "id": "cmp_cardboard",
+      "name": "Cardboard",
+      "canonicalDomain": "cardboard.ai",
+      "city": "Bengaluru",
+      "hub": "Bengaluru",
+      "sector": "Creative AI / Media Tools",
+      "stage": "Seed",
+      "indiaPresenceType": "india_hq",
+      "summary": "Browser-native and Mac AI video editor engineered for high-throughput creative workflows.",
+      "skillTags": [
+        "typescript",
+        "react",
+        "webgpu",
+        "rust",
+        "python"
+      ],
+      "founders": [
+        {
+          "affiliationId": "aff_cardboard_ishan_sharma",
+          "displayName": "Ishan Sharma",
+          "role": "Co-Founder",
+          "contactCategory": "published_shared"
+        },
+        {
+          "affiliationId": "aff_cardboard_saksham_aggarwal",
+          "displayName": "Saksham Aggarwal",
+          "role": "Co-Founder",
+          "contactCategory": "published_shared"
+        }
+      ],
+      "primarySignal": {
+        "id": "sig_cardboard_1",
+        "kind": "open_role",
+        "title": "Founding Design & Backend Roles",
+        "summary": "YC company jobs listing design-engineering and backend opportunities.",
+        "roleTags": [
+          "typescript",
+          "react",
+          "rust",
+          "python"
+        ],
+        "postedAt": null,
+        "observedAt": "2026-12-05T16:20:00Z",
+        "expiresAt": "2026-12-19T16:20:00Z",
+        "isStale": false,
+        "evidenceId": "ev_sig_cardboard_1"
+      },
+      "discovery": [
+        {
+          "sourceFamily": "yc_directory",
+          "investor": "Y Combinator",
+          "sourceUrl": "https://www.ycombinator.com/companies/cardboard",
+          "observedAt": "2026-12-05T21:30:00Z"
+        }
+      ],
+      "sourceFamilies": [
+        "company_official",
+        "yc_directory"
+      ]
+    },
+    {
+      "id": "cmp_cashflo",
+      "name": "Cashflo",
+      "canonicalDomain": "cashflo.io",
+      "city": "Mumbai",
+      "hub": "Mumbai",
+      "sector": "Fintech / AP Automation",
+      "stage": "Series A",
+      "indiaPresenceType": "india_hq",
+      "summary": "B2B accounts payable automation and supply-chain financing platform for enterprises.",
+      "skillTags": [
+        "python",
+        "typescript",
+        "react",
+        "postgresql",
+        "finops"
+      ],
+      "founders": [
+        {
+          "affiliationId": "aff_cashflo_ankur_bhageria",
+          "displayName": "Ankur Bhageria",
+          "role": "Co-Founder & CEO",
+          "contactCategory": "published_shared"
+        },
+        {
+          "affiliationId": "aff_cashflo_dushyant_agarwal",
+          "displayName": "Dushyant Agarwal",
+          "role": "Co-Founder",
+          "contactCategory": "published_shared"
+        }
+      ],
+      "primarySignal": {
+        "id": "sig_cashflo_1",
+        "kind": "open_role",
+        "title": "Join Cashflo Engineering & Product",
+        "summary": "Official careers section actively inviting engineering and product applicants.",
+        "roleTags": [
+          "backend",
+          "react",
+          "typescript",
+          "fintech"
+        ],
+        "postedAt": null,
+        "observedAt": "2026-12-05T16:20:00Z",
+        "expiresAt": "2026-12-19T16:20:00Z",
+        "isStale": false,
+        "evidenceId": "ev_sig_cashflo_1"
+      },
+      "discovery": [],
+      "sourceFamilies": [
+        "company_official"
+      ]
+    },
+    {
+      "id": "cmp_coedge",
+      "name": "CoEdge",
+      "canonicalDomain": "coedge.co",
+      "city": "Pune",
+      "hub": "Pune",
+      "sector": "Edge Cloud Infrastructure",
+      "stage": "Seed",
+      "indiaPresenceType": "india_hq",
+      "summary": "Distributed AI edge cloud delivering low-latency GPU workloads and VMs across India.",
+      "skillTags": [
+        "rust",
+        "go",
+        "linux",
+        "kubernetes",
+        "cloud-infrastructure"
+      ],
+      "founders": [
+        {
+          "affiliationId": "aff_coedge_pramod_pathak",
+          "displayName": "Pramod Pathak",
+          "role": "Co-Founder & CTO",
+          "contactCategory": "published_shared"
+        }
+      ],
+      "primarySignal": {
+        "id": "sig_coedge_1",
+        "kind": "open_role",
+        "title": "Pune Edge Infrastructure Careers",
+        "summary": "Official CoEdge careers page inviting systems and cloud applicants.",
+        "roleTags": [
+          "rust",
+          "go",
+          "kubernetes",
+          "linux"
+        ],
+        "postedAt": null,
+        "observedAt": "2026-12-05T16:20:00Z",
+        "expiresAt": "2026-12-19T16:20:00Z",
+        "isStale": false,
+        "evidenceId": "ev_sig_coedge_1"
+      },
+      "discovery": [],
+      "sourceFamilies": [
+        "company_official"
+      ]
+    },
+    {
+      "id": "cmp_composio",
+      "name": "Composio",
+      "canonicalDomain": "composio.dev",
+      "city": "Bengaluru",
+      "hub": "Bengaluru",
+      "sector": "AI / Developer Tools",
+      "stage": "Seed",
+      "indiaPresenceType": "india_team_and_hiring",
+      "summary": "Tool integration infrastructure and managed auth layer connecting AI agents to 250+ enterprise apps.",
+      "skillTags": [
+        "python",
+        "typescript",
+        "apis",
+        "llms",
+        "fastapi"
+      ],
+      "founders": [
+        {
+          "affiliationId": "aff_composio_karan_vaidya",
+          "displayName": "Karan Vaidya",
+          "role": "Co-Founder",
+          "contactCategory": "unresolved"
+        }
+      ],
+      "primarySignal": {
+        "id": "sig_composio_1",
+        "kind": "open_role",
+        "title": "Composio Engineering Jobs (Ashby)",
+        "summary": "Active software and developer-experience roles listed on official Ashby board.",
+        "roleTags": [
+          "python",
+          "typescript",
+          "apis",
+          "llms"
+        ],
+        "postedAt": null,
+        "observedAt": "2026-12-05T16:20:00Z",
+        "expiresAt": "2026-12-19T16:20:00Z",
+        "isStale": false,
+        "evidenceId": "ev_sig_composio_1"
+      },
+      "discovery": [],
+      "sourceFamilies": [
+        "company_official"
+      ]
+    },
+    {
+      "id": "cmp_coulomb",
+      "name": "Coulomb AI",
+      "canonicalDomain": "coulomb.ai",
+      "city": "Bengaluru",
+      "hub": "Bengaluru",
+      "sector": "Climate / Battery Analytics",
+      "stage": "Seed",
+      "indiaPresenceType": "india_r_and_d",
+      "summary": "Real-time battery analytics and predictive health software for EV fleets and energy storage.",
+      "skillTags": [
+        "python",
+        "machine-learning",
+        "iot",
+        "postgresql",
+        "data-engineering"
+      ],
+      "founders": [
+        {
+          "affiliationId": "aff_coulomb_khushboo_shrivastava",
+          "displayName": "Khushboo Shrivastava",
+          "role": "Co-Founder & CEO",
+          "contactCategory": "published_shared"
+        },
+        {
+          "affiliationId": "aff_coulomb_santanu_mondal",
+          "displayName": "Santanu Mondal",
+          "role": "Co-Founder & CTO",
+          "contactCategory": "published_shared"
+        }
+      ],
+      "primarySignal": {
+        "id": "sig_coulomb_1",
+        "kind": "open_role",
+        "title": "AI & Battery Telemetry Engineering",
+        "summary": "YC job listing for AI engineering working on battery telemetry models.",
+        "roleTags": [
+          "python",
+          "machine-learning",
+          "data-engineering"
+        ],
+        "postedAt": null,
+        "observedAt": "2026-12-05T16:20:00Z",
+        "expiresAt": "2026-12-19T16:20:00Z",
+        "isStale": false,
+        "evidenceId": "ev_sig_coulomb_1"
+      },
+      "discovery": [
+        {
+          "sourceFamily": "yc_directory",
+          "investor": "Y Combinator",
+          "sourceUrl": "https://www.ycombinator.com/companies/coulomb-ai",
+          "observedAt": "2026-12-05T21:30:00Z"
+        }
+      ],
+      "sourceFamilies": [
+        "company_official",
+        "yc_directory"
+      ]
+    },
+    {
+      "id": "cmp_dodopayments",
+      "name": "Dodo Payments",
+      "canonicalDomain": "dodopayments.com",
+      "city": "Bengaluru",
+      "hub": "Bengaluru",
+      "sector": "Fintech / Payments",
+      "stage": "Seed",
+      "indiaPresenceType": "india_hq",
+      "summary": "Global Merchant-of-Record billing, tax compliance, and subscription rails for AI and SaaS builders.",
+      "skillTags": [
+        "rust",
+        "typescript",
+        "postgresql",
+        "react",
+        "finops"
+      ],
+      "founders": [
+        {
+          "affiliationId": "aff_dodopayments_ayush_agarwal",
+          "displayName": "Ayush Agarwal",
+          "role": "Co-Founder & CPTO",
+          "contactCategory": "published_shared"
+        },
+        {
+          "affiliationId": "aff_dodopayments_rishabh_goel",
+          "displayName": "Rishabh Goel",
+          "role": "Co-Founder & CEO",
+          "contactCategory": "published_shared"
+        }
+      ],
+      "primarySignal": {
+        "id": "sig_dodopayments_1",
+        "kind": "open_role",
+        "title": "Dodo Payments Careers",
+        "summary": "Official careers portal open for payments engineering and product roles.",
+        "roleTags": [
+          "typescript",
+          "postgresql",
+          "react",
+          "fintech"
+        ],
+        "postedAt": null,
+        "observedAt": "2026-12-05T16:20:00Z",
+        "expiresAt": "2026-12-19T16:20:00Z",
+        "isStale": false,
+        "evidenceId": "ev_sig_dodopayments_1"
+      },
+      "discovery": [
+        {
+          "sourceFamily": "vc_portfolio",
+          "investor": "Antler",
+          "sourceUrl": "https://www.antler.co/portfolio",
+          "observedAt": "2026-12-05T21:30:00Z"
+        }
+      ],
+      "sourceFamilies": [
+        "company_official",
+        "vc_portfolio"
+      ]
+    },
+    {
+      "id": "cmp_equal",
+      "name": "Equal",
+      "canonicalDomain": "equal.in",
+      "city": "Hyderabad",
+      "hub": "Hyderabad",
+      "sector": "Fintech / Identity",
+      "stage": "Series A",
+      "indiaPresenceType": "india_hq",
+      "summary": "Consent-based digital identity verification and financial data sharing platform.",
+      "skillTags": [
+        "java",
+        "python",
+        "apis",
+        "postgresql",
+        "security"
+      ],
+      "founders": [
+        {
+          "affiliationId": "aff_equal_keshav_reddy",
+          "displayName": "Keshav Reddy",
+          "role": "Founder",
+          "contactCategory": "unresolved"
+        },
+        {
+          "affiliationId": "aff_equal_rajeev_ranjan",
+          "displayName": "Rajeev Ranjan",
+          "role": "Co-Founder",
+          "contactCategory": "unresolved"
+        }
+      ],
+      "primarySignal": {
+        "id": "sig_equal_1",
+        "kind": "hiring_signal",
+        "title": "Hyderabad Platform Team",
+        "summary": "Official team and employment portal accepting engineering outreach.",
+        "roleTags": [
+          "backend",
+          "apis",
+          "security"
+        ],
+        "postedAt": null,
+        "observedAt": "2026-12-05T16:20:00Z",
+        "expiresAt": "2026-12-19T16:20:00Z",
+        "isStale": false,
+        "evidenceId": "ev_sig_equal_1"
+      },
+      "discovery": [
+        {
+          "sourceFamily": "vc_portfolio",
+          "investor": "Blume Ventures",
+          "sourceUrl": "https://blume.vc/discovery#equal",
+          "observedAt": "2026-12-05T21:30:00Z"
+        }
+      ],
+      "sourceFamilies": [
+        "company_official",
+        "vc_portfolio"
+      ]
+    },
+    {
+      "id": "cmp_everstage",
+      "name": "Everstage",
+      "canonicalDomain": "everstage.com",
+      "city": "Chennai",
+      "hub": "Chennai",
+      "sector": "Fintech / RevOps SaaS",
+      "stage": "Series B",
+      "indiaPresenceType": "india_team_and_hiring",
+      "summary": "Automated sales compensation and revenue commission modeling platform.",
+      "skillTags": [
+        "python",
+        "typescript",
+        "react",
+        "postgresql",
+        "data-engineering"
+      ],
+      "founders": [
+        {
+          "affiliationId": "aff_everstage_siva_rajamani",
+          "displayName": "Siva Rajamani",
+          "role": "Co-Founder & CEO",
+          "contactCategory": "published_shared"
+        },
+        {
+          "affiliationId": "aff_everstage_vivek_suriyamoorthy",
+          "displayName": "Vivek Suriyamoorthy",
+          "role": "Co-Founder & CTO",
+          "contactCategory": "published_shared"
+        }
+      ],
+      "primarySignal": {
+        "id": "sig_everstage_1",
+        "kind": "hiring_signal",
+        "title": "Everstage Chennai Product & Eng",
+        "summary": "High-growth RevOps SaaS expanding Chennai product and engineering teams.",
+        "roleTags": [
+          "python",
+          "typescript",
+          "react"
+        ],
+        "postedAt": null,
+        "observedAt": "2026-12-05T16:20:00Z",
+        "expiresAt": "2026-12-19T16:20:00Z",
+        "isStale": false,
+        "evidenceId": "ev_sig_everstage_1"
+      },
+      "discovery": [],
+      "sourceFamilies": [
+        "company_official"
+      ]
+    },
+    {
+      "id": "cmp_freightify",
+      "name": "Freightify",
+      "canonicalDomain": "freightify.com",
+      "city": "Chennai",
+      "hub": "Chennai",
+      "sector": "Logistics / Supply Chain SaaS",
+      "stage": "Series A",
+      "indiaPresenceType": "india_team_and_hiring",
+      "summary": "AI-powered freight rate management and digital procurement SaaS for global forwarders.",
+      "skillTags": [
+        "python",
+        "react",
+        "node.js",
+        "postgresql",
+        "apis"
+      ],
+      "founders": [
+        {
+          "affiliationId": "aff_freightify_raghavendran_viswanathan",
+          "displayName": "Raghavendran Viswanathan",
+          "role": "Founder & CEO",
+          "contactCategory": "unresolved"
+        }
+      ],
+      "primarySignal": {
+        "id": "sig_freightify_1",
+        "kind": "hiring_signal",
+        "title": "Chennai Freight-Tech Engineering",
+        "summary": "Active B2B SaaS engineering operations in Chennai.",
+        "roleTags": [
+          "python",
+          "react",
+          "apis"
+        ],
+        "postedAt": null,
+        "observedAt": "2026-12-05T16:20:00Z",
+        "expiresAt": "2026-12-19T16:20:00Z",
+        "isStale": false,
+        "evidenceId": "ev_sig_freightify_1"
+      },
+      "discovery": [
+        {
+          "sourceFamily": "vc_portfolio",
+          "investor": "Blume Ventures",
+          "sourceUrl": "https://blume.vc/discovery#freightify",
+          "observedAt": "2026-12-05T21:30:00Z"
+        }
+      ],
+      "sourceFamilies": [
+        "company_official",
+        "vc_portfolio"
+      ]
+    },
+    {
+      "id": "cmp_greengrahi",
+      "name": "GreenGrahi",
+      "canonicalDomain": "greengrahi.com",
+      "city": "New Delhi",
+      "hub": "Delhi NCR",
+      "sector": "Climate / Biotech",
+      "stage": "Seed",
+      "indiaPresenceType": "india_hq",
+      "summary": "Biotech platform converting agri-waste into sustainable protein and bio-inputs.",
+      "skillTags": [
+        "python",
+        "data-engineering",
+        "iot",
+        "operations",
+        "sustainability"
+      ],
+      "founders": [
+        {
+          "affiliationId": "aff_greengrahi_shivali_sugand",
+          "displayName": "Shivali Sugand",
+          "role": "Co-Founder",
+          "contactCategory": "unresolved"
+        },
+        {
+          "affiliationId": "aff_greengrahi_siddharth_sharma",
+          "displayName": "Siddharth Sharma",
+          "role": "Co-Founder",
+          "contactCategory": "unresolved"
+        }
+      ],
+      "primarySignal": {
+        "id": "sig_greengrahi_1",
+        "kind": "open_role",
+        "title": "GreenGrahi Biotech & Ops Careers",
+        "summary": "Official career portal accepting R&D and operations applications in NCR.",
+        "roleTags": [
+          "operations",
+          "biotech",
+          "data-engineering"
+        ],
+        "postedAt": null,
+        "observedAt": "2026-12-05T16:20:00Z",
+        "expiresAt": "2026-12-19T16:20:00Z",
+        "isStale": false,
+        "evidenceId": "ev_sig_greengrahi_1"
+      },
+      "discovery": [
+        {
+          "sourceFamily": "vc_portfolio",
+          "investor": "Blume Ventures",
+          "sourceUrl": "https://blume.vc/discovery#greengrahi",
+          "observedAt": "2026-12-05T21:30:00Z"
+        }
+      ],
+      "sourceFamilies": [
+        "company_official",
+        "vc_portfolio"
+      ]
+    },
+    {
+      "id": "cmp_houseeazy",
+      "name": "HouseEazy",
+      "canonicalDomain": "houseeazy.com",
+      "city": "Noida",
+      "hub": "Delhi NCR",
+      "sector": "PropTech / Marketplace",
+      "stage": "Series A",
+      "indiaPresenceType": "india_hq",
+      "summary": "Data-backed resale real-estate marketplace streamlining pricing and closing in NCR.",
+      "skillTags": [
+        "typescript",
+        "node.js",
+        "react",
+        "postgresql",
+        "python"
+      ],
+      "founders": [
+        {
+          "affiliationId": "aff_houseeazy_deepak_bhatia",
+          "displayName": "Deepak Bhatia",
+          "role": "Co-Founder",
+          "contactCategory": "unresolved"
+        },
+        {
+          "affiliationId": "aff_houseeazy_tarun_sainani",
+          "displayName": "Tarun Sainani",
+          "role": "Co-Founder",
+          "contactCategory": "unresolved"
+        }
+      ],
+      "primarySignal": {
+        "id": "sig_houseeazy_1",
+        "kind": "open_role",
+        "title": "HouseEazy Noida Career Openings",
+        "summary": "Official careers portal active for Noida engineering and founder-office tracks.",
+        "roleTags": [
+          "react",
+          "node.js",
+          "typescript"
+        ],
+        "postedAt": null,
+        "observedAt": "2026-12-05T16:20:00Z",
+        "expiresAt": "2026-12-19T16:20:00Z",
+        "isStale": false,
+        "evidenceId": "ev_sig_houseeazy_1"
+      },
+      "discovery": [
+        {
+          "sourceFamily": "vc_portfolio",
+          "investor": "Antler",
+          "sourceUrl": "https://www.antler.co/portfolio",
+          "observedAt": "2026-12-05T21:30:00Z"
+        }
+      ],
+      "sourceFamilies": [
+        "company_official",
+        "vc_portfolio"
+      ]
+    },
+    {
+      "id": "cmp_infer",
+      "name": "Infer",
+      "canonicalDomain": "infer.so",
+      "city": "Bengaluru",
+      "hub": "Bengaluru",
+      "sector": "InsurTech / Vertical SaaS",
+      "stage": "Seed",
+      "indiaPresenceType": "india_hq",
+      "summary": "Operating system for insurance agencies, built by a YC-backed (S21) Bengaluru team.",
+      "skillTags": [
+        "python",
+        "fastapi",
+        "retrieval",
+        "llms",
+        "typescript"
+      ],
+      "founders": [
+        {
+          "affiliationId": "aff_infer_suneel_matham",
+          "displayName": "Suneel Matham",
+          "role": "Co-Founder",
+          "contactCategory": "unresolved"
+        },
+        {
+          "affiliationId": "aff_infer_vaibhav_saxena",
+          "displayName": "Vaibhav Saxena",
+          "role": "Co-Founder",
+          "contactCategory": "published_named"
+        }
+      ],
+      "primarySignal": {
+        "id": "sig_infer_1",
+        "kind": "open_role",
+        "title": "Applied AI & Backend Roles",
+        "summary": "Active applied AI and backend engineering roles listed on YC jobs.",
+        "roleTags": [
+          "python",
+          "fastapi",
+          "retrieval",
+          "llms"
+        ],
+        "postedAt": null,
+        "observedAt": "2026-12-05T16:20:00Z",
+        "expiresAt": "2026-12-19T16:20:00Z",
+        "isStale": false,
+        "evidenceId": "ev_sig_infer_1"
+      },
+      "discovery": [
+        {
+          "sourceFamily": "yc_directory",
+          "investor": "Y Combinator",
+          "sourceUrl": "https://www.ycombinator.com/companies/infer",
+          "observedAt": "2026-12-05T21:30:00Z"
+        }
+      ],
+      "sourceFamilies": [
+        "yc_directory"
+      ]
+    },
+    {
+      "id": "cmp_lab0",
+      "name": "Lab0",
+      "canonicalDomain": "lab0.ai",
+      "city": "Bengaluru",
+      "hub": "Bengaluru",
+      "sector": "AI / Enterprise Tooling",
+      "stage": "Pre-Seed",
+      "indiaPresenceType": "india_hq",
+      "summary": "AI accelerators automating complex ERP implementation and enterprise workflow migrations.",
+      "skillTags": [
+        "python",
+        "typescript",
+        "llms",
+        "fastapi",
+        "postgresql"
+      ],
+      "founders": [
+        {
+          "affiliationId": "aff_lab0_lakshya_gupta",
+          "displayName": "Lakshya Gupta",
+          "role": "Co-Founder",
+          "contactCategory": "published_shared"
+        },
+        {
+          "affiliationId": "aff_lab0_onkar_borade",
+          "displayName": "Onkar Borade",
+          "role": "Co-Founder",
+          "contactCategory": "published_shared"
+        }
+      ],
+      "primarySignal": {
+        "id": "sig_lab0_1",
+        "kind": "open_role",
+        "title": "Founding Engineer Roles",
+        "summary": "YC profile highlighting founding engineering opportunities in Bengaluru.",
+        "roleTags": [
+          "python",
+          "typescript",
+          "llms"
+        ],
+        "postedAt": null,
+        "observedAt": "2026-12-05T16:20:00Z",
+        "expiresAt": "2026-12-19T16:20:00Z",
+        "isStale": false,
+        "evidenceId": "ev_sig_lab0_1"
+      },
+      "discovery": [
+        {
+          "sourceFamily": "yc_directory",
+          "investor": "Y Combinator",
+          "sourceUrl": "https://www.ycombinator.com/companies/lab0",
+          "observedAt": "2026-12-05T21:30:00Z"
+        }
+      ],
+      "sourceFamilies": [
+        "company_official",
+        "yc_directory"
+      ]
+    },
+    {
+      "id": "cmp_lentra",
+      "name": "Lentra",
+      "canonicalDomain": "lentra.ai",
+      "city": "Pune",
+      "hub": "Pune",
+      "sector": "Fintech / Lending",
+      "stage": "Series B",
+      "indiaPresenceType": "india_hq",
+      "summary": "Cloud-native digital lending and AI underwriting platform for banks and NBFCs.",
+      "skillTags": [
+        "java",
+        "python",
+        "kubernetes",
+        "postgresql",
+        "apis"
+      ],
+      "founders": [
+        {
+          "affiliationId": "aff_lentra_ankur_handa",
+          "displayName": "Ankur Handa",
+          "role": "Co-Founder",
+          "contactCategory": "published_shared"
+        },
+        {
+          "affiliationId": "aff_lentra_d_venkatesh",
+          "displayName": "Dasharathi Venkatesh",
+          "role": "Founder & CEO",
+          "contactCategory": "published_shared"
+        }
+      ],
+      "primarySignal": {
+        "id": "sig_lentra_1",
+        "kind": "open_role",
+        "title": "Lentra Pune Engineering Careers",
+        "summary": "Official Lentra careers portal listing Pune technology openings.",
+        "roleTags": [
+          "java",
+          "python",
+          "apis",
+          "cloud-infrastructure"
+        ],
+        "postedAt": null,
+        "observedAt": "2026-12-05T16:20:00Z",
+        "expiresAt": "2026-12-19T16:20:00Z",
+        "isStale": false,
+        "evidenceId": "ev_sig_lentra_1"
+      },
+      "discovery": [],
+      "sourceFamilies": [
+        "company_official"
+      ]
+    },
+    {
+      "id": "cmp_navana",
+      "name": "Navana.ai",
+      "canonicalDomain": "navana.ai",
+      "city": "Mumbai",
+      "hub": "Mumbai",
+      "sector": "Voice & Speech AI",
+      "stage": "Seed",
+      "indiaPresenceType": "india_hq",
+      "summary": "Sovereign vernacular voice AI and code-switching speech models for Indian enterprises.",
+      "skillTags": [
+        "python",
+        "pytorch",
+        "voice-ai",
+        "nlp",
+        "fastapi"
+      ],
+      "founders": [
+        {
+          "affiliationId": "aff_navana_jai_nanavati",
+          "displayName": "Jai Nanavati",
+          "role": "Co-Founder & CTO",
+          "contactCategory": "unresolved"
+        },
+        {
+          "affiliationId": "aff_navana_raoul_nanavati",
+          "displayName": "Raoul Nanavati",
+          "role": "Co-Founder & CEO",
+          "contactCategory": "unresolved"
+        }
+      ],
+      "primarySignal": {
+        "id": "sig_navana_1",
+        "kind": "hiring_signal",
+        "title": "Sovereign Voice AI Engineering",
+        "summary": "Remote-friendly Indian speech AI startup backed by Antler India.",
+        "roleTags": [
+          "python",
+          "voice-ai",
+          "pytorch"
+        ],
+        "postedAt": null,
+        "observedAt": "2026-12-05T16:20:00Z",
+        "expiresAt": "2026-12-19T16:20:00Z",
+        "isStale": false,
+        "evidenceId": "ev_sig_navana_1"
+      },
+      "discovery": [
+        {
+          "sourceFamily": "vc_portfolio",
+          "investor": "Antler",
+          "sourceUrl": "https://www.antler.co/portfolio",
+          "observedAt": "2026-12-05T21:30:00Z"
+        }
+      ],
+      "sourceFamilies": [
+        "company_official",
+        "vc_portfolio"
+      ]
+    },
+    {
+      "id": "cmp_neysa",
+      "name": "Neysa",
+      "canonicalDomain": "neysa.ai",
+      "city": "Mumbai",
+      "hub": "Mumbai",
+      "sector": "AI Cloud & Infrastructure",
+      "stage": "Series A",
+      "indiaPresenceType": "india_hq",
+      "summary": "AI acceleration cloud system and GPU infrastructure platform for enterprises.",
+      "skillTags": [
+        "kubernetes",
+        "python",
+        "cloud-infrastructure",
+        "linux",
+        "mlops"
+      ],
+      "founders": [
+        {
+          "affiliationId": "aff_neysa_anindya_das",
+          "displayName": "Anindya Das",
+          "role": "Co-Founder & CTO",
+          "contactCategory": "unresolved"
+        },
+        {
+          "affiliationId": "aff_neysa_sharad_sanghi",
+          "displayName": "Sharad Sanghi",
+          "role": "Co-Founder & CEO",
+          "contactCategory": "unresolved"
+        }
+      ],
+      "primarySignal": {
+        "id": "sig_neysa_1",
+        "kind": "open_role",
+        "title": "Cloud & AI Infrastructure Openings",
+        "summary": "Active roles published on Neysa's official Kula careers board.",
+        "roleTags": [
+          "kubernetes",
+          "cloud-infrastructure",
+          "python",
+          "devops"
+        ],
+        "postedAt": null,
+        "observedAt": "2026-12-05T16:20:00Z",
+        "expiresAt": "2026-12-19T16:20:00Z",
+        "isStale": false,
+        "evidenceId": "ev_sig_neysa_1"
+      },
+      "discovery": [
+        {
+          "sourceFamily": "vc_portfolio",
+          "investor": "Z47",
+          "sourceUrl": "https://www.z47.com/portfolio/neysa",
+          "observedAt": "2026-12-05T21:30:00Z"
+        }
+      ],
+      "sourceFamilies": [
+        "company_official",
+        "vc_portfolio"
+      ]
+    },
+    {
+      "id": "cmp_portkey",
+      "name": "Portkey",
+      "canonicalDomain": "portkey.ai",
+      "city": "Bengaluru",
+      "hub": "Bengaluru",
+      "sector": "AI / Developer Tools",
+      "stage": "Seed",
+      "indiaPresenceType": "india_hq",
+      "summary": "Production LLMOps stack providing AI gateway routing, prompt governance, and observability.",
+      "skillTags": [
+        "typescript",
+        "python",
+        "node.js",
+        "llmops",
+        "llms"
+      ],
+      "founders": [
+        {
+          "affiliationId": "aff_portkey_ayush_garg",
+          "displayName": "Ayush Garg",
+          "role": "Co-Founder & CTO",
+          "contactCategory": "unresolved"
+        },
+        {
+          "affiliationId": "aff_portkey_rohit_agarwal",
+          "displayName": "Rohit Agarwal",
+          "role": "Co-Founder & CEO",
+          "contactCategory": "unresolved"
+        }
+      ],
+      "primarySignal": {
+        "id": "sig_portkey_1",
+        "kind": "open_role",
+        "title": "Portkey Engineering Careers",
+        "summary": "Active open-source AI gateway and full-stack roles via Portkey careers.",
+        "roleTags": [
+          "typescript",
+          "node.js",
+          "python",
+          "llmops"
+        ],
+        "postedAt": null,
+        "observedAt": "2026-12-05T16:20:00Z",
+        "expiresAt": "2026-12-19T16:20:00Z",
+        "isStale": false,
+        "evidenceId": "ev_sig_portkey_1"
+      },
+      "discovery": [],
+      "sourceFamilies": [
+        "company_official"
+      ]
+    },
+    {
+      "id": "cmp_qure",
+      "name": "Qure.ai",
+      "canonicalDomain": "qure.ai",
+      "city": "Mumbai",
+      "hub": "Mumbai",
+      "sector": "HealthTech / Medical AI",
+      "stage": "Growth",
+      "indiaPresenceType": "india_hq",
+      "summary": "Deep-learning medical imaging diagnostics for radiology and global care pathways.",
+      "skillTags": [
+        "python",
+        "pytorch",
+        "computer-vision",
+        "machine-learning",
+        "fastapi"
+      ],
+      "founders": [
+        {
+          "affiliationId": "aff_qure_pooja_rao",
+          "displayName": "Pooja Rao",
+          "role": "Co-Founder & Head of R&D",
+          "contactCategory": "unresolved"
+        },
+        {
+          "affiliationId": "aff_qure_prashant_warier",
+          "displayName": "Prashant Warier",
+          "role": "Co-Founder & CEO",
+          "contactCategory": "unresolved"
+        }
+      ],
+      "primarySignal": {
+        "id": "sig_qure_1",
+        "kind": "open_role",
+        "title": "Qure.ai AI & Engineering Careers",
+        "summary": "Active engineering and research outreach via Qure.ai official career events.",
+        "roleTags": [
+          "computer-vision",
+          "python",
+          "pytorch"
+        ],
+        "postedAt": null,
+        "observedAt": "2026-12-05T16:20:00Z",
+        "expiresAt": "2026-12-19T16:20:00Z",
+        "isStale": false,
+        "evidenceId": "ev_sig_qure_1"
+      },
+      "discovery": [
+        {
+          "sourceFamily": "vc_portfolio",
+          "investor": "Peak XV Partners",
+          "sourceUrl": "https://www.peakxv.com/companies/qure-ai",
+          "observedAt": "2026-12-05T21:30:00Z"
+        }
+      ],
+      "sourceFamilies": [
+        "company_official",
+        "vc_portfolio"
+      ]
+    },
+    {
+      "id": "cmp_rocketlane",
+      "name": "Rocketlane",
+      "canonicalDomain": "rocketlane.com",
+      "city": "Chennai",
+      "hub": "Chennai",
+      "sector": "AI / Enterprise SaaS",
+      "stage": "Series B",
+      "indiaPresenceType": "india_team_and_hiring",
+      "summary": "Agentic professional services automation and collaborative customer onboarding platform.",
+      "skillTags": [
+        "typescript",
+        "react",
+        "java",
+        "node.js",
+        "llms"
+      ],
+      "founders": [
+        {
+          "affiliationId": "aff_rocketlane_deepak_bala",
+          "displayName": "Deepak Bala",
+          "role": "Co-Founder & CTO",
+          "contactCategory": "unresolved"
+        },
+        {
+          "affiliationId": "aff_rocketlane_srikrishnan_g",
+          "displayName": "Srikrishnan Ganesan",
+          "role": "Co-Founder & CEO",
+          "contactCategory": "unresolved"
+        }
+      ],
+      "primarySignal": {
+        "id": "sig_rocketlane_1",
+        "kind": "hiring_signal",
+        "title": "Forward-Deployed & Product Teams",
+        "summary": "Expanding forward-deployed engineering and agentic PSA workflows.",
+        "roleTags": [
+          "typescript",
+          "react",
+          "llms"
+        ],
+        "postedAt": null,
+        "observedAt": "2026-12-05T16:20:00Z",
+        "expiresAt": "2026-12-19T16:20:00Z",
+        "isStale": false,
+        "evidenceId": "ev_sig_rocketlane_1"
+      },
+      "discovery": [],
+      "sourceFamilies": [
+        "company_official"
+      ]
+    },
+    {
+      "id": "cmp_saaslabs",
+      "name": "SaaS Labs",
+      "canonicalDomain": "saaslabs.co",
+      "city": "Noida",
+      "hub": "Delhi NCR",
+      "sector": "AI / Sales & Support SaaS",
+      "stage": "Series B",
+      "indiaPresenceType": "india_team_and_hiring",
+      "summary": "AI-first communications and support SaaS suite powering JustCall and Helpwise.",
+      "skillTags": [
+        "node.js",
+        "python",
+        "react",
+        "typescript",
+        "webrtc"
+      ],
+      "founders": [
+        {
+          "affiliationId": "aff_saaslabs_gaurav_sharma",
+          "displayName": "Gaurav Sharma",
+          "role": "Founder & CEO",
+          "contactCategory": "unresolved"
+        }
+      ],
+      "primarySignal": {
+        "id": "sig_saaslabs_1",
+        "kind": "open_role",
+        "title": "SaaS Labs Engineering Careers",
+        "summary": "Official careers page listing India engineering and product openings.",
+        "roleTags": [
+          "node.js",
+          "react",
+          "python",
+          "webrtc"
+        ],
+        "postedAt": null,
+        "observedAt": "2026-12-05T16:20:00Z",
+        "expiresAt": "2026-12-19T16:20:00Z",
+        "isStale": false,
+        "evidenceId": "ev_sig_saaslabs_1"
+      },
+      "discovery": [
+        {
+          "sourceFamily": "vc_portfolio",
+          "investor": "Peak XV Partners",
+          "sourceUrl": "https://www.peakxv.com/companies/saas-labs",
+          "observedAt": "2026-12-05T21:30:00Z"
+        }
+      ],
+      "sourceFamilies": [
+        "company_official",
+        "vc_portfolio"
+      ]
+    },
+    {
+      "id": "cmp_shortloop",
+      "name": "ShortLoop",
+      "canonicalDomain": "shortloop.ai",
+      "city": "Bengaluru",
+      "hub": "Bengaluru",
+      "sector": "Voice & Speech AI",
+      "stage": "Seed",
+      "indiaPresenceType": "india_hq",
+      "summary": "Autonomous voice AI agents helping dealerships answer, qualify, and route customer calls.",
+      "skillTags": [
+        "python",
+        "voice-ai",
+        "fastapi",
+        "llms",
+        "typescript"
+      ],
+      "founders": [
+        {
+          "affiliationId": "aff_shortloop_vishnu_vinjam",
+          "displayName": "Vishnu Vinjam",
+          "role": "Co-Founder & CEO",
+          "contactCategory": "published_named"
+        }
+      ],
+      "primarySignal": {
+        "id": "sig_shortloop_1",
+        "kind": "open_role",
+        "title": "Voice AI & Founder's Office Roles",
+        "summary": "Active engineering and founder-office listings on YC jobs.",
+        "roleTags": [
+          "python",
+          "voice-ai",
+          "llms",
+          "fastapi"
+        ],
+        "postedAt": null,
+        "observedAt": "2026-12-05T16:20:00Z",
+        "expiresAt": "2026-12-19T16:20:00Z",
+        "isStale": false,
+        "evidenceId": "ev_sig_shortloop_1"
+      },
+      "discovery": [
+        {
+          "sourceFamily": "yc_directory",
+          "investor": "Y Combinator",
+          "sourceUrl": "https://www.ycombinator.com/companies/shortloop",
+          "observedAt": "2026-12-05T21:30:00Z"
+        }
+      ],
+      "sourceFamilies": [
+        "company_official",
+        "yc_directory"
+      ]
+    },
+    {
+      "id": "cmp_smallest",
+      "name": "Smallest.ai",
+      "canonicalDomain": "smallest.ai",
+      "city": "Bengaluru",
+      "hub": "Bengaluru",
+      "sector": "Voice & Speech AI",
+      "stage": "Seed",
+      "indiaPresenceType": "india_hq",
+      "summary": "Ultra-low-latency text-to-speech, speech-to-text, and real-time voice agent infrastructure.",
+      "skillTags": [
+        "python",
+        "pytorch",
+        "rust",
+        "voice-ai",
+        "webrtc"
+      ],
+      "founders": [
+        {
+          "affiliationId": "aff_smallest_akshat_mandloi",
+          "displayName": "Akshat Mandloi",
+          "role": "Co-Founder & CTO",
+          "contactCategory": "unresolved"
+        },
+        {
+          "affiliationId": "aff_smallest_sudarshan_kamath",
+          "displayName": "Sudarshan Kamath",
+          "role": "Co-Founder & CEO",
+          "contactCategory": "unresolved"
+        }
+      ],
+      "primarySignal": {
+        "id": "sig_smallest_1",
+        "kind": "open_role",
+        "title": "Speech AI & Systems Careers",
+        "summary": "Official careers portal hiring audio ML and low-latency backend engineers.",
+        "roleTags": [
+          "python",
+          "pytorch",
+          "voice-ai",
+          "webrtc"
+        ],
+        "postedAt": null,
+        "observedAt": "2026-12-05T16:20:00Z",
+        "expiresAt": "2026-12-19T16:20:00Z",
+        "isStale": false,
+        "evidenceId": "ev_sig_smallest_1"
+      },
+      "discovery": [],
+      "sourceFamilies": [
+        "company_official"
+      ]
+    },
+    {
+      "id": "cmp_spendflo",
+      "name": "Spendflo",
+      "canonicalDomain": "spendflo.com",
+      "city": "Chennai",
+      "hub": "Chennai",
+      "sector": "Fintech / Procurement AI",
+      "stage": "Series A",
+      "indiaPresenceType": "india_team_and_hiring",
+      "summary": "AI-driven SaaS procurement, vendor intelligence, and spend governance platform.",
+      "skillTags": [
+        "typescript",
+        "node.js",
+        "react",
+        "python",
+        "llms"
+      ],
+      "founders": [
+        {
+          "affiliationId": "aff_spendflo_ajay_balaji",
+          "displayName": "Ajay Vardhan Balaji",
+          "role": "Co-Founder & CTO",
+          "contactCategory": "unresolved"
+        },
+        {
+          "affiliationId": "aff_spendflo_siddharth_sridharan",
+          "displayName": "Siddharth Sridharan",
+          "role": "Co-Founder & CEO",
+          "contactCategory": "unresolved"
+        }
+      ],
+      "primarySignal": {
+        "id": "sig_spendflo_1",
+        "kind": "product_launch",
+        "title": "Flo AI Agents for Procurement",
+        "summary": "Recent rollout of autonomous procurement workflow agents.",
+        "roleTags": [
+          "llms",
+          "typescript",
+          "python"
+        ],
+        "postedAt": null,
+        "observedAt": "2026-12-05T16:20:00Z",
+        "expiresAt": "2026-12-19T16:20:00Z",
+        "isStale": false,
+        "evidenceId": "ev_sig_spendflo_1"
+      },
+      "discovery": [],
+      "sourceFamilies": [
+        "company_official"
+      ]
+    },
+    {
+      "id": "cmp_squadstack",
+      "name": "SquadStack",
+      "canonicalDomain": "squadstack.ai",
+      "city": "Noida",
+      "hub": "Delhi NCR",
+      "sector": "Voice AI & Sales Workflows",
+      "stage": "Series B",
+      "indiaPresenceType": "india_hq",
+      "summary": "Human-in-the-loop voice AI agents for enterprise sales workflows across 9 Indian languages.",
+      "skillTags": [
+        "python",
+        "fastapi",
+        "voice-ai",
+        "react",
+        "postgresql"
+      ],
+      "founders": [
+        {
+          "affiliationId": "aff_squadstack_apurv_agrawal",
+          "displayName": "Apurv Agrawal",
+          "role": "Co-Founder & CEO",
+          "contactCategory": "unresolved"
+        },
+        {
+          "affiliationId": "aff_squadstack_vikas_gulati",
+          "displayName": "Vikas Gulati",
+          "role": "Co-Founder",
+          "contactCategory": "unresolved"
+        }
+      ],
+      "primarySignal": {
+        "id": "sig_squadstack_1",
+        "kind": "open_role",
+        "title": "SquadStack Noida Tech & Product Careers",
+        "summary": "Official SquadStack careers page listing engineering and AI positions.",
+        "roleTags": [
+          "python",
+          "voice-ai",
+          "react",
+          "fastapi"
+        ],
+        "postedAt": null,
+        "observedAt": "2026-12-05T16:20:00Z",
+        "expiresAt": "2026-12-19T16:20:00Z",
+        "isStale": false,
+        "evidenceId": "ev_sig_squadstack_1"
+      },
+      "discovery": [],
+      "sourceFamilies": [
+        "company_official"
+      ]
+    },
+    {
+      "id": "cmp_superops",
+      "name": "SuperOps",
+      "canonicalDomain": "superops.com",
+      "city": "Chennai",
+      "hub": "Chennai",
+      "sector": "AI / IT Operations SaaS",
+      "stage": "Series B",
+      "indiaPresenceType": "india_hq",
+      "summary": "Autonomous endpoint management, PSA, and RMM platform powered by AI for MSPs.",
+      "skillTags": [
+        "go",
+        "java",
+        "react",
+        "typescript",
+        "kubernetes"
+      ],
+      "founders": [
+        {
+          "affiliationId": "aff_superops_arvind_parthiban",
+          "displayName": "Arvind Parthiban",
+          "role": "Co-Founder & CEO",
+          "contactCategory": "unresolved"
+        },
+        {
+          "affiliationId": "aff_superops_jayakumar_k",
+          "displayName": "Jayakumar Karumbasalam",
+          "role": "Co-Founder",
+          "contactCategory": "unresolved"
+        }
+      ],
+      "primarySignal": {
+        "id": "sig_superops_1",
+        "kind": "open_role",
+        "title": "SuperOps Chennai Careers",
+        "summary": "Official SuperOps careers page publishing engineering and AI roles.",
+        "roleTags": [
+          "go",
+          "react",
+          "typescript",
+          "kubernetes"
+        ],
+        "postedAt": null,
+        "observedAt": "2026-12-05T16:20:00Z",
+        "expiresAt": "2026-12-19T16:20:00Z",
+        "isStale": false,
+        "evidenceId": "ev_sig_superops_1"
+      },
+      "discovery": [],
+      "sourceFamilies": [
+        "company_official"
+      ]
+    },
+    {
+      "id": "cmp_truefoundry",
+      "name": "TrueFoundry",
+      "canonicalDomain": "truefoundry.com",
+      "city": "Bengaluru",
+      "hub": "Bengaluru",
+      "sector": "AI / Developer Tools",
+      "stage": "Series A",
+      "indiaPresenceType": "india_team_and_hiring",
+      "summary": "Enterprise AI gateway, MCP gateway, and Kubernetes ML deployment control plane.",
+      "skillTags": [
+        "python",
+        "kubernetes",
+        "go",
+        "llmops",
+        "fastapi"
+      ],
+      "founders": [
+        {
+          "affiliationId": "aff_truefoundry_abhishek_choudhary",
+          "displayName": "Abhishek Choudhary",
+          "role": "Co-Founder & CTO",
+          "contactCategory": "unresolved"
+        },
+        {
+          "affiliationId": "aff_truefoundry_nikunj_bajaj",
+          "displayName": "Nikunj Bajaj",
+          "role": "Co-Founder & CEO",
+          "contactCategory": "unresolved"
+        }
+      ],
+      "primarySignal": {
+        "id": "sig_truefoundry_1",
+        "kind": "product_launch",
+        "title": "Enterprise AI & MCP Gateway",
+        "summary": "Expanding enterprise LLM routing and MCP infrastructure from Bengaluru.",
+        "roleTags": [
+          "kubernetes",
+          "python",
+          "go",
+          "llmops"
+        ],
+        "postedAt": null,
+        "observedAt": "2026-12-05T16:20:00Z",
+        "expiresAt": "2026-12-19T16:20:00Z",
+        "isStale": false,
+        "evidenceId": "ev_sig_truefoundry_1"
+      },
+      "discovery": [
+        {
+          "sourceFamily": "vc_portfolio",
+          "investor": "Peak XV Partners",
+          "sourceUrl": "https://www.peakxv.com/companies/truefoundry-fka-deepl",
+          "observedAt": "2026-12-05T21:30:00Z"
+        }
+      ],
+      "sourceFamilies": [
+        "company_official",
+        "vc_portfolio"
+      ]
+    },
+    {
+      "id": "cmp_zuper",
+      "name": "Zuper",
+      "canonicalDomain": "zuper.co",
+      "city": "Chennai",
+      "hub": "Chennai",
+      "sector": "Field Operations SaaS",
+      "stage": "Series B",
+      "indiaPresenceType": "india_team_and_hiring",
+      "summary": "AI operating system and workflow dispatch software for field service enterprises.",
+      "skillTags": [
+        "typescript",
+        "node.js",
+        "react",
+        "python",
+        "postgresql"
+      ],
+      "founders": [
+        {
+          "affiliationId": "aff_zuper_anand_subbaraj",
+          "displayName": "Anand Subbaraj",
+          "role": "Founder & CEO",
+          "contactCategory": "unresolved"
+        }
+      ],
+      "primarySignal": {
+        "id": "sig_zuper_1",
+        "kind": "product_launch",
+        "title": "Zuper Team & Job Costing Platform",
+        "summary": "Active product expansion in dispatch automation and field intelligence.",
+        "roleTags": [
+          "typescript",
+          "react",
+          "node.js"
+        ],
+        "postedAt": null,
+        "observedAt": "2026-12-05T16:20:00Z",
+        "expiresAt": "2026-12-19T16:20:00Z",
+        "isStale": false,
+        "evidenceId": "ev_sig_zuper_1"
+      },
+      "discovery": [],
+      "sourceFamilies": [
+        "company_official"
+      ]
+    }
+  ],
   "dossiers": [
     {
       "affiliationId": "aff_atlan_prukalpa_sankar",

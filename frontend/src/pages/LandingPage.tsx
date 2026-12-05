@@ -1,14 +1,29 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { BrandMark } from '../components/BrandMark';
 import { EcosystemMapSection } from '../components/EcosystemMapSection';
 import { NarrativeSection } from '../components/NarrativeSection';
+import { useCatalogCompanies } from '../hooks/useCatalogCompanies';
+import { useWorkspace } from '../state/workspaceContext';
 
 const EarthGlobe = lazy(() => import('../components/EarthGlobe'));
 
 export function LandingPage() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const navigate = useNavigate();
+  const { facts, loadSampleProfile } = useWorkspace();
+  const { companies } = useCatalogCompanies();
+  const founderCount = companies.reduce((n, c) => n + c.founders.length, 0);
+  const cityCount = new Set(companies.map((c) => c.city)).size;
+
+  // The demo always has something to rank: load the sample profile if the workspace is empty.
+  const openDemo = (event: React.MouseEvent) => {
+    event.preventDefault();
+    setMobileMenuOpen(false);
+    if (facts.skills.length === 0 && facts.projects.length === 0) loadSampleProfile();
+    navigate('/discover');
+  };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -44,7 +59,7 @@ export function LandingPage() {
     <div className="min-h-screen bg-light-surface text-light-on-surface overflow-x-clip">
       <header
         className={`fixed top-0 inset-x-0 z-50 transition-all duration-transition ease-transition ${
-          scrolled ? 'bg-dark-surface/95 border-b border-dark-outline-variant' : ''
+          scrolled ? 'bg-dark-surface/90 backdrop-blur-md border-b border-dark-outline-variant' : ''
         }`}
       >
         <div
@@ -70,7 +85,7 @@ export function LandingPage() {
           </nav>
 
           <div className="hidden md:flex items-center gap-unit-3">
-            <Link to="/discover" className="px-unit-3 py-unit-2 rounded font-label text-label-md text-dark-on-surface-variant hover:text-dark-on-surface">
+            <Link to="/discover" onClick={openDemo} className="px-unit-3 py-unit-2 rounded font-label text-label-md text-dark-on-surface-variant hover:text-dark-on-surface">
               Try the demo
             </Link>
             <Link to="/welcome" className="px-unit-4 py-unit-2 rounded bg-signal-mint text-obsidian hover:bg-signal-mint/90 font-label text-label-md">
@@ -99,12 +114,15 @@ export function LandingPage() {
             <a href="#ecosystem" onClick={() => setMobileMenuOpen(false)} className="font-label text-label-lg text-dark-on-surface">
               Discover
             </a>
+            <a href="#principles" onClick={() => setMobileMenuOpen(false)} className="font-label text-label-lg text-dark-on-surface">
+              Our approach
+            </a>
             <Link to="/data" onClick={() => setMobileMenuOpen(false)} className="font-label text-label-lg text-dark-on-surface">
               Data transparency
             </Link>
             <Link
               to="/discover"
-              onClick={() => setMobileMenuOpen(false)}
+              onClick={openDemo}
               className="w-full text-center px-unit-4 py-unit-2.5 rounded border border-dark-outline-variant text-dark-on-surface font-label text-label-md"
             >
               Try the demo (sample data)
@@ -146,15 +164,26 @@ export function LandingPage() {
                 </Link>
                 <Link
                   to="/discover"
+                  onClick={openDemo}
                   className="inline-flex items-center gap-unit-2 px-unit-5 py-unit-3.5 rounded border border-dark-outline-variant bg-dark-surface-container-low text-dark-on-surface hover:bg-dark-surface-container font-label text-label-lg"
                 >
                   <span>Explore live demo</span>
                   <span className="font-mono text-mono-sm text-dark-on-surface-variant">(sample)</span>
                 </Link>
               </div>
-              <p className="font-mono text-mono-sm text-dark-on-surface-variant pt-unit-2 border-t border-dark-outline-variant/60 max-w-md">
-                Built around real evidence. Designed for meaningful connections.
-              </p>
+              <dl className="grid grid-cols-2 sm:grid-cols-4 gap-x-unit-6 gap-y-unit-3 pt-unit-4 border-t border-dark-outline-variant/60 max-w-xl">
+                {[
+                  { k: 'Curated startups', v: companies.length || '—' },
+                  { k: 'Verified founders', v: founderCount || '—' },
+                  { k: 'Indian cities', v: cityCount || '—' },
+                  { k: 'Founder emails sent', v: 0 },
+                ].map((item) => (
+                  <div key={item.k} className="flex flex-col gap-unit-0.5">
+                    <dt className="font-mono text-mono-sm text-dark-on-surface-variant">{item.k}</dt>
+                    <dd className="font-headline text-title-lg text-dark-on-surface tabular-nums">{item.v}</dd>
+                  </div>
+                ))}
+              </dl>
             </div>
 
             <Suspense
@@ -278,7 +307,7 @@ export function LandingPage() {
                 <span className="font-mono text-mono-sm text-light-primary">03 · CONTROL</span>
                 <h3 className="font-title text-title-md">Human approval.</h3>
                 <p className="font-body text-body-sm text-light-on-surface-variant">
-                  Every factual clause is cited and user-reviewed before `.eml` capture.
+                  Every factual clause is cited and reviewed by you before a test capture.
                 </p>
               </article>
               <article className="p-unit-6 border-r border-b border-light-outline-variant flex flex-col gap-unit-3">
@@ -302,7 +331,7 @@ export function LandingPage() {
               <Link to="/welcome" className="px-unit-6 py-unit-3.5 rounded bg-signal-mint text-obsidian font-label text-label-lg">
                 Find my opportunities
               </Link>
-              <Link to="/discover" className="px-unit-5 py-unit-3.5 rounded border border-dark-outline-variant text-dark-on-surface font-label text-label-lg">
+              <Link to="/discover" onClick={openDemo} className="px-unit-5 py-unit-3.5 rounded border border-dark-outline-variant text-dark-on-surface font-label text-label-lg">
                 Explore live demo (sample)
               </Link>
             </div>
