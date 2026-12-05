@@ -15,8 +15,8 @@ export interface HubDefinition {
 /** Metro hubs at their true coordinates (city centres). Delhi NCR groups three catalog cities. */
 export const HUBS: readonly HubDefinition[] = [
   { name: 'Delhi NCR', lat: 28.61, lon: 77.21, cities: ['New Delhi', 'Gurugram', 'Noida'], label: { dx: 11, dy: 4, anchor: 'start' } },
-  { name: 'Mumbai', lat: 19.08, lon: 72.88, cities: ['Mumbai'], label: { dx: -11, dy: -2, anchor: 'end' } },
-  { name: 'Pune', lat: 18.52, lon: 73.86, cities: ['Pune'], label: { dx: 6, dy: 17, anchor: 'start' } },
+  { name: 'Mumbai', lat: 19.08, lon: 72.88, cities: ['Mumbai'], label: { dx: 0, dy: -1, anchor: 'middle' } },
+  { name: 'Pune', lat: 18.52, lon: 73.86, cities: ['Pune'], label: { dx: -4, dy: 18, anchor: 'end' } },
   { name: 'Hyderabad', lat: 17.39, lon: 78.49, cities: ['Hyderabad'], label: { dx: 11, dy: 4, anchor: 'start' } },
   { name: 'Bengaluru', lat: 12.97, lon: 77.59, cities: ['Bengaluru'], label: { dx: -11, dy: 4, anchor: 'end' } },
   { name: 'Chennai', lat: 13.08, lon: 80.27, cities: ['Chennai'], label: { dx: 11, dy: 4, anchor: 'start' } },

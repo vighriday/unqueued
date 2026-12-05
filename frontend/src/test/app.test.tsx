@@ -17,9 +17,11 @@ afterEach(() => {
 describe('LandingPage', () => {
   it('renders core brand hero, interactive chapters, and India hubs map', () => {
     render(
-      <MemoryRouter>
-        <LandingPage />
-      </MemoryRouter>,
+      <WorkspaceProvider>
+        <MemoryRouter>
+          <LandingPage />
+        </MemoryRouter>
+      </WorkspaceProvider>,
     );
     expect(screen.getByText("Don't wait for the opening.")).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/Assignment demonstration/i);

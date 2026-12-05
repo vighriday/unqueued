@@ -96,6 +96,7 @@ export interface SignalSummary {
   summary: string;
   roleTags: string[];
   postedAt: string | null;
+  observedAt?: string | null;
   expiresAt: string;
   isStale: boolean;
   evidenceId: string;
@@ -137,6 +138,42 @@ export interface PersonDossierResponse {
   signals: SignalSummary[];
 }
 
+export interface CompanyFounderRef {
+  affiliationId: string;
+  displayName: string;
+  role: string;
+  contactCategory: ContactCategory;
+}
+
+export interface DiscoveryListing {
+  sourceFamily: string;
+  investor: string | null;
+  sourceUrl: string;
+  observedAt: string;
+}
+
+export interface CompanyListItem {
+  id: string;
+  name: string;
+  canonicalDomain: string;
+  city: string;
+  hub: string;
+  sector: string;
+  stage: string | null;
+  indiaPresenceType: string;
+  summary: string;
+  skillTags: string[];
+  founders: CompanyFounderRef[];
+  primarySignal: SignalSummary | null;
+  discovery: DiscoveryListing[];
+  sourceFamilies: string[];
+}
+
+export interface CatalogCompaniesResponse {
+  catalogRelease: string;
+  companies: CompanyListItem[];
+}
+
 export interface CandidateProject {
   id: string;
   title: string;
@@ -166,6 +203,7 @@ export interface CandidatePreferences {
 
 export interface MatchFilters {
   city?: string | null;
+  hub?: string | null;
   sector?: string | null;
   nonBengaluruOnly?: boolean;
   nonYcOnly?: boolean;
@@ -219,6 +257,7 @@ export interface MatchResultItem {
 export interface MatchesResponse {
   rankVersion: string;
   mode: RankMode;
+  modeReason?: string | null;
   catalogRelease: string;
   totalEligible: number;
   results: MatchResultItem[];

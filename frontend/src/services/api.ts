@@ -2,6 +2,7 @@ import type {
   ApiErrorPayload,
   CaptureRequest,
   CaptureResponse,
+  CatalogCompaniesResponse,
   CatalogStatsResponse,
   DraftRequest,
   DraftResponse,
@@ -14,6 +15,7 @@ import type {
 } from '../types/api';
 import {
   computeStaticMatches,
+  getStaticCompanies,
   getStaticDossier,
   getStaticStats,
 } from './staticFallback';
@@ -78,6 +80,7 @@ async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
 export const api = {
   getHealth: () => requestJson<HealthResponse>('/api/v1/health'),
   getCatalogStats: () => requestJson<CatalogStatsResponse>('/api/v1/catalog/stats'),
+  getCatalogCompanies: () => requestJson<CatalogCompaniesResponse>('/api/v1/catalog/companies'),
   getPersonDossier: (affiliationId: string) =>
     requestJson<PersonDossierResponse>(`/api/v1/people/${encodeURIComponent(affiliationId)}`),
   postMatches: (payload: MatchesRequest) =>
@@ -102,6 +105,7 @@ export const api = {
     }),
   staticFallback: {
     getStats: getStaticStats,
+    getCompanies: getStaticCompanies,
     getDossier: getStaticDossier,
     postMatches: computeStaticMatches,
   },

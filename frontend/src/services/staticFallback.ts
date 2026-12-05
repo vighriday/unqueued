@@ -1,5 +1,7 @@
 import type {
+  CatalogCompaniesResponse,
   CatalogStatsResponse,
+  CompanyListItem,
   MatchesRequest,
   MatchesResponse,
   MatchResultItem,
@@ -10,6 +12,7 @@ interface StaticBundle {
   static_replay: boolean;
   catalogRelease: string;
   stats: CatalogStatsResponse;
+  companies?: CompanyListItem[];
   dossiers: PersonDossierResponse[];
 }
 
@@ -28,6 +31,11 @@ async function loadBundle(): Promise<StaticBundle> {
 export async function getStaticStats(): Promise<CatalogStatsResponse> {
   const b = await loadBundle();
   return b.stats;
+}
+
+export async function getStaticCompanies(): Promise<CatalogCompaniesResponse> {
+  const b = await loadBundle();
+  return { catalogRelease: b.catalogRelease, companies: b.companies ?? [] };
 }
 
 export async function getStaticDossier(affiliationId: string): Promise<PersonDossierResponse> {

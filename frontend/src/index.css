@@ -95,6 +95,14 @@
   transform: translateY(0);
 }
 
+.map-pin .map-pin-focus {
+  opacity: 0;
+}
+
+.map-pin:focus-visible .map-pin-focus {
+  opacity: 1;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
