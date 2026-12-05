@@ -15,6 +15,16 @@ function normalizeClauseText(text: string): string {
   return text.replace(/\[\d+\]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
 }
 
+function isStructuralGreetingOrSignoff(text: string): boolean {
+  const norm = text.trim().toLowerCase();
+  if (norm.startsWith('hi ') && norm.endsWith(',')) return true;
+  if (norm === 'best,' || norm === 'thanks,' || norm === 'warm regards,' || norm === 'regards,') {
+    return true;
+  }
+  const words = norm.split(/\s+/).filter(Boolean);
+  return words.length <= 3 && !norm.includes(',') && !norm.includes('.') && !/\d/.test(norm);
+}
+
 export function DraftStudioPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -76,6 +86,8 @@ export function DraftStudioPage() {
 
   useEffect(() => {
     if (!id) return;
+    setDossier(null);
+    setError(null);
     api.getPersonDossier(id).then((d) => {
       setDossier(d);
       if (!existing || existing.profileVersion !== profileVersion) {
@@ -97,8 +109,7 @@ export function DraftStudioPage() {
     let supported = 0;
     const edited: string[] = [];
     for (const seg of segments) {
-      const low = seg.toLowerCase();
-      if ((low.startsWith('hi ') && low.endsWith(',')) || low === 'best,' || (low.split(/\s+/).length <= 3 && !low.includes('.'))) {
+      if (isStructuralGreetingOrSignoff(seg)) {
         continue;
       }
       if (genSet.has(normalizeClauseText(seg))) {

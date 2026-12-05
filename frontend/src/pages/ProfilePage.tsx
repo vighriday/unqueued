@@ -300,7 +300,17 @@ export function ProfilePage() {
                 ))}
               </div>
               <div className="grid grid-cols-1 gap-unit-2">
-                <div className="flex gap-unit-1.5">
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const v = instInput.trim();
+                    if (v && !facts.institutions.includes(v)) {
+                      updateFacts((p) => ({ ...p, institutions: [...p.institutions, v] }));
+                      setInstInput('');
+                    }
+                  }}
+                  className="flex gap-unit-1.5"
+                >
                   <input
                     type="text"
                     value={instInput}
@@ -309,20 +319,23 @@ export function ProfilePage() {
                     className="w-full rounded px-unit-2.5 py-unit-1 bg-light-surface border border-light-outline-variant text-body-sm"
                   />
                   <button
-                    type="button"
-                    onClick={() => {
-                      const v = instInput.trim();
-                      if (v && !facts.institutions.includes(v)) {
-                        updateFacts((p) => ({ ...p, institutions: [...p.institutions, v] }));
-                        setInstInput('');
-                      }
-                    }}
-                    className="px-unit-2.5 py-unit-1 rounded border border-light-outline-variant text-label-sm"
+                    type="submit"
+                    className="px-unit-2.5 py-unit-1 rounded border border-light-outline-variant text-label-sm shrink-0"
                   >
                     + Edu
                   </button>
-                </div>
-                <div className="flex gap-unit-1.5">
+                </form>
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const v = empInput.trim();
+                    if (v && !facts.pastEmployers.includes(v)) {
+                      updateFacts((p) => ({ ...p, pastEmployers: [...p.pastEmployers, v] }));
+                      setEmpInput('');
+                    }
+                  }}
+                  className="flex gap-unit-1.5"
+                >
                   <input
                     type="text"
                     value={empInput}
@@ -331,20 +344,23 @@ export function ProfilePage() {
                     className="w-full rounded px-unit-2.5 py-unit-1 bg-light-surface border border-light-outline-variant text-body-sm"
                   />
                   <button
-                    type="button"
-                    onClick={() => {
-                      const v = empInput.trim();
-                      if (v && !facts.pastEmployers.includes(v)) {
-                        updateFacts((p) => ({ ...p, pastEmployers: [...p.pastEmployers, v] }));
-                        setEmpInput('');
-                      }
-                    }}
-                    className="px-unit-2.5 py-unit-1 rounded border border-light-outline-variant text-label-sm"
+                    type="submit"
+                    className="px-unit-2.5 py-unit-1 rounded border border-light-outline-variant text-label-sm shrink-0"
                   >
                     + Org
                   </button>
-                </div>
-                <div className="flex gap-unit-1.5">
+                </form>
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const v = interestInput.trim();
+                    if (v && !facts.interests.includes(v)) {
+                      updateFacts((p) => ({ ...p, interests: [...p.interests, v] }));
+                      setInterestInput('');
+                    }
+                  }}
+                  className="flex gap-unit-1.5"
+                >
                   <input
                     type="text"
                     value={interestInput}
@@ -353,19 +369,12 @@ export function ProfilePage() {
                     className="w-full rounded px-unit-2.5 py-unit-1 bg-light-surface border border-light-outline-variant text-body-sm"
                   />
                   <button
-                    type="button"
-                    onClick={() => {
-                      const v = interestInput.trim();
-                      if (v && !facts.interests.includes(v)) {
-                        updateFacts((p) => ({ ...p, interests: [...p.interests, v] }));
-                        setInterestInput('');
-                      }
-                    }}
-                    className="px-unit-2.5 py-unit-1 rounded border border-light-outline-variant text-label-sm"
+                    type="submit"
+                    className="px-unit-2.5 py-unit-1 rounded border border-light-outline-variant text-label-sm shrink-0"
                   >
                     + Tag
                   </button>
-                </div>
+                </form>
               </div>
             </div>
           </div>

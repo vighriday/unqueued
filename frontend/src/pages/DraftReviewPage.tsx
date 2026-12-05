@@ -20,6 +20,7 @@ export function DraftReviewPage() {
   const [reviewing, setReviewing] = useState(false);
   const [capturing, setCapturing] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [errorCode, setErrorCode] = useState<string | null>(null);
   const [unresolvedClauses, setUnresolvedClauses] = useState<ClaimClause[]>([]);
   const [checkedTexts, setCheckedTexts] = useState<Record<string, boolean>>({});
   const [captureResult, setCaptureResult] = useState<CaptureResponse | null>(null);
@@ -28,6 +29,7 @@ export function DraftReviewPage() {
     if (!draft) return;
     setReviewing(true);
     setErrorMsg(null);
+    setErrorCode(null);
     setUnresolvedClauses([]);
     const mergedConfirmed = Array.from(new Set([...draft.confirmedUserClauses, ...extraConfirmed]));
     try {
@@ -49,11 +51,15 @@ export function DraftReviewPage() {
         approval,
       });
     } catch (err) {
-      if (err instanceof ApiClientError && err.code === 'UNRESOLVED_CLAIMS') {
-        const evalClaims = err.details?.evaluatedClaims ?? [];
-        setUnresolvedClauses(evalClaims.filter((c) => c.status === 'unresolved'));
+      if (err instanceof ApiClientError) {
+        setErrorCode(err.code);
+        if (err.code === 'UNRESOLVED_CLAIMS') {
+          const evalClaims = err.details?.evaluatedClaims ?? [];
+          setUnresolvedClauses(evalClaims.filter((c) => c.status === 'unresolved'));
+        }
         setErrorMsg(err.message);
       } else {
+        setErrorCode(null);
         setErrorMsg(err instanceof Error ? err.message : 'Unable to review draft.');
       }
       setDraftApproval(draft.affiliationId, null);
@@ -79,6 +85,7 @@ export function DraftReviewPage() {
     if (!draft?.approval) return;
     setCapturing(true);
     setErrorMsg(null);
+    setErrorCode(null);
     try {
       const cap = await api.postCapture({
         draftId: draft.draftId,
@@ -107,7 +114,8 @@ export function DraftReviewPage() {
         manualOutcome: 'Not contacted (capture only)',
         note: `Captured at ${cap.fixedCaptureSink}`,
       });
-    } catch (err) {
+        } catch (err) {
+      setErrorCode(err instanceof ApiClientError ? err.code : null);
       setErrorMsg(err instanceof Error ? err.message : 'Capture failed.');
     } finally {
       setCapturing(false);
@@ -203,14 +211,25 @@ export function DraftReviewPage() {
         {errorMsg && unresolvedClauses.length === 0 && (
           <div className="p-unit-4 rounded bg-error-container/50 text-on-error-container text-body-sm flex flex-wrap items-center justify-between gap-unit-3">
             <span>{errorMsg}</span>
-            <button
-              type="button"
-              disabled={reviewing}
-              onClick={() => void runReview()}
-              className="px-unit-3 py-unit-1.5 rounded bg-light-surface border border-light-outline-variant font-label text-label-sm text-light-on-surface"
-            >
-              Re-verify &amp; mint fresh token
-            </button>
+            <div className="flex flex-wrap gap-unit-2">
+              {errorCode?.startsWith('STALE_') ? (
+                <Link
+                  to={`/drafts/${draft.affiliationId}`}
+                  className="px-unit-3 py-unit-1.5 rounded bg-light-surface border border-light-outline-variant font-label text-label-sm text-light-on-surface"
+                >
+                  Return to studio to regenerate
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  disabled={reviewing}
+                  onClick={() => void runReview()}
+                  className="px-unit-3 py-unit-1.5 rounded bg-light-surface border border-light-outline-variant font-label text-label-sm text-light-on-surface"
+                >
+                  Re-verify &amp; mint fresh token
+                </button>
+              )}
+            </div>
           </div>
         )}
 
