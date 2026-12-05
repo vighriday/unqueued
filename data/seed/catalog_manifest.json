@@ -1,0 +1,46 @@
+{
+  "release_id": "rel_20261205_928fb9c0",
+  "generated_at": "2026-12-05T16:22:28Z",
+  "importer_version": "0.3.0",
+  "file_sha256": {
+    "companies.csv": "13a9e864abf40bc5c059922a00f6b28e326559f1c97962d1bd178771dee01749",
+    "founders.csv": "bbed807f9d8c2ad37861d5ab9e47cc99753efb1ac0971f3a84e8119e31590897",
+    "affiliations.csv": "d9fe3fd6dfce7c704ead2da3a330c52dd5f8a55bdb9ad688adb2ab5a50fe56d9",
+    "evidence.csv": "95583d723cc9210756988c5e0ead71e2893ddab8dee8d1c05d4922427ddf1d32",
+    "signals.csv": "9ca50217831beae72132f3fdf7939f0f85b6f081b206059b419dc501776ab8cd"
+  },
+  "counts": {
+    "companies": 30,
+    "founders": 54,
+    "affiliations": 54,
+    "evidence": 168,
+    "signals": 30
+  },
+  "rejected_count": 0,
+  "source_families": [
+    "company_official",
+    "vc_portfolio",
+    "yc_directory"
+  ],
+  "cities": [
+    "Bengaluru",
+    "Chennai",
+    "Gurugram",
+    "Hyderabad",
+    "Mumbai",
+    "New Delhi",
+    "Noida",
+    "Pune"
+  ],
+  "license_terms_reviewed": true,
+  "contact_audit_summary": {
+    "is_measured": true,
+    "attempted": 54,
+    "published_named": 2,
+    "published_shared": 15,
+    "unresolved": 37,
+    "invalid": 0,
+    "dns_valid_among_named": 2,
+    "median_minutes_per_attempt": 1.2
+  }
+}
