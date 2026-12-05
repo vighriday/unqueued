@@ -8,14 +8,24 @@ export function PersonDossierPage() {
   const { id } = useParams<{ id: string }>();
   const [dossier, setDossier] = useState<PersonDossierResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [isStaticReplay, setIsStaticReplay] = useState(false);
 
   useEffect(() => {
     if (!id) return;
     setError(null);
+    setIsStaticReplay(false);
     api
       .getPersonDossier(id)
       .then(setDossier)
-      .catch((err) => setError(err instanceof Error ? err.message : 'Unable to load founder dossier.'));
+      .catch(async () => {
+        try {
+          const fallback = await api.staticFallback.getDossier(id);
+          setDossier(fallback);
+          setIsStaticReplay(true);
+        } catch (err) {
+          setError(err instanceof Error ? err.message : 'Unable to load founder dossier.');
+        }
+      });
   }, [id]);
 
   return (
@@ -37,6 +47,11 @@ export function PersonDossierPage() {
 
       {dossier && (
         <div className="flex flex-col gap-unit-6">
+          {isStaticReplay && (
+            <div className="p-unit-3 rounded bg-warning-container/70 text-on-warning-container font-mono text-mono-sm">
+              Static Replay Mode — showing exported read-only snapshot.
+            </div>
+          )}
           <div className="flex flex-wrap items-center justify-between gap-unit-4">
             <div>
               <Link to="/discover" className="font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface">

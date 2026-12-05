@@ -120,8 +120,8 @@ def generate_grounded_draft(
         proof_fact_ids = [f"skill:{s}" for s in shared_skills[:4]]
     else:
         proof_clause_text = (
-            f"I have been building early-career systems projects in Python and web tooling [2] "
-            f"and want to learn how your team approaches {rec.sector.lower()}."
+            f"I have been building hands-on early-career engineering projects in Python and web systems [2] "
+            f"and want to learn how your team tackles core technical challenges in {rec.sector.lower()}."
         )
         proof_fact_ids = ["profile:general"]
         warnings.append("Candidate provided limited project/skill facts; proof clause kept minimal.")

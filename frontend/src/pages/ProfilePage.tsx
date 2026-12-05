@@ -30,6 +30,7 @@ export function ProfilePage() {
   const [projTitle, setProjTitle] = useState('');
   const [projSummary, setProjSummary] = useState('');
   const [instInput, setInstInput] = useState('');
+  const [empInput, setEmpInput] = useState('');
   const [interestInput, setInterestInput] = useState('');
   const [roleInput, setRoleInput] = useState('');
 
@@ -39,7 +40,7 @@ export function ProfilePage() {
       (facts.skills.length > 0 ? 35 : 0) +
         (facts.projects.length > 0 ? 35 : 0) +
         (Object.values(preferences).some(Boolean) ? 20 : 0) +
-        (facts.interests.length > 0 || facts.institutions.length > 0 ? 10 : 0),
+        (facts.interests.length > 0 || facts.institutions.length > 0 || facts.pastEmployers.length > 0 ? 10 : 0),
     ),
   );
 
@@ -199,7 +200,7 @@ export function ProfilePage() {
           </div>
         )}
 
-        {/* Confirmed Skills & Projects */}
+        {/* Confirmed Skills, Background & Projects */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-unit-6">
           <div className="lg:col-span-5 bg-light-surface-container-low border border-light-outline-variant rounded-md p-unit-6 flex flex-col gap-unit-4">
             <h2 className="font-title text-title-lg">Confirmed skills ({facts.skills.length})</h2>
@@ -253,7 +254,7 @@ export function ProfilePage() {
             </form>
 
             <div className="pt-unit-3 border-t border-light-outline-variant flex flex-col gap-unit-3">
-              <h3 className="font-title text-title-md">Interests &amp; background (for Common Ground)</h3>
+              <h3 className="font-title text-title-md">Background &amp; interests (5% Common Ground)</h3>
               <div className="flex flex-wrap gap-unit-2">
                 {facts.institutions.map((i) => (
                   <span key={i} className="px-unit-2.5 py-unit-1 rounded bg-info-container/50 text-on-info-container font-mono text-mono-sm">
@@ -263,6 +264,20 @@ export function ProfilePage() {
                       className="ml-unit-1.5"
                       onClick={() =>
                         updateFacts((p) => ({ ...p, institutions: p.institutions.filter((x) => x !== i) }))
+                      }
+                    >
+                      ×
+                    </button>
+                  </span>
+                ))}
+                {facts.pastEmployers.map((emp) => (
+                  <span key={emp} className="px-unit-2.5 py-unit-1 rounded bg-success-container/40 text-on-success-container font-mono text-mono-sm">
+                    Org: {emp}
+                    <button
+                      type="button"
+                      className="ml-unit-1.5"
+                      onClick={() =>
+                        updateFacts((p) => ({ ...p, pastEmployers: p.pastEmployers.filter((x) => x !== emp) }))
                       }
                     >
                       ×
@@ -284,27 +299,49 @@ export function ProfilePage() {
                   </span>
                 ))}
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-unit-2">
+              <div className="grid grid-cols-1 gap-unit-2">
                 <div className="flex gap-unit-1.5">
                   <input
                     type="text"
                     value={instInput}
                     onChange={(e) => setInstInput(e.target.value)}
-                    placeholder="Institution..."
+                    placeholder="Institution (e.g. IIT Bombay)..."
                     className="w-full rounded px-unit-2.5 py-unit-1 bg-light-surface border border-light-outline-variant text-body-sm"
                   />
                   <button
                     type="button"
                     onClick={() => {
                       const v = instInput.trim();
-                      if (v) {
+                      if (v && !facts.institutions.includes(v)) {
                         updateFacts((p) => ({ ...p, institutions: [...p.institutions, v] }));
                         setInstInput('');
                       }
                     }}
                     className="px-unit-2.5 py-unit-1 rounded border border-light-outline-variant text-label-sm"
                   >
-                    +
+                    + Edu
+                  </button>
+                </div>
+                <div className="flex gap-unit-1.5">
+                  <input
+                    type="text"
+                    value={empInput}
+                    onChange={(e) => setEmpInput(e.target.value)}
+                    placeholder="Prior company (e.g. Freshworks, Meta)..."
+                    className="w-full rounded px-unit-2.5 py-unit-1 bg-light-surface border border-light-outline-variant text-body-sm"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const v = empInput.trim();
+                      if (v && !facts.pastEmployers.includes(v)) {
+                        updateFacts((p) => ({ ...p, pastEmployers: [...p.pastEmployers, v] }));
+                        setEmpInput('');
+                      }
+                    }}
+                    className="px-unit-2.5 py-unit-1 rounded border border-light-outline-variant text-label-sm"
+                  >
+                    + Org
                   </button>
                 </div>
                 <div className="flex gap-unit-1.5">
@@ -312,21 +349,21 @@ export function ProfilePage() {
                     type="text"
                     value={interestInput}
                     onChange={(e) => setInterestInput(e.target.value)}
-                    placeholder="Domain interest..."
+                    placeholder="Domain interest (e.g. finops, voice ai)..."
                     className="w-full rounded px-unit-2.5 py-unit-1 bg-light-surface border border-light-outline-variant text-body-sm"
                   />
                   <button
                     type="button"
                     onClick={() => {
                       const v = interestInput.trim();
-                      if (v) {
+                      if (v && !facts.interests.includes(v)) {
                         updateFacts((p) => ({ ...p, interests: [...p.interests, v] }));
                         setInterestInput('');
                       }
                     }}
                     className="px-unit-2.5 py-unit-1 rounded border border-light-outline-variant text-label-sm"
                   >
-                    +
+                    + Tag
                   </button>
                 </div>
               </div>
@@ -404,9 +441,9 @@ export function ProfilePage() {
 
         {/* Target Roles & Preferences */}
         <div className="bg-light-surface-container-low border border-light-outline-variant rounded-md p-unit-6 flex flex-col gap-unit-4">
-          <h2 className="font-title text-title-lg">Preferences &amp; target roles (15% ranking slice)</h2>
+          <h2 className="font-title text-title-lg">Preferences &amp; hard filters (15% ranking slice)</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-unit-4">
-            <label className="flex flex-col gap-unit-1 text-label-sm">
+            <div className="flex flex-col gap-unit-1.5 text-label-sm">
               <span>Preferred sector</span>
               <input
                 type="text"
@@ -422,8 +459,27 @@ export function ProfilePage() {
                 placeholder="e.g. Fintech, AI"
                 className="rounded px-unit-3 py-unit-1.5 bg-light-surface border border-light-outline-variant text-body-sm"
               />
-            </label>
-            <label className="flex flex-col gap-unit-1 text-label-sm">
+              {preferences.sector && (
+                <label className="inline-flex items-center gap-unit-1.5 font-mono text-mono-sm text-light-on-surface-variant">
+                  <input
+                    type="checkbox"
+                    checked={preferences.sector.hard}
+                    onChange={(e) =>
+                      updatePreferences({
+                        ...preferences,
+                        sector: preferences.sector
+                          ? { ...preferences.sector, hard: e.target.checked }
+                          : null,
+                      })
+                    }
+                    className="rounded border-light-outline text-light-primary"
+                  />
+                  <span>Hard requirement</span>
+                </label>
+              )}
+            </div>
+
+            <div className="flex flex-col gap-unit-1.5 text-label-sm">
               <span>Preferred location</span>
               <input
                 type="text"
@@ -439,8 +495,27 @@ export function ProfilePage() {
                 placeholder="e.g. Hyderabad, Mumbai, India"
                 className="rounded px-unit-3 py-unit-1.5 bg-light-surface border border-light-outline-variant text-body-sm"
               />
-            </label>
-            <label className="flex flex-col gap-unit-1 text-label-sm">
+              {preferences.locationOrRemote && (
+                <label className="inline-flex items-center gap-unit-1.5 font-mono text-mono-sm text-light-on-surface-variant">
+                  <input
+                    type="checkbox"
+                    checked={preferences.locationOrRemote.hard}
+                    onChange={(e) =>
+                      updatePreferences({
+                        ...preferences,
+                        locationOrRemote: preferences.locationOrRemote
+                          ? { ...preferences.locationOrRemote, hard: e.target.checked }
+                          : null,
+                      })
+                    }
+                    className="rounded border-light-outline text-light-primary"
+                  />
+                  <span>Hard requirement</span>
+                </label>
+              )}
+            </div>
+
+            <div className="flex flex-col gap-unit-1.5 text-label-sm">
               <span>Preferred stage</span>
               <input
                 type="text"
@@ -456,15 +531,34 @@ export function ProfilePage() {
                 placeholder="e.g. Seed, Series A"
                 className="rounded px-unit-3 py-unit-1.5 bg-light-surface border border-light-outline-variant text-body-sm"
               />
-            </label>
-            <div className="flex flex-col gap-unit-1 text-label-sm">
-              <span>Target roles</span>
+              {preferences.stage && (
+                <label className="inline-flex items-center gap-unit-1.5 font-mono text-mono-sm text-light-on-surface-variant">
+                  <input
+                    type="checkbox"
+                    checked={preferences.stage.hard}
+                    onChange={(e) =>
+                      updatePreferences({
+                        ...preferences,
+                        stage: preferences.stage
+                          ? { ...preferences.stage, hard: e.target.checked }
+                          : null,
+                      })
+                    }
+                    className="rounded border-light-outline text-light-primary"
+                  />
+                  <span>Hard requirement</span>
+                </label>
+              )}
+            </div>
+
+            <div className="flex flex-col gap-unit-1.5 text-label-sm">
+              <span>Target role</span>
               <div className="flex gap-unit-1.5">
                 <input
                   type="text"
                   value={roleInput}
                   onChange={(e) => setRoleInput(e.target.value)}
-                  placeholder={facts.targetRoles[0] || 'Backend Engineer'}
+                  placeholder={preferences.role?.value || facts.targetRoles[0] || 'Backend Engineer'}
                   className="w-full rounded px-unit-3 py-unit-1.5 bg-light-surface border border-light-outline-variant text-body-sm"
                 />
                 <button
@@ -482,6 +576,22 @@ export function ProfilePage() {
                   Set
                 </button>
               </div>
+              {preferences.role && (
+                <label className="inline-flex items-center gap-unit-1.5 font-mono text-mono-sm text-light-on-surface-variant">
+                  <input
+                    type="checkbox"
+                    checked={preferences.role.hard}
+                    onChange={(e) =>
+                      updatePreferences({
+                        ...preferences,
+                        role: preferences.role ? { ...preferences.role, hard: e.target.checked } : null,
+                      })
+                    }
+                    className="rounded border-light-outline text-light-primary"
+                  />
+                  <span>Hard requirement</span>
+                </label>
+              )}
             </div>
           </div>
         </div>

@@ -11,7 +11,14 @@ export function DataTransparencyPage() {
     api
       .getCatalogStats()
       .then(setStats)
-      .catch((e) => setErr(e instanceof Error ? e.message : 'Unable to load catalog stats.'));
+      .catch(async () => {
+        try {
+          const fallback = await api.staticFallback.getStats();
+          setStats(fallback);
+        } catch (e) {
+          setErr(e instanceof Error ? e.message : 'Unable to load catalog stats.');
+        }
+      });
   }, []);
 
   return (
@@ -54,9 +61,9 @@ export function DataTransparencyPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-unit-6">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-unit-6">
               <div className="p-unit-6 rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-unit-3">
-                <h2 className="font-title text-title-md">City distribution ({stats.diversityMetrics.distinctCities} hubs)</h2>
+                <h2 className="font-title text-title-md">Cities ({stats.diversityMetrics.distinctCities} hubs)</h2>
                 <div className="flex flex-col gap-unit-2 font-mono text-mono-sm">
                   {Object.entries(stats.cities).map(([city, cnt]) => (
                     <div key={city} className="flex justify-between">
@@ -68,15 +75,35 @@ export function DataTransparencyPage() {
               </div>
 
               <div className="p-unit-6 rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-unit-3">
+                <h2 className="font-title text-title-md">Sectors &amp; Source Families</h2>
+                <div className="flex flex-col gap-unit-1.5 font-mono text-mono-sm">
+                  {Object.entries(stats.sectors).slice(0, 8).map(([sec, cnt]) => (
+                    <div key={sec} className="flex justify-between gap-unit-2">
+                      <span className="truncate">{sec}</span>
+                      <span className="text-light-primary shrink-0">{cnt}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="pt-unit-3 border-t border-light-outline-variant flex flex-col gap-unit-1.5 font-mono text-mono-sm">
+                  {Object.entries(stats.sourceFamilies).map(([sf, cnt]) => (
+                    <div key={sf} className="flex justify-between">
+                      <span className="text-light-on-surface-variant">{sf}</span>
+                      <span>{cnt} ev.</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="p-unit-6 rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-unit-3">
                 <div className="flex justify-between items-center">
-                  <h2 className="font-title text-title-md">Sanitized contact audit pilot</h2>
+                  <h2 className="font-title text-title-md">Contact audit pilot</h2>
                   <span className="px-unit-2 py-unit-0.5 rounded bg-success-container text-on-success-container font-mono text-mono-sm">
                     {stats.contactAuditSummary.isMeasured ? 'Measured' : 'Not measured'}
                   </span>
                 </div>
                 <div className="flex flex-col gap-unit-2 font-mono text-mono-sm">
                   <div className="flex justify-between"><span>Total attempted</span><span>{stats.contactAuditSummary.attempted}</span></div>
-                  <div className="flex justify-between"><span>Published named + MX valid</span><span className="text-success">{stats.contactAuditSummary.publishedNamed}</span></div>
+                  <div className="flex justify-between"><span>Published named + MX</span><span className="text-success">{stats.contactAuditSummary.publishedNamed}</span></div>
                   <div className="flex justify-between"><span>Published shared routes</span><span>{stats.contactAuditSummary.publishedShared}</span></div>
                   <div className="flex justify-between"><span>Unresolved (no public email)</span><span>{stats.contactAuditSummary.unresolved}</span></div>
                   <div className="flex justify-between"><span>Invalid / null MX</span><span>{stats.contactAuditSummary.invalid}</span></div>

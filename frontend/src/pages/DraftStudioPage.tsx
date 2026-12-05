@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { WorkspaceLayout } from '../components/WorkspaceLayout';
 import { api } from '../services/api';
@@ -10,6 +10,10 @@ const ANGLES: Array<{ value: OutreachAngle; label: string; hint: string }> = [
   { value: 'product_insight', label: 'Product insight', hint: 'Leads with company product focus' },
   { value: 'direct_role_ask', label: 'Direct role ask', hint: 'Leads with active hiring signal or exploration' },
 ];
+
+function normalizeClauseText(text: string): string {
+  return text.replace(/\[\d+\]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+}
 
 export function DraftStudioPage() {
   const { id } = useParams<{ id: string }>();
@@ -81,9 +85,37 @@ export function DraftStudioPage() {
     }).catch((err) => setError(err instanceof Error ? err.message : 'Affiliation not found.'));
   }, [id]);
 
+  // Live local diff preview showing which edited clauses will require confirmation on review
+  const liveDiffPreview = useMemo(() => {
+    if (!existing) return { supported: 0, edited: [] as string[] };
+    const genSet = new Set(existing.generatedClaimMap.map((c) => normalizeClauseText(c.text)));
+    const segments = existing.body
+      .split(/(?<=[.!?])\s+|\n+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    let supported = 0;
+    const edited: string[] = [];
+    for (const seg of segments) {
+      const low = seg.toLowerCase();
+      if ((low.startsWith('hi ') && low.endsWith(',')) || low === 'best,' || (low.split(/\s+/).length <= 3 && !low.includes('.'))) {
+        continue;
+      }
+      if (genSet.has(normalizeClauseText(seg))) {
+        supported += 1;
+      } else {
+        edited.push(seg);
+      }
+    }
+    return { supported, edited };
+  }, [existing]);
+
   if (!id) return null;
 
   const wordCount = existing ? existing.body.trim().split(/\s+/).filter(Boolean).length : 0;
+  const misleadingSubject = existing ? /^(re|fwd)\s*:/i.test(existing.subject.trim()) : false;
+  const subjectTooLong = existing ? existing.subject.trim().length > 70 : false;
+
+  const evidenceById = new Map((dossier?.evidence ?? []).map((e) => [e.id, e]));
 
   const handleEditSubject = (nextSubj: string) => {
     if (!existing) return;
@@ -129,12 +161,12 @@ export function DraftStudioPage() {
             </button>
             <button
               type="button"
-              disabled={!existing || loading}
+              disabled={!existing || loading || subjectTooLong || misleadingSubject}
               onClick={() => {
                 if (existing) setDraftApproval(existing.affiliationId, null);
                 navigate(`/drafts/${id}/review`);
               }}
-              className="px-unit-5 py-unit-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-md disabled:opacity-60"
+              className="px-unit-5 py-unit-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-md disabled:opacity-50"
             >
               Review &amp; verify claims →
             </button>
@@ -181,7 +213,7 @@ export function DraftStudioPage() {
               <label className="flex flex-col gap-unit-1">
                 <div className="flex justify-between font-label text-label-sm">
                   <span>Subject (no RE:/FWD:, max 70 chars)</span>
-                  <span className={existing.subject.length > 70 ? 'text-error font-mono' : 'font-mono text-light-on-surface-variant'}>
+                  <span className={subjectTooLong ? 'text-error font-mono' : 'font-mono text-light-on-surface-variant'}>
                     {existing.subject.length}/70
                   </span>
                 </div>
@@ -191,6 +223,9 @@ export function DraftStudioPage() {
                   onChange={(e) => handleEditSubject(e.target.value)}
                   className="rounded px-unit-3 py-unit-2 bg-light-surface border border-light-outline-variant text-body-md"
                 />
+                {misleadingSubject && (
+                  <span className="text-error font-mono text-mono-sm">Remove RE: or FWD: prefix before review.</span>
+                )}
               </label>
 
               <label className="flex flex-col gap-unit-1">
@@ -218,10 +253,33 @@ export function DraftStudioPage() {
             <div className="lg:col-span-5 bg-light-surface-container-low border border-light-outline-variant rounded-md p-unit-6 flex flex-col gap-unit-4 self-start">
               <div>
                 <h2 className="font-title text-title-md">Evidence &amp; claim meter</h2>
-                <p className="font-body text-body-sm text-light-on-surface-variant mt-unit-0.5">
-                  Any edited or newly added factual sentence is detected during review and requires explicit confirmation before capture.
-                </p>
+                <div className="flex flex-wrap gap-unit-2 mt-unit-2 font-mono text-mono-sm">
+                  <span className="px-unit-2 py-unit-0.5 rounded bg-success-container text-on-success-container">
+                    {liveDiffPreview.supported} source-supported
+                  </span>
+                  <span
+                    className={`px-unit-2 py-unit-0.5 rounded ${
+                      liveDiffPreview.edited.length > 0
+                        ? 'bg-warning-container text-on-warning-container'
+                        : 'bg-light-surface-container text-light-on-surface-variant'
+                    }`}
+                  >
+                    {liveDiffPreview.edited.length} edited / unreviewed
+                  </span>
+                </div>
               </div>
+
+              {liveDiffPreview.edited.length > 0 && (
+                <div className="p-unit-3 rounded bg-warning-container/50 text-on-warning-container text-body-sm">
+                  <strong className="block mb-unit-1">Edited clauses detected:</strong>
+                  <ul className="list-disc pl-unit-4">
+                    {liveDiffPreview.edited.map((ed, i) => (
+                      <li key={i}>{ed}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
               <div className="flex flex-col gap-unit-3">
                 {existing.generatedClaimMap.map((cl) => (
                   <div key={cl.clauseId} className="p-unit-3 rounded bg-light-surface border border-light-outline-variant text-body-sm">
@@ -229,11 +287,28 @@ export function DraftStudioPage() {
                       <span className="text-success font-medium">
                         {cl.citation || 'CTA'} · {cl.status}
                       </span>
-                      <span className="text-light-on-surface-variant">
-                        {[...cl.evidenceIds, ...cl.candidateFactIds].join(', ') || 'structural'}
-                      </span>
                     </div>
                     <p className="text-light-on-surface">{cl.text}</p>
+                    {cl.evidenceIds.length > 0 && (
+                      <div className="flex flex-wrap gap-unit-2 mt-unit-1.5 font-mono text-mono-sm">
+                        {cl.evidenceIds.map((eid) => {
+                          const ev = evidenceById.get(eid);
+                          return ev ? (
+                            <a
+                              key={eid}
+                              href={ev.sourceUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-light-primary hover:underline"
+                            >
+                              {eid} ↗
+                            </a>
+                          ) : (
+                            <span key={eid} className="text-light-on-surface-variant">{eid}</span>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>

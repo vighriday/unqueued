@@ -577,12 +577,37 @@ def write_manifest(
     return release_id
 
 
+def export_static_snapshot(settings: Settings, output_path: Path) -> None:
+    """Export sanitized read-only catalog JSON for optional static preview fallback."""
+    from backend.catalog import CatalogStore  # noqa: PLC0415
+
+    store = CatalogStore(settings)
+    stats = store.get_stats().model_dump()
+    affiliations = store.list_active_affiliations()
+    dossiers = [store.get_person_dossier(rec.affiliation_id).model_dump() for rec in affiliations]
+    payload = {
+        "static_replay": True,
+        "generated_at": stats["generatedAt"],
+        "catalogRelease": stats["catalogRelease"],
+        "stats": stats,
+        "dossiers": dossiers,
+    }
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Validate seed CSVs and build Unqueued catalog.")
     parser.add_argument("--seed-dir", type=Path, default=SEED_DIR)
     parser.add_argument("--check-only", action="store_true", help="Validate CSVs without writing DB.")
     parser.add_argument("--build-vectors", action="store_true", help="Precompute FastEmbed vectors.")
     parser.add_argument("--strict", action="store_true", help="Fail if any CSV row was rejected.")
+    parser.add_argument(
+        "--export-static",
+        type=Path,
+        default=None,
+        help="Optional path to export sanitized static replay JSON.",
+    )
     args = parser.parse_args(argv)
 
     settings = Settings.from_env()
@@ -631,6 +656,10 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Precomputed FastEmbed vectors at {settings.vectors_path}.")
         else:
             print("Warning: vector build skipped; runtime will operate in lexical fallback mode.")
+
+    if args.export_static:
+        export_static_snapshot(settings, args.export_static)
+        print(f"Exported sanitized static replay snapshot to {args.export_static}.")
     return 0
 
 

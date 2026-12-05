@@ -12,6 +12,11 @@ import type {
   MatchesResponse,
   PersonDossierResponse,
 } from '../types/api';
+import {
+  computeStaticMatches,
+  getStaticDossier,
+  getStaticStats,
+} from './staticFallback';
 
 export class ApiClientError extends Error {
   readonly status: number;
@@ -95,4 +100,9 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
+  staticFallback: {
+    getStats: getStaticStats,
+    getDossier: getStaticDossier,
+    postMatches: computeStaticMatches,
+  },
 };
