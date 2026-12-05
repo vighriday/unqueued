@@ -251,6 +251,11 @@ class CandidatePreferences(StrictRequestModel):
 
 class MatchFilters(StrictRequestModel):
     city: str | None = Field(default=None, max_length=64)
+    hub: str | None = Field(
+        default=None,
+        max_length=64,
+        description="Metro hub; 'Delhi NCR' covers New Delhi, Gurugram and Noida.",
+    )
     sector: str | None = Field(default=None, max_length=64)
     nonBengaluruOnly: bool = False
     nonYcOnly: bool = False

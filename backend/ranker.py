@@ -8,7 +8,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from backend.catalog import AffiliationRecord
+from backend.catalog import AffiliationRecord, hub_for_city
 from backend.config import RANK_VERSION
 from backend.embeddings import FastEmbedRuntime, lexical_overlap_score, tokenize_lexical
 from backend.errors import AppError
@@ -365,6 +365,8 @@ class RankerService:
 
             # Explicit discovery filters
             if req.filters.city and rec.city.lower() != req.filters.city.strip().lower():
+                continue
+            if req.filters.hub and hub_for_city(rec.city).lower() != req.filters.hub.strip().lower():
                 continue
             if req.filters.sector and not phrase_matches(req.filters.sector, rec.sector):
                 continue

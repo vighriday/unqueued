@@ -1347,6 +1347,19 @@
             ],
             "title": "City"
           },
+          "hub": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Metro hub; 'Delhi NCR' covers New Delhi, Gurugram and Noida.",
+            "title": "Hub"
+          },
           "limit": {
             "default": 10,
             "maximum": 100.0,
