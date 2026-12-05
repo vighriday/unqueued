@@ -68,6 +68,20 @@ def test_path_traversal_stays_inside_dist(spa_client: tuple[TestClient, Path]) -
         assert "TOP-SECRET-OUTSIDE-DIST" not in resp.text
 
 
+def test_module_scripts_are_served_with_javascript_mime(
+    isolated_settings: Settings, tmp_path: Path
+) -> None:
+    dist = tmp_path / "dist_mjs"
+    (dist / "assets").mkdir(parents=True)
+    (dist / "index.html").write_text(INDEX_MARKER, encoding="utf-8")
+    (dist / "assets" / "pdf.worker.min-x1.mjs").write_text("export {};", encoding="utf-8")
+    (dist / "assets" / "app-x1.js").write_text("export {};", encoding="utf-8")
+    client = TestClient(create_app(isolated_settings, spa_dist_dir=dist))
+    for name in ("pdf.worker.min-x1.mjs", "app-x1.js"):
+        content_type = client.get(f"/assets/{name}").headers["content-type"]
+        assert content_type.startswith("text/javascript"), (name, content_type)
+
+
 def test_unknown_api_route_returns_json_envelope(spa_client: tuple[TestClient, Path]) -> None:
     client, _ = spa_client
     resp = client.get("/api/v1/does-not-exist")

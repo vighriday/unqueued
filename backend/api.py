@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import mimetypes
 import time
 import uuid
 from pathlib import Path
@@ -34,6 +35,12 @@ from backend.schemas import (
     MatchesResponse,
     PersonDossierResponse,
 )
+
+# Host MIME registries disagree (the Windows registry maps .mjs to text/plain), and browsers
+# refuse to execute module scripts or workers served with a non-JavaScript type. Pin the types
+# the built SPA relies on so the PDF.js worker loads on every platform.
+for _ext, _type in ((".js", "text/javascript"), (".mjs", "text/javascript"), (".wasm", "application/wasm")):
+    mimetypes.add_type(_type, _ext)
 
 logger = logging.getLogger("unqueued.api")
 if not logger.handlers:
