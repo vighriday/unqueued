@@ -294,3 +294,36 @@ def test_profile_version_mismatch_is_rejected(isolated_settings: Settings) -> No
             "rel_pv",
         )
     assert exc_info.value.code == "STALE_REVISION_OR_DIGEST"
+
+
+def test_captured_email_omits_citation_markers_but_digest_binds_reviewed_text(
+    isolated_settings: Settings,
+) -> None:
+    from backend.capture import email_body_text
+
+    assert email_body_text("Hiring for roles [1]. I built it [2].\n\nBest,\nA") == (
+        "Hiring for roles. I built it.\n\nBest,\nA"
+    )
+    svc = ApprovalCaptureService(isolated_settings)
+    rev_req = _sample_review_req("rel_cite").model_copy(
+        update={"body": "Hi Satya,\n\nBluecopa is hiring for engineering roles [1].\n\nBest,\nAarav"}
+    )
+    approval = svc.issue_approval(
+        rev_req, [], ClaimSummaryCounts(sourceSupported=1, userConfirmed=0, unresolved=0)
+    )
+    cap = svc.verify_and_capture(
+        CaptureRequest(
+            draftId=rev_req.draftId,
+            revision=rev_req.revision,
+            affiliationId=rev_req.affiliationId,
+            profileVersion=rev_req.profileVersion,
+            catalogRelease="rel_cite",
+            subject=rev_req.subject,
+            body=rev_req.body,
+            canonicalDigest=approval.canonicalDigest,
+            approvalToken=approval.approvalToken,
+        ),
+        "rel_cite",
+    )
+    assert "[1]" not in cap.mime
+    assert "hiring for engineering roles." in cap.mime

@@ -6,6 +6,7 @@ import base64
 import hashlib
 import hmac
 import json
+import re
 from datetime import UTC, datetime, timedelta
 from email.message import EmailMessage
 from email.utils import format_datetime
@@ -22,9 +23,18 @@ from backend.schemas import (
     DraftReviewResponse,
 )
 
+CITATION_MARKER_RE = re.compile(r"[ \t]?\[\d+\]")
+SPACE_BEFORE_PUNCT_RE = re.compile(r"[ \t]+([.,;:!?])")
+
 
 def canonicalize_body(body: str) -> str:
     return body.replace("\r\n", "\n").replace("\r", "\n").strip()
+
+
+def email_body_text(body: str) -> str:
+    """Body as the recipient would read it: citation markers are review aids, not message text."""
+    stripped = CITATION_MARKER_RE.sub("", canonicalize_body(body))
+    return SPACE_BEFORE_PUNCT_RE.sub(r"\1", stripped)
 
 
 def compute_claim_manifest_digest(claims: list[ClaimClause]) -> str:
@@ -278,7 +288,7 @@ class ApprovalCaptureService:
         msg["X-Unqueued-Catalog-Release"] = req.catalogRelease
         msg["X-Unqueued-Draft-Revision"] = str(req.revision)
         msg["X-Unqueued-Capture-ID"] = capture_id
-        msg.set_content(canonicalize_body(req.body), charset="utf-8")
+        msg.set_content(email_body_text(req.body), charset="utf-8")
 
         mime_raw = msg.as_string().replace("\r\n", "\n").replace("\n", "\r\n")
 
