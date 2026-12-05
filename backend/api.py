@@ -11,6 +11,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from backend.capture import ApprovalCaptureService
 from backend.catalog import CatalogStore
@@ -126,6 +127,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def handle_app_error(request: Request, exc: AppError) -> JSONResponse:
         req_id = getattr(request.state, "request_id", f"req_{uuid.uuid4().hex[:12]}")
         return JSONResponse(status_code=exc.status_code, content=exc.to_payload(req_id))
+
+    @application.exception_handler(StarletteHTTPException)
+    async def handle_http_exception(request: Request, exc: StarletteHTTPException) -> JSONResponse:
+        req_id = getattr(request.state, "request_id", f"req_{uuid.uuid4().hex[:12]}")
+        code = "ROUTE_NOT_FOUND" if exc.status_code == 404 else f"HTTP_{exc.status_code}"
+        err_obj = AppError(
+            status_code=exc.status_code,
+            code=code,
+            message=str(exc.detail or "Request failed."),
+        )
+        return JSONResponse(status_code=exc.status_code, content=err_obj.to_payload(req_id))
 
     @application.exception_handler(RequestValidationError)
     async def handle_validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:
