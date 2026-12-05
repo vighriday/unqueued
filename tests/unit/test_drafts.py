@@ -185,3 +185,50 @@ def test_revoked_evidence_blocks_review(isolated_settings: Settings) -> None:
         )
     assert exc_info.value.status_code == 409
     assert exc_info.value.code == "STALE_OR_REVOKED_EVIDENCE"
+
+
+def test_all_affiliations_and_angles_stay_within_target_word_range(
+    isolated_settings: Settings,
+) -> None:
+    store = CatalogStore(isolated_settings)
+    release = store.catalog_release()
+    affs = store.list_active_affiliations()
+    profiles = [
+        ConfirmedFacts(),
+        ConfirmedFacts(
+            skills=["Python"],
+            projects=[CandidateProject(id="p1", title="API", summary="Built REST API.")],
+        ),
+        ConfirmedFacts(
+            skills=["Python", "FastAPI", "PostgreSQL"],
+            projects=[
+                CandidateProject(
+                    id="p1",
+                    title="Reconciliation Engine",
+                    summary="Built a Python ledger streaming pipeline with sub-50ms validation latency.",
+                )
+            ],
+            institutions=["IIT Bombay"],
+            interests=["finops"],
+        ),
+    ]
+    for facts in profiles:
+        for rec in affs:
+            for angle in ("builder_proof_of_work", "product_insight", "direct_role_ask"):
+                draft = generate_grounded_draft(
+                    DraftRequest(
+                        affiliationId=rec.affiliation_id,
+                        profileVersion=1,
+                        catalogRelease=release,
+                        angle=angle,  # type: ignore[arg-type]
+                        candidateName="Aarav Mehta",
+                        confirmedFacts=facts,
+                    ),
+                    rec,
+                    catalog_release=release,
+                )
+                assert 70 <= draft.wordCount <= 130, (
+                    rec.affiliation_id,
+                    angle,
+                    draft.wordCount,
+                )

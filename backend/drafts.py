@@ -103,13 +103,16 @@ def generate_grounded_draft(
 
     top_project = req.confirmedFacts.projects[0] if req.confirmedFacts.projects else None
     if top_project:
+        summary_clean = top_project.summary.rstrip(".")
+        bridge = (
+            f", and I would value the chance to bring that execution to core engineering problems at {rec.company_name}"
+            if len(summary_clean.split()) < 14
+            else ""
+        )
         proof_clause_text = (
-            f"Recently I built {top_project.title}: {top_project.summary.rstrip('.')}"
-            + (
-                f", working with {', '.join(shared_skills[:3])} [2]."
-                if shared_skills
-                else " [2]."
-            )
+            f"Recently I built {top_project.title}: {summary_clean}"
+            + (f", working with {', '.join(shared_skills[:3])}" if shared_skills else "")
+            + f"{bridge} [2]."
         )
         proof_fact_ids = [top_project.id]
     elif shared_skills:
