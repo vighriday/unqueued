@@ -1,42 +1,77 @@
 # Ranking & Draft Grounding Evaluation
 
-*Measured directly via `uv run python scripts/eval_rank.py` against catalog release `rel_20261205_928fb9c0` (`54` active affiliations, Python `3.12.9`, FastEmbed `0.9.1`).*
+*Measured with `uv run python scripts/eval_rank.py --output docs/eval/latest-report.json` against catalog release `rel_20261205_e78b9a6f` (30 companies, 54 current founder affiliations; Python 3.12.9, FastEmbed `BAAI/bge-small-en-v1.5`, Windows 11 laptop CPU). Raw output: [`latest-report.json`](latest-report.json).*
 
-## 1. Evaluation Protocol
+## 1. Protocol
 
-1. **Hybrid Semantic vs Lexical vs Exact-Tag Ablation**:
-   - Evaluated `3` candidate profiles (`Backend / Distributed Data Systems`, `AI Infrastructure & Agent Tooling`, `Voice AI & Real-Time Audio Systems`) across top-5 ranked affiliations.
-   - Graded relevance deterministically (`0` = irrelevant, `1` = plausible domain/skill fit, `2` = strong multi-signal match), computing `Precision@5` (grade `>= 1`) and `nDCG@5`.
-2. **Latency & Scaling Benchmark**:
-   - Measured real warm request latency across the `54`-affiliation catalog plus synthetic `N=100` and `N=1000` catalog scaling runs.
-3. **Draft Grounding & Edit-Diff Audit**:
-   - Audited `5` generated drafts spanning all three outreach angles (`builder_proof_of_work`, `product_insight`, `direct_role_ask`) including a sparse-profile edge case and unconfirmed-metric edit injection.
+**Labels are independent of the ranker.** Graded relevance labels live in [`data/eval/ranking_labels.json`](../../data/eval/ranking_labels.json): for each evaluation profile, every company is graded `2` (strong domain and skill fit), `1` (plausible) or `0`, written from company summaries and reviewed stack tags with a one-line rationale per profile. An earlier version of this harness graded results *using the ranker's own feature scores*, which made every mode look alike; that circular grading was removed.
 
----
+**Five profiles**: backend/finance data systems, AI infrastructure & agent tooling, voice AI & real-time audio, frontend & browser media, and climate/energy telemetry ML. Each has skills, one project written in domain language, interests and target roles.
 
-## 2. Measured Ranking Results
+**Company-level scoring.** Co-founders share a company label, so the ranked list is collapsed to distinct companies in rank order before computing `Precision@5` (grade ≥ 1) and `nDCG@5` (gain `2^g − 1`, ideal over all 30 companies). This matches how Discover groups founders by company.
 
-| Mode | Profiles Evaluated | Mean Precision@5 | Mean nDCG@5 | Warm Median (ms) | Warm p95 (ms) | Notes |
-|---|---|---|---|---|---|---|
-| `hybrid_semantic` (`BAAI/bge-small-en-v1.5`) | `3` | `1.0000` | **`0.7604`** | `25.01` | `3285.69`* | `*` Includes cold ONNX session warm-up on first query; `+0.1347` nDCG@5 over exact-tag baseline |
-| `lexical` (fallback) | `3` | `1.0000` | `0.7604` | `7.85` | `10.75` | Zero-ONNX deterministic token overlap fallback |
-| `exact_tag_only` (ablation) | `3` | `1.0000` | `0.6257` | `5.28` | `5.50` | Projects omitted; structured tags & preferences only |
+**Modes**: `hybrid_semantic` (FastEmbed project similarity), `lexical` (token-overlap fallback), and `exact_tag_only` (projects removed; only structured tags, timing and preferences).
 
-### Synthetic Catalog Scaling (Scorer + Tie-Sort)
+**Latency**: each request is warmed once, then timed 10 times; the median and nearest-rank p95 are reported (not the cold first call).
 
-| Catalog Size | Median Latency (ms) | p95 Latency (ms) |
+## 2. Ranking results
+
+| Mode | Mean P@5 | Mean nDCG@5 | Warm median (ms) | Warm p95 (ms) |
+|---|---|---|---|---|
+| `hybrid_semantic` | `0.68` | **`0.736`** | `17.1` | `20.5` |
+| `lexical` | `0.68` | `0.736` | `4.8` | `8.4` |
+| `exact_tag_only` | `0.60` | `0.592` | `3.2` | `4.1` |
+
+Per-profile nDCG@5 (semantic / lexical / exact-tag):
+
+| Profile | Semantic | Lexical | Exact-tag | Notes |
+|---|---|---|---|---|
+| Backend / finance data | `0.780` | `0.754` | `0.754` | Bluecopa, Lentra, Cashflo in the top 5 |
+| AI infra & agents | `0.542` | `0.557` | `0.417` | Weakest: Cardboard (a browser video editor) ranks 2nd on generic `python`/`rust`/`typescript` overlap |
+| Voice & speech | `0.861` | `0.861` | `0.282` | Project text recovers Navana and Squadstack that tags miss |
+| Frontend & media | `0.913` | `0.922` | `0.922` | Cardboard first in every mode |
+| Climate telemetry | `0.585` | `0.585` | `0.585` | Only Coulomb is a strong match; GreenGrahi (biotech) not recovered |
+
+**Against target.** The product target of Precision@5 ≥ 0.8 is **not met** (0.68): two of five profiles (AI infra, climate) have weak top-5 lists. CI guards the measured level as a regression floor (P@5 ≥ 0.6, nDCG@5 ≥ 0.7, text-based modes must beat tags-only) rather than asserting the target.
+
+**What this shows.** Using project text (semantic *or* lexical) lifts nDCG@5 by **+0.14** over tags alone, driven mostly by the voice profile. On this 30-company catalog the semantic model **ties** the lexical fallback; it does not yet beat it. Semantic mode stays the default because it orders companies best when the candidate's wording differs from catalog wording (it is the only mode that puts TrueFoundry and CoEdge first by raw project similarity for the AI-infra profile), but that advantage is not yet visible in the top-5 metric, and the report says so.
+
+## 3. Experiments that were measured and rejected
+
+| Change | Mean nDCG@5 (semantic) | Decision |
 |---|---|---|
-| `N = 100` affiliations | `11.23` | `12.70` |
-| `N = 1,000` affiliations | `117.80` | `167.12` |
+| Baseline: tag overlap / company tags; project `f = clamp(cos, 0, 1)` | `0.736` | Kept |
+| Tag overlap weighted by inverse company frequency (rare tags count more) | `0.681` | **Rejected**: worse in 3 of 5 profiles |
+| Declared cosine rescale `f = clamp((cos − 0.5) / 0.3, 0, 1)` | `0.758` | **Not adopted**: +0.02 is within noise for 5 profiles and below the +0.05 adoption bar |
+| Rescale `(cos − 0.55) / 0.2` | `0.723` | Rejected |
 
----
+BGE-small cosine similarities for these profiles cluster between `0.50` and `0.75`, so the project feature spreads only about 4 of its 30 points across companies. Calibrating that band needs more labeled profiles than five; it is the first ranking change to revisit once more labels exist.
 
-## 3. Draft Grounding Audit
+## 4. Synthetic catalog scaling (scorer + sort, lexical)
 
-| Draft Case | Angle | Word Count | Source-Supported Clauses | Unresolved on Edit Injection | Result |
-|---|---|---|---|---|---|
-| `draft_1_cmp_atlan` | `builder_proof_of_work` | `112` | `4` (`0` unresolved clean) | `1` caught & blocked | `PASS` |
-| `draft_2_cmp_atlan` | `product_insight` | `98` | `3` (`0` unresolved clean) | `1` caught & blocked | `PASS` |
-| `draft_3_cmp_bitscale` | `direct_role_ask` | `97` | `3` (`0` unresolved clean) | `1` caught & blocked | `PASS` |
-| `draft_4_cmp_atlan` (sparse profile) | `direct_role_ask` | `82` | `3` (`0` unresolved clean) | `1` caught & blocked | `PASS` |
-| `draft_5_cmp_atlan` | `builder_proof_of_work` | `104` | `3` (`0` unresolved clean) | `1` caught & blocked | `PASS` |
+| Catalog size | Median (ms) | p95 (ms) |
+|---|---|---|
+| `N = 100` affiliations | `9.1` | `10.8` |
+| `N = 1,000` affiliations | `102.6` | `132.8` |
+
+Exact scoring stays well under the 500 ms p95 target at 1,000 affiliations; no vector index is needed at this scale.
+
+## 5. Draft grounding audit
+
+Five drafts across five companies, three angles and two profile densities. Each is reviewed untouched (must have 0 unresolved segments) and then with an injected unsupported claim (must be flagged).
+
+| Case | Angle | Profile | Words | Clauses (all sourced) | Unresolved (clean) | Injected claim flagged | Result |
+|---|---|---|---|---|---|---|---|
+| Bluecopa | `builder_proof_of_work` | rich | `110` | `5 / 5` | `0` | yes | PASS |
+| Spendflo | `product_insight` | rich | `100` | `5 / 5` | `0` | yes | PASS |
+| Neysa | `direct_role_ask` | rich | `98` | `4 / 4` | `0` | yes | PASS |
+| Freightify | `direct_role_ask` | sparse (one skill) | `75` | `3 / 3` | `0` | yes | PASS |
+| Coulomb AI | `builder_proof_of_work` | rich | `105` | `4 / 4` | `0` | yes | PASS |
+
+Beyond these five, `tests/unit/test_drafts.py` renders all 54 founders × 3 angles × 5 profiles (810 drafts) and checks the 70–130 word budget, plain-language copy, and citation kinds on every one.
+
+## 6. Limitations
+
+- Five profiles and 30 companies are a small sample; the labels are the author's judgment, not a blind multi-rater set.
+- Labels are per company; they do not judge whether a particular co-founder is the best person to contact.
+- Latency was measured on a laptop, not the hosting target.

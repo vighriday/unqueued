@@ -1,0 +1,32 @@
+{
+  "description": "Graded relevance labels for ranking evaluation. Authored per company from company summaries and reviewed stack tags only, before looking at ranker output, so metrics are not graded by the ranker's own feature scores. 2 = strong domain and skill fit, 1 = plausible fit, unlisted = 0.",
+  "labeled_at": "2026-12-06",
+  "unit": "company (every current founder of a company shares its label)",
+  "profiles": {
+    "prof_backend_finops": {
+      "rationale": "Ledger reconciliation and Python/PostgreSQL backend work maps to finance-operations, lending and payments infrastructure.",
+      "grade_2": ["cmp_bluecopa", "cmp_cashflo", "cmp_dodopayments", "cmp_lentra"],
+      "grade_1": ["cmp_equal", "cmp_everstage", "cmp_spendflo", "cmp_atlan", "cmp_bitscale", "cmp_freightify", "cmp_lab0"]
+    },
+    "prof_ai_infra": {
+      "rationale": "Model routing, inference gateways and GPU scheduling map to AI gateways, GPU clouds and agent tooling.",
+      "grade_2": ["cmp_truefoundry", "cmp_portkey", "cmp_neysa", "cmp_coedge", "cmp_composio"],
+      "grade_1": ["cmp_lab0", "cmp_smallest", "cmp_infer", "cmp_bitscale", "cmp_superops"]
+    },
+    "prof_voice_speech": {
+      "rationale": "Streaming TTS/ASR for Indian telephony maps to speech-model and voice-agent companies.",
+      "grade_2": ["cmp_navana", "cmp_smallest", "cmp_shortloop", "cmp_squadstack"],
+      "grade_1": ["cmp_saaslabs"]
+    },
+    "prof_frontend_media": {
+      "rationale": "Browser rendering, WebGL previews and collaborative editing UI map to browser-native creative tools first, then React-heavy product SaaS.",
+      "grade_2": ["cmp_cardboard"],
+      "grade_1": ["cmp_rocketlane", "cmp_zuper", "cmp_houseeazy", "cmp_saaslabs", "cmp_spendflo", "cmp_superops", "cmp_bitscale", "cmp_portkey", "cmp_atlan"]
+    },
+    "prof_climate_telemetry": {
+      "rationale": "Time-series anomaly detection on energy telemetry maps to battery analytics and climate/IoT data work.",
+      "grade_2": ["cmp_coulomb", "cmp_greengrahi"],
+      "grade_1": ["cmp_qure", "cmp_bluecopa", "cmp_atlan"]
+    }
+  }
+}

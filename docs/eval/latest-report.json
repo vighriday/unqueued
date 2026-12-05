@@ -1,0 +1,597 @@
+{
+  "catalog_release": "rel_20261205_e78b9a6f",
+  "affiliation_count": 54,
+  "label_source": "data/eval/ranking_labels.json",
+  "ranking_modes": {
+    "hybrid_semantic": {
+      "profiles_evaluated": 5,
+      "mean_precision_at_5": 0.68,
+      "mean_ndcg_at_5": 0.7361,
+      "warm_median_ms": 17.11,
+      "warm_p95_ms": 20.54,
+      "per_profile": [
+        {
+          "profile": "prof_backend_finops",
+          "mode": "hybrid_semantic",
+          "precision_at_5": 0.8,
+          "ndcg_at_5": 0.7795,
+          "top5": [
+            {
+              "company": "cmp_bluecopa",
+              "grade": 2,
+              "floor": 69.893185
+            },
+            {
+              "company": "cmp_lab0",
+              "grade": 1,
+              "floor": 56.53308
+            },
+            {
+              "company": "cmp_lentra",
+              "grade": 2,
+              "floor": 56.157605
+            },
+            {
+              "company": "cmp_squadstack",
+              "grade": 0,
+              "floor": 56.05917
+            },
+            {
+              "company": "cmp_cashflo",
+              "grade": 2,
+              "floor": 55.62548
+            }
+          ]
+        },
+        {
+          "profile": "prof_ai_infra",
+          "mode": "hybrid_semantic",
+          "precision_at_5": 0.6,
+          "ndcg_at_5": 0.5418,
+          "top5": [
+            {
+              "company": "cmp_portkey",
+              "grade": 2,
+              "floor": 64.17749
+            },
+            {
+              "company": "cmp_cardboard",
+              "grade": 0,
+              "floor": 64.04363
+            },
+            {
+              "company": "cmp_lab0",
+              "grade": 1,
+              "floor": 63.9677
+            },
+            {
+              "company": "cmp_composio",
+              "grade": 2,
+              "floor": 62.80436
+            },
+            {
+              "company": "cmp_shortloop",
+              "grade": 0,
+              "floor": 62.37839
+            }
+          ]
+        },
+        {
+          "profile": "prof_voice_speech",
+          "mode": "hybrid_semantic",
+          "precision_at_5": 0.8,
+          "ndcg_at_5": 0.8614,
+          "top5": [
+            {
+              "company": "cmp_smallest",
+              "grade": 2,
+              "floor": 62.99927
+            },
+            {
+              "company": "cmp_qure",
+              "grade": 0,
+              "floor": 58.82816
+            },
+            {
+              "company": "cmp_navana",
+              "grade": 2,
+              "floor": 55.6469
+            },
+            {
+              "company": "cmp_squadstack",
+              "grade": 2,
+              "floor": 54.10756
+            },
+            {
+              "company": "cmp_shortloop",
+              "grade": 2,
+              "floor": 53.26654
+            }
+          ]
+        },
+        {
+          "profile": "prof_frontend_media",
+          "mode": "hybrid_semantic",
+          "precision_at_5": 0.8,
+          "ndcg_at_5": 0.913,
+          "top5": [
+            {
+              "company": "cmp_cardboard",
+              "grade": 2,
+              "floor": 55.58056
+            },
+            {
+              "company": "cmp_saaslabs",
+              "grade": 1,
+              "floor": 45.57446
+            },
+            {
+              "company": "cmp_houseeazy",
+              "grade": 1,
+              "floor": 45.40541
+            },
+            {
+              "company": "cmp_composio",
+              "grade": 0,
+              "floor": 45.35118
+            },
+            {
+              "company": "cmp_superops",
+              "grade": 1,
+              "floor": 45.24599
+            }
+          ]
+        },
+        {
+          "profile": "prof_climate_telemetry",
+          "mode": "hybrid_semantic",
+          "precision_at_5": 0.4,
+          "ndcg_at_5": 0.5847,
+          "top5": [
+            {
+              "company": "cmp_coulomb",
+              "grade": 2,
+              "floor": 47.93841
+            },
+            {
+              "company": "cmp_bluecopa",
+              "grade": 1,
+              "floor": 43.30494
+            },
+            {
+              "company": "cmp_saaslabs",
+              "grade": 0,
+              "floor": 40.82716
+            },
+            {
+              "company": "cmp_infer",
+              "grade": 0,
+              "floor": 40.66963
+            },
+            {
+              "company": "cmp_composio",
+              "grade": 0,
+              "floor": 40.20079
+            }
+          ]
+        }
+      ]
+    },
+    "lexical": {
+      "profiles_evaluated": 5,
+      "mean_precision_at_5": 0.68,
+      "mean_ndcg_at_5": 0.7358,
+      "warm_median_ms": 4.75,
+      "warm_p95_ms": 8.44,
+      "per_profile": [
+        {
+          "profile": "prof_backend_finops",
+          "mode": "lexical",
+          "precision_at_5": 0.8,
+          "ndcg_at_5": 0.7537,
+          "top5": [
+            {
+              "company": "cmp_bluecopa",
+              "grade": 2,
+              "floor": 52.135255
+            },
+            {
+              "company": "cmp_lab0",
+              "grade": 1,
+              "floor": 40.80384
+            },
+            {
+              "company": "cmp_squadstack",
+              "grade": 0,
+              "floor": 39.14484
+            },
+            {
+              "company": "cmp_lentra",
+              "grade": 2,
+              "floor": 38.619215
+            },
+            {
+              "company": "cmp_cashflo",
+              "grade": 2,
+              "floor": 37.01357
+            }
+          ]
+        },
+        {
+          "profile": "prof_ai_infra",
+          "mode": "lexical",
+          "precision_at_5": 0.6,
+          "ndcg_at_5": 0.5574,
+          "top5": [
+            {
+              "company": "cmp_portkey",
+              "grade": 2,
+              "floor": 46.29302
+            },
+            {
+              "company": "cmp_cardboard",
+              "grade": 0,
+              "floor": 44.75
+            },
+            {
+              "company": "cmp_composio",
+              "grade": 2,
+              "floor": 44.75
+            },
+            {
+              "company": "cmp_lab0",
+              "grade": 1,
+              "floor": 44.75
+            },
+            {
+              "company": "cmp_shortloop",
+              "grade": 0,
+              "floor": 44.75
+            }
+          ]
+        },
+        {
+          "profile": "prof_voice_speech",
+          "mode": "lexical",
+          "precision_at_5": 0.8,
+          "ndcg_at_5": 0.8614,
+          "top5": [
+            {
+              "company": "cmp_smallest",
+              "grade": 2,
+              "floor": 45.62909
+            },
+            {
+              "company": "cmp_qure",
+              "grade": 0,
+              "floor": 41.0
+            },
+            {
+              "company": "cmp_navana",
+              "grade": 2,
+              "floor": 39.67214
+            },
+            {
+              "company": "cmp_squadstack",
+              "grade": 2,
+              "floor": 35.51524
+            },
+            {
+              "company": "cmp_shortloop",
+              "grade": 2,
+              "floor": 35.46385
+            }
+          ]
+        },
+        {
+          "profile": "prof_frontend_media",
+          "mode": "lexical",
+          "precision_at_5": 0.8,
+          "ndcg_at_5": 0.9218,
+          "top5": [
+            {
+              "company": "cmp_cardboard",
+              "grade": 2,
+              "floor": 37.35409
+            },
+            {
+              "company": "cmp_houseeazy",
+              "grade": 1,
+              "floor": 29.0
+            },
+            {
+              "company": "cmp_saaslabs",
+              "grade": 1,
+              "floor": 29.0
+            },
+            {
+              "company": "cmp_superops",
+              "grade": 1,
+              "floor": 29.0
+            },
+            {
+              "company": "cmp_composio",
+              "grade": 0,
+              "floor": 27.0
+            }
+          ]
+        },
+        {
+          "profile": "prof_climate_telemetry",
+          "mode": "lexical",
+          "precision_at_5": 0.4,
+          "ndcg_at_5": 0.5847,
+          "top5": [
+            {
+              "company": "cmp_coulomb",
+              "grade": 2,
+              "floor": 29.98881
+            },
+            {
+              "company": "cmp_bluecopa",
+              "grade": 1,
+              "floor": 24.99999
+            },
+            {
+              "company": "cmp_cardboard",
+              "grade": 0,
+              "floor": 22.0
+            },
+            {
+              "company": "cmp_composio",
+              "grade": 0,
+              "floor": 22.0
+            },
+            {
+              "company": "cmp_infer",
+              "grade": 0,
+              "floor": 22.0
+            }
+          ]
+        }
+      ]
+    },
+    "exact_tag_only": {
+      "profiles_evaluated": 5,
+      "mean_precision_at_5": 0.6,
+      "mean_ndcg_at_5": 0.5918,
+      "warm_median_ms": 3.16,
+      "warm_p95_ms": 4.1,
+      "per_profile": [
+        {
+          "profile": "prof_backend_finops",
+          "mode": "lexical",
+          "precision_at_5": 0.8,
+          "ndcg_at_5": 0.7537,
+          "top5": [
+            {
+              "company": "cmp_bluecopa",
+              "grade": 2,
+              "floor": 47.500015
+            },
+            {
+              "company": "cmp_lab0",
+              "grade": 1,
+              "floor": 36.0
+            },
+            {
+              "company": "cmp_squadstack",
+              "grade": 0,
+              "floor": 36.0
+            },
+            {
+              "company": "cmp_lentra",
+              "grade": 2,
+              "floor": 35.416655
+            },
+            {
+              "company": "cmp_cashflo",
+              "grade": 2,
+              "floor": 33.74999
+            }
+          ]
+        },
+        {
+          "profile": "prof_ai_infra",
+          "mode": "lexical",
+          "precision_at_5": 0.6,
+          "ndcg_at_5": 0.4166,
+          "top5": [
+            {
+              "company": "cmp_cardboard",
+              "grade": 0,
+              "floor": 44.75
+            },
+            {
+              "company": "cmp_composio",
+              "grade": 2,
+              "floor": 44.75
+            },
+            {
+              "company": "cmp_lab0",
+              "grade": 1,
+              "floor": 44.75
+            },
+            {
+              "company": "cmp_portkey",
+              "grade": 2,
+              "floor": 44.75
+            },
+            {
+              "company": "cmp_shortloop",
+              "grade": 0,
+              "floor": 44.75
+            }
+          ]
+        },
+        {
+          "profile": "prof_voice_speech",
+          "mode": "lexical",
+          "precision_at_5": 0.4,
+          "ndcg_at_5": 0.2824,
+          "top5": [
+            {
+              "company": "cmp_qure",
+              "grade": 0,
+              "floor": 41.0
+            },
+            {
+              "company": "cmp_smallest",
+              "grade": 2,
+              "floor": 41.0
+            },
+            {
+              "company": "cmp_composio",
+              "grade": 0,
+              "floor": 34.0
+            },
+            {
+              "company": "cmp_lab0",
+              "grade": 0,
+              "floor": 34.0
+            },
+            {
+              "company": "cmp_saaslabs",
+              "grade": 1,
+              "floor": 34.0
+            }
+          ]
+        },
+        {
+          "profile": "prof_frontend_media",
+          "mode": "lexical",
+          "precision_at_5": 0.8,
+          "ndcg_at_5": 0.9218,
+          "top5": [
+            {
+              "company": "cmp_cardboard",
+              "grade": 2,
+              "floor": 34.0
+            },
+            {
+              "company": "cmp_houseeazy",
+              "grade": 1,
+              "floor": 29.0
+            },
+            {
+              "company": "cmp_saaslabs",
+              "grade": 1,
+              "floor": 29.0
+            },
+            {
+              "company": "cmp_superops",
+              "grade": 1,
+              "floor": 29.0
+            },
+            {
+              "company": "cmp_composio",
+              "grade": 0,
+              "floor": 27.0
+            }
+          ]
+        },
+        {
+          "profile": "prof_climate_telemetry",
+          "mode": "lexical",
+          "precision_at_5": 0.4,
+          "ndcg_at_5": 0.5847,
+          "top5": [
+            {
+              "company": "cmp_coulomb",
+              "grade": 2,
+              "floor": 27.0
+            },
+            {
+              "company": "cmp_bluecopa",
+              "grade": 1,
+              "floor": 24.99999
+            },
+            {
+              "company": "cmp_cardboard",
+              "grade": 0,
+              "floor": 22.0
+            },
+            {
+              "company": "cmp_composio",
+              "grade": 0,
+              "floor": 22.0
+            },
+            {
+              "company": "cmp_infer",
+              "grade": 0,
+              "floor": 22.0
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "draft_grounding_audit": [
+    {
+      "case": "draft_1_cmp_bluecopa",
+      "angle": "builder_proof_of_work",
+      "profile": "rich",
+      "word_count": 110,
+      "clauses": 5,
+      "clauses_with_sources": 5,
+      "source_supported_segments": 6,
+      "unresolved_clean": 0,
+      "unresolved_on_unconfirmed_edit": 1,
+      "passed": true
+    },
+    {
+      "case": "draft_2_cmp_spendflo",
+      "angle": "product_insight",
+      "profile": "rich",
+      "word_count": 100,
+      "clauses": 5,
+      "clauses_with_sources": 5,
+      "source_supported_segments": 6,
+      "unresolved_clean": 0,
+      "unresolved_on_unconfirmed_edit": 1,
+      "passed": true
+    },
+    {
+      "case": "draft_3_cmp_neysa",
+      "angle": "direct_role_ask",
+      "profile": "rich",
+      "word_count": 98,
+      "clauses": 4,
+      "clauses_with_sources": 4,
+      "source_supported_segments": 4,
+      "unresolved_clean": 0,
+      "unresolved_on_unconfirmed_edit": 1,
+      "passed": true
+    },
+    {
+      "case": "draft_4_cmp_freightify",
+      "angle": "direct_role_ask",
+      "profile": "sparse",
+      "word_count": 75,
+      "clauses": 3,
+      "clauses_with_sources": 3,
+      "source_supported_segments": 3,
+      "unresolved_clean": 0,
+      "unresolved_on_unconfirmed_edit": 1,
+      "passed": true
+    },
+    {
+      "case": "draft_5_cmp_coulomb",
+      "angle": "builder_proof_of_work",
+      "profile": "rich",
+      "word_count": 105,
+      "clauses": 4,
+      "clauses_with_sources": 4,
+      "source_supported_segments": 5,
+      "unresolved_clean": 0,
+      "unresolved_on_unconfirmed_edit": 1,
+      "passed": true
+    }
+  ],
+  "synthetic_scale_benchmark": {
+    "n100_median_ms": 9.06,
+    "n100_p95_ms": 10.81,
+    "n1000_median_ms": 102.59,
+    "n1000_p95_ms": 132.84
+  }
+}
