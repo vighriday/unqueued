@@ -74,7 +74,6 @@ def _list_candidate_files() -> list[Path]:
             return sorted(set(paths))
 
     files: list[Path] = []
-    skip_dirs = {".git", ".venv", "venv", "node_modules", "__pycache__", "docs/internal", "data/private"}
     for dirpath, dirnames, filenames in os.walk(ROOT):
         rel_dir = Path(dirpath).relative_to(ROOT).as_posix()
         dirnames[:] = [

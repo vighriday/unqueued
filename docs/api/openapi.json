@@ -1,0 +1,1895 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "unqueued. API",
+    "description": "Stateless career-intelligence and grounded-outreach API.",
+    "version": "0.3.0"
+  },
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Get Health",
+        "operationId": "get_health_api_v1_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/stats": {
+      "get": {
+        "tags": [
+          "catalog"
+        ],
+        "summary": "Get Catalog Stats",
+        "operationId": "get_catalog_stats_api_v1_catalog_stats_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogStatsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/people/{affiliation_id}": {
+      "get": {
+        "tags": [
+          "catalog"
+        ],
+        "summary": "Get Person Dossier",
+        "operationId": "get_person_dossier_api_v1_people__affiliation_id__get",
+        "parameters": [
+          {
+            "name": "affiliation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Affiliation Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonDossierResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/matches": {
+      "post": {
+        "tags": [
+          "matching"
+        ],
+        "summary": "Post Matches",
+        "operationId": "post_matches_api_v1_matches_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MatchesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchesResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/drafts": {
+      "post": {
+        "tags": [
+          "drafting"
+        ],
+        "summary": "Post Drafts",
+        "operationId": "post_drafts_api_v1_drafts_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/drafts/review": {
+      "post": {
+        "tags": [
+          "drafting"
+        ],
+        "summary": "Post Draft Review",
+        "operationId": "post_draft_review_api_v1_drafts_review_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftReviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftReviewResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/capture": {
+      "post": {
+        "tags": [
+          "capture"
+        ],
+        "summary": "Post Capture",
+        "operationId": "post_capture_api_v1_capture_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaptureRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaptureResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CandidatePreferences": {
+        "properties": {
+          "sector": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PreferenceClause"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "role": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PreferenceClause"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "locationOrRemote": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PreferenceClause"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PreferenceClause"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "CandidatePreferences"
+      },
+      "CandidateProject": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 600,
+            "minLength": 1,
+            "title": "Summary"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "summary"
+        ],
+        "title": "CandidateProject"
+      },
+      "CaptureRequest": {
+        "properties": {
+          "draftId": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Draftid"
+          },
+          "revision": {
+            "type": "integer",
+            "maximum": 1000000.0,
+            "minimum": 1.0,
+            "title": "Revision"
+          },
+          "affiliationId": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Affiliationid"
+          },
+          "profileVersion": {
+            "type": "integer",
+            "maximum": 1000000.0,
+            "minimum": 1.0,
+            "title": "Profileversion"
+          },
+          "catalogRelease": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Catalogrelease"
+          },
+          "subject": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Subject"
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Body"
+          },
+          "canonicalDigest": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Canonicaldigest"
+          },
+          "approvalToken": {
+            "type": "string",
+            "maxLength": 4096,
+            "minLength": 16,
+            "title": "Approvaltoken"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "draftId",
+          "revision",
+          "affiliationId",
+          "profileVersion",
+          "catalogRelease",
+          "subject",
+          "body",
+          "canonicalDigest",
+          "approvalToken"
+        ],
+        "title": "CaptureRequest",
+        "description": "Capture endpoint strictly forbids recipient, cc, bcc, or attachment fields."
+      },
+      "CaptureResponse": {
+        "properties": {
+          "captureId": {
+            "type": "string",
+            "title": "Captureid"
+          },
+          "state": {
+            "type": "string",
+            "const": "TEST_CAPTURED",
+            "title": "State"
+          },
+          "capturedAt": {
+            "type": "string",
+            "title": "Capturedat"
+          },
+          "intendedAffiliationId": {
+            "type": "string",
+            "title": "Intendedaffiliationid"
+          },
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          },
+          "fixedCaptureSink": {
+            "type": "string",
+            "title": "Fixedcapturesink"
+          },
+          "messageId": {
+            "type": "string",
+            "title": "Messageid"
+          },
+          "emlFilename": {
+            "type": "string",
+            "title": "Emlfilename"
+          },
+          "mime": {
+            "type": "string",
+            "title": "Mime"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "captureId",
+          "state",
+          "capturedAt",
+          "intendedAffiliationId",
+          "revision",
+          "fixedCaptureSink",
+          "messageId",
+          "emlFilename",
+          "mime"
+        ],
+        "title": "CaptureResponse"
+      },
+      "CatalogCounts": {
+        "properties": {
+          "companies": {
+            "type": "integer",
+            "title": "Companies"
+          },
+          "founders": {
+            "type": "integer",
+            "title": "Founders"
+          },
+          "affiliations": {
+            "type": "integer",
+            "title": "Affiliations"
+          },
+          "reviewedEvidence": {
+            "type": "integer",
+            "title": "Reviewedevidence"
+          },
+          "signals": {
+            "type": "integer",
+            "title": "Signals"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "companies",
+          "founders",
+          "affiliations",
+          "reviewedEvidence",
+          "signals"
+        ],
+        "title": "CatalogCounts"
+      },
+      "CatalogStatsResponse": {
+        "properties": {
+          "catalogRelease": {
+            "type": "string",
+            "title": "Catalogrelease"
+          },
+          "generatedAt": {
+            "type": "string",
+            "title": "Generatedat"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/CatalogCounts"
+          },
+          "sourceFamilies": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Sourcefamilies"
+          },
+          "cities": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Cities"
+          },
+          "sectors": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Sectors"
+          },
+          "diversityMetrics": {
+            "$ref": "#/components/schemas/DiversityMetrics"
+          },
+          "contactAuditSummary": {
+            "$ref": "#/components/schemas/ContactAuditSummary"
+          },
+          "costEstimates": {
+            "$ref": "#/components/schemas/CostEstimateSummary"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "catalogRelease",
+          "generatedAt",
+          "counts",
+          "sourceFamilies",
+          "cities",
+          "sectors",
+          "diversityMetrics",
+          "contactAuditSummary",
+          "costEstimates"
+        ],
+        "title": "CatalogStatsResponse"
+      },
+      "ClaimClause": {
+        "properties": {
+          "clauseId": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Clauseid"
+          },
+          "citation": {
+            "type": "string",
+            "maxLength": 16,
+            "title": "Citation",
+            "default": ""
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Text"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "source_supported",
+              "user_confirmed",
+              "unresolved"
+            ],
+            "title": "Status"
+          },
+          "evidenceIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Evidenceids"
+          },
+          "candidateFactIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Candidatefactids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "clauseId",
+          "text",
+          "status"
+        ],
+        "title": "ClaimClause"
+      },
+      "ClaimSummaryCounts": {
+        "properties": {
+          "sourceSupported": {
+            "type": "integer",
+            "title": "Sourcesupported"
+          },
+          "userConfirmed": {
+            "type": "integer",
+            "title": "Userconfirmed"
+          },
+          "unresolved": {
+            "type": "integer",
+            "title": "Unresolved"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sourceSupported",
+          "userConfirmed",
+          "unresolved"
+        ],
+        "title": "ClaimSummaryCounts"
+      },
+      "CompanySummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "canonicalDomain": {
+            "type": "string",
+            "title": "Canonicaldomain"
+          },
+          "city": {
+            "type": "string",
+            "title": "City"
+          },
+          "indiaPresenceType": {
+            "type": "string",
+            "title": "Indiapresencetype"
+          },
+          "sector": {
+            "type": "string",
+            "title": "Sector"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage"
+          },
+          "activeStatus": {
+            "type": "string",
+            "title": "Activestatus"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "selectionReason": {
+            "type": "string",
+            "title": "Selectionreason"
+          },
+          "skillTags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Skilltags"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "canonicalDomain",
+          "city",
+          "indiaPresenceType",
+          "sector",
+          "activeStatus",
+          "summary",
+          "selectionReason",
+          "skillTags"
+        ],
+        "title": "CompanySummary"
+      },
+      "ConfirmedFacts": {
+        "properties": {
+          "skills": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 40,
+            "title": "Skills"
+          },
+          "projects": {
+            "items": {
+              "$ref": "#/components/schemas/CandidateProject"
+            },
+            "type": "array",
+            "maxItems": 12,
+            "title": "Projects"
+          },
+          "institutions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 12,
+            "title": "Institutions"
+          },
+          "pastEmployers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 12,
+            "title": "Pastemployers"
+          },
+          "interests": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Interests"
+          },
+          "targetRoles": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Targetroles"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ConfirmedFacts"
+      },
+      "ContactAuditSummary": {
+        "properties": {
+          "isMeasured": {
+            "type": "boolean",
+            "title": "Ismeasured"
+          },
+          "attempted": {
+            "type": "integer",
+            "title": "Attempted"
+          },
+          "publishedNamed": {
+            "type": "integer",
+            "title": "Publishednamed"
+          },
+          "publishedShared": {
+            "type": "integer",
+            "title": "Publishedshared"
+          },
+          "unresolved": {
+            "type": "integer",
+            "title": "Unresolved"
+          },
+          "invalid": {
+            "type": "integer",
+            "title": "Invalid"
+          },
+          "dnsValidAmongNamed": {
+            "type": "integer",
+            "title": "Dnsvalidamongnamed"
+          },
+          "medianMinutesPerAttempt": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Medianminutesperattempt"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "isMeasured",
+          "attempted",
+          "publishedNamed",
+          "publishedShared",
+          "unresolved",
+          "invalid",
+          "dnsValidAmongNamed"
+        ],
+        "title": "ContactAuditSummary"
+      },
+      "CostEstimateSummary": {
+        "properties": {
+          "isAssumption": {
+            "type": "boolean",
+            "title": "Isassumption",
+            "default": true
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency",
+            "default": "INR"
+          },
+          "assumedHourlyRateInr": {
+            "type": "integer",
+            "title": "Assumedhourlyrateinr",
+            "default": 300
+          },
+          "keylessHybridPer1kAttemptsInr": {
+            "type": "integer",
+            "title": "Keylesshybridper1Kattemptsinr",
+            "default": 6000
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "notes"
+        ],
+        "title": "CostEstimateSummary"
+      },
+      "DiversityMetrics": {
+        "properties": {
+          "nonBengaluruCompanyShare": {
+            "type": "number",
+            "title": "Nonbengalurucompanyshare"
+          },
+          "nonYcCompanyShare": {
+            "type": "number",
+            "title": "Nonyccompanyshare"
+          },
+          "distinctCities": {
+            "type": "integer",
+            "title": "Distinctcities"
+          },
+          "distinctSourceFamilies": {
+            "type": "integer",
+            "title": "Distinctsourcefamilies"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "nonBengaluruCompanyShare",
+          "nonYcCompanyShare",
+          "distinctCities",
+          "distinctSourceFamilies"
+        ],
+        "title": "DiversityMetrics"
+      },
+      "DraftRequest": {
+        "properties": {
+          "affiliationId": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Affiliationid"
+          },
+          "profileVersion": {
+            "type": "integer",
+            "maximum": 1000000.0,
+            "minimum": 1.0,
+            "title": "Profileversion"
+          },
+          "catalogRelease": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Catalogrelease"
+          },
+          "angle": {
+            "type": "string",
+            "enum": [
+              "builder_proof_of_work",
+              "product_insight",
+              "direct_role_ask"
+            ],
+            "title": "Angle",
+            "default": "builder_proof_of_work"
+          },
+          "candidateName": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Candidatename",
+            "default": "Candidate"
+          },
+          "confirmedFacts": {
+            "$ref": "#/components/schemas/ConfirmedFacts"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "affiliationId",
+          "profileVersion",
+          "catalogRelease",
+          "confirmedFacts"
+        ],
+        "title": "DraftRequest"
+      },
+      "DraftResponse": {
+        "properties": {
+          "draftId": {
+            "type": "string",
+            "title": "Draftid"
+          },
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          },
+          "affiliationId": {
+            "type": "string",
+            "title": "Affiliationid"
+          },
+          "profileVersion": {
+            "type": "integer",
+            "title": "Profileversion"
+          },
+          "catalogRelease": {
+            "type": "string",
+            "title": "Catalogrelease"
+          },
+          "angle": {
+            "type": "string",
+            "enum": [
+              "builder_proof_of_work",
+              "product_insight",
+              "direct_role_ask"
+            ],
+            "title": "Angle"
+          },
+          "mode": {
+            "type": "string",
+            "const": "grounded_template",
+            "title": "Mode"
+          },
+          "subject": {
+            "type": "string",
+            "title": "Subject"
+          },
+          "body": {
+            "type": "string",
+            "title": "Body"
+          },
+          "wordCount": {
+            "type": "integer",
+            "title": "Wordcount"
+          },
+          "claimMap": {
+            "items": {
+              "$ref": "#/components/schemas/ClaimClause"
+            },
+            "type": "array",
+            "title": "Claimmap"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "draftId",
+          "revision",
+          "affiliationId",
+          "profileVersion",
+          "catalogRelease",
+          "angle",
+          "mode",
+          "subject",
+          "body",
+          "wordCount",
+          "claimMap",
+          "warnings"
+        ],
+        "title": "DraftResponse"
+      },
+      "DraftReviewRequest": {
+        "properties": {
+          "draftId": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Draftid"
+          },
+          "revision": {
+            "type": "integer",
+            "maximum": 1000000.0,
+            "minimum": 1.0,
+            "title": "Revision"
+          },
+          "affiliationId": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Affiliationid"
+          },
+          "profileVersion": {
+            "type": "integer",
+            "maximum": 1000000.0,
+            "minimum": 1.0,
+            "title": "Profileversion"
+          },
+          "catalogRelease": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Catalogrelease"
+          },
+          "subject": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Subject"
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Body"
+          },
+          "generatedClaimMap": {
+            "items": {
+              "$ref": "#/components/schemas/ClaimClause"
+            },
+            "type": "array",
+            "maxItems": 40,
+            "title": "Generatedclaimmap"
+          },
+          "confirmedUserClauses": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 30,
+            "title": "Confirmeduserclauses"
+          },
+          "confirmedFacts": {
+            "$ref": "#/components/schemas/ConfirmedFacts"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "draftId",
+          "revision",
+          "affiliationId",
+          "profileVersion",
+          "catalogRelease",
+          "subject",
+          "body",
+          "confirmedFacts"
+        ],
+        "title": "DraftReviewRequest"
+      },
+      "DraftReviewResponse": {
+        "properties": {
+          "draftId": {
+            "type": "string",
+            "title": "Draftid"
+          },
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          },
+          "canonicalDigest": {
+            "type": "string",
+            "title": "Canonicaldigest"
+          },
+          "approvalToken": {
+            "type": "string",
+            "title": "Approvaltoken"
+          },
+          "issuedAt": {
+            "type": "string",
+            "title": "Issuedat"
+          },
+          "expiresAt": {
+            "type": "string",
+            "title": "Expiresat"
+          },
+          "fixedCaptureSink": {
+            "type": "string",
+            "title": "Fixedcapturesink"
+          },
+          "claimSummary": {
+            "$ref": "#/components/schemas/ClaimSummaryCounts"
+          },
+          "evaluatedClaims": {
+            "items": {
+              "$ref": "#/components/schemas/ClaimClause"
+            },
+            "type": "array",
+            "title": "Evaluatedclaims"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "draftId",
+          "revision",
+          "canonicalDigest",
+          "approvalToken",
+          "issuedAt",
+          "expiresAt",
+          "fixedCaptureSink",
+          "claimSummary",
+          "evaluatedClaims"
+        ],
+        "title": "DraftReviewResponse"
+      },
+      "EvidenceSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "predicate": {
+            "type": "string",
+            "title": "Predicate"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "sourceUrl": {
+            "type": "string",
+            "title": "Sourceurl"
+          },
+          "sourceFamily": {
+            "type": "string",
+            "title": "Sourcefamily"
+          },
+          "observedAt": {
+            "type": "string",
+            "title": "Observedat"
+          },
+          "publishedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publishedat"
+          },
+          "expiresAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expiresat"
+          },
+          "isStale": {
+            "type": "boolean",
+            "title": "Isstale"
+          },
+          "reviewStatus": {
+            "type": "string",
+            "title": "Reviewstatus"
+          },
+          "reuseStatus": {
+            "type": "string",
+            "title": "Reusestatus"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "predicate",
+          "summary",
+          "sourceUrl",
+          "sourceFamily",
+          "observedAt",
+          "isStale",
+          "reviewStatus",
+          "reuseStatus"
+        ],
+        "title": "EvidenceSummary"
+      },
+      "FeatureScoreDetail": {
+        "properties": {
+          "weight": {
+            "type": "number",
+            "title": "Weight"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "known": {
+            "type": "boolean",
+            "title": "Known"
+          },
+          "knownWeight": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Knownweight"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "weight",
+          "known"
+        ],
+        "title": "FeatureScoreDetail"
+      },
+      "FounderBackground": {
+        "properties": {
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "pastEmployers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Pastemployers"
+          },
+          "institutions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Institutions"
+          },
+          "interests": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Interests"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "summary",
+          "pastEmployers",
+          "institutions",
+          "interests"
+        ],
+        "title": "FounderBackground"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthResponse": {
+        "properties": {
+          "ready": {
+            "type": "boolean",
+            "title": "Ready"
+          },
+          "catalogRelease": {
+            "type": "string",
+            "title": "Catalogrelease"
+          },
+          "semanticReady": {
+            "type": "boolean",
+            "title": "Semanticready"
+          },
+          "rankMode": {
+            "type": "string",
+            "enum": [
+              "hybrid_semantic",
+              "lexical"
+            ],
+            "title": "Rankmode"
+          },
+          "modelVersion": {
+            "type": "string",
+            "title": "Modelversion"
+          },
+          "affiliationCount": {
+            "type": "integer",
+            "title": "Affiliationcount"
+          },
+          "companyCount": {
+            "type": "integer",
+            "title": "Companycount"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ready",
+          "catalogRelease",
+          "semanticReady",
+          "rankMode",
+          "modelVersion",
+          "affiliationCount",
+          "companyCount"
+        ],
+        "title": "HealthResponse"
+      },
+      "MatchFeatures": {
+        "properties": {
+          "skillsAndRole": {
+            "$ref": "#/components/schemas/FeatureScoreDetail"
+          },
+          "projectRelevance": {
+            "$ref": "#/components/schemas/FeatureScoreDetail"
+          },
+          "timing": {
+            "$ref": "#/components/schemas/FeatureScoreDetail"
+          },
+          "preferences": {
+            "$ref": "#/components/schemas/FeatureScoreDetail"
+          },
+          "commonGround": {
+            "$ref": "#/components/schemas/FeatureScoreDetail"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "skillsAndRole",
+          "projectRelevance",
+          "timing",
+          "preferences",
+          "commonGround"
+        ],
+        "title": "MatchFeatures"
+      },
+      "MatchFilters": {
+        "properties": {
+          "city": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "sector": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sector"
+          },
+          "nonBengaluruOnly": {
+            "type": "boolean",
+            "title": "Nonbengaluruonly",
+            "default": false
+          },
+          "nonYcOnly": {
+            "type": "boolean",
+            "title": "Nonyconly",
+            "default": false
+          },
+          "limit": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "default": 10
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "MatchFilters"
+      },
+      "MatchResultItem": {
+        "properties": {
+          "affiliationId": {
+            "type": "string",
+            "title": "Affiliationid"
+          },
+          "founderName": {
+            "type": "string",
+            "title": "Foundername"
+          },
+          "founderRole": {
+            "type": "string",
+            "title": "Founderrole"
+          },
+          "companyId": {
+            "type": "string",
+            "title": "Companyid"
+          },
+          "companyName": {
+            "type": "string",
+            "title": "Companyname"
+          },
+          "city": {
+            "type": "string",
+            "title": "City"
+          },
+          "sector": {
+            "type": "string",
+            "title": "Sector"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage"
+          },
+          "indiaPresenceType": {
+            "type": "string",
+            "title": "Indiapresencetype"
+          },
+          "floor": {
+            "type": "number",
+            "title": "Floor"
+          },
+          "upper": {
+            "type": "number",
+            "title": "Upper"
+          },
+          "coverage": {
+            "type": "number",
+            "title": "Coverage"
+          },
+          "displayFloor": {
+            "type": "integer",
+            "title": "Displayfloor"
+          },
+          "displayUpper": {
+            "type": "integer",
+            "title": "Displayupper"
+          },
+          "features": {
+            "$ref": "#/components/schemas/MatchFeatures"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons"
+          },
+          "whyNow": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Whynow"
+          },
+          "commonGround": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Commonground"
+          },
+          "evidenceIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Evidenceids"
+          },
+          "hardUnknownFlags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Hardunknownflags"
+          },
+          "contactCategory": {
+            "type": "string",
+            "enum": [
+              "published_named",
+              "published_shared",
+              "unresolved",
+              "invalid"
+            ],
+            "title": "Contactcategory"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "affiliationId",
+          "founderName",
+          "founderRole",
+          "companyId",
+          "companyName",
+          "city",
+          "sector",
+          "indiaPresenceType",
+          "floor",
+          "upper",
+          "coverage",
+          "displayFloor",
+          "displayUpper",
+          "features",
+          "reasons",
+          "commonGround",
+          "evidenceIds",
+          "hardUnknownFlags",
+          "contactCategory"
+        ],
+        "title": "MatchResultItem"
+      },
+      "MatchesRequest": {
+        "properties": {
+          "profileVersion": {
+            "type": "integer",
+            "maximum": 1000000.0,
+            "minimum": 1.0,
+            "title": "Profileversion"
+          },
+          "confirmedFacts": {
+            "$ref": "#/components/schemas/ConfirmedFacts"
+          },
+          "preferences": {
+            "$ref": "#/components/schemas/CandidatePreferences"
+          },
+          "filters": {
+            "$ref": "#/components/schemas/MatchFilters"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "profileVersion",
+          "confirmedFacts"
+        ],
+        "title": "MatchesRequest"
+      },
+      "MatchesResponse": {
+        "properties": {
+          "rankVersion": {
+            "type": "string",
+            "title": "Rankversion"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "hybrid_semantic",
+              "lexical"
+            ],
+            "title": "Mode"
+          },
+          "catalogRelease": {
+            "type": "string",
+            "title": "Catalogrelease"
+          },
+          "totalEligible": {
+            "type": "integer",
+            "title": "Totaleligible"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/MatchResultItem"
+            },
+            "type": "array",
+            "title": "Results"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rankVersion",
+          "mode",
+          "catalogRelease",
+          "totalEligible",
+          "results"
+        ],
+        "title": "MatchesResponse"
+      },
+      "PersonDossierResponse": {
+        "properties": {
+          "affiliationId": {
+            "type": "string",
+            "title": "Affiliationid"
+          },
+          "founderId": {
+            "type": "string",
+            "title": "Founderid"
+          },
+          "displayName": {
+            "type": "string",
+            "title": "Displayname"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "background": {
+            "$ref": "#/components/schemas/FounderBackground"
+          },
+          "company": {
+            "$ref": "#/components/schemas/CompanySummary"
+          },
+          "contact": {
+            "$ref": "#/components/schemas/SanitizedContactInfo"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceSummary"
+            },
+            "type": "array",
+            "title": "Evidence"
+          },
+          "signals": {
+            "items": {
+              "$ref": "#/components/schemas/SignalSummary"
+            },
+            "type": "array",
+            "title": "Signals"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "affiliationId",
+          "founderId",
+          "displayName",
+          "role",
+          "status",
+          "background",
+          "company",
+          "contact",
+          "evidence",
+          "signals"
+        ],
+        "title": "PersonDossierResponse"
+      },
+      "PreferenceClause": {
+        "properties": {
+          "value": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Value"
+          },
+          "hard": {
+            "type": "boolean",
+            "title": "Hard",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "value"
+        ],
+        "title": "PreferenceClause"
+      },
+      "SanitizedContactInfo": {
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "published_named",
+              "published_shared",
+              "unresolved",
+              "invalid"
+            ],
+            "title": "Category"
+          },
+          "dnsStatus": {
+            "type": "string",
+            "enum": [
+              "valid_mx",
+              "a_fallback",
+              "null_mx",
+              "invalid_syntax",
+              "timeout_unknown",
+              "not_checked"
+            ],
+            "title": "Dnsstatus"
+          },
+          "checkedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checkedat"
+          },
+          "isStale": {
+            "type": "boolean",
+            "title": "Isstale"
+          },
+          "guidance": {
+            "type": "string",
+            "title": "Guidance"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "category",
+          "dnsStatus",
+          "isStale",
+          "guidance"
+        ],
+        "title": "SanitizedContactInfo"
+      },
+      "SignalSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "roleTags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Roletags"
+          },
+          "postedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Postedat"
+          },
+          "expiresAt": {
+            "type": "string",
+            "title": "Expiresat"
+          },
+          "isStale": {
+            "type": "boolean",
+            "title": "Isstale"
+          },
+          "evidenceId": {
+            "type": "string",
+            "title": "Evidenceid"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "summary",
+          "roleTags",
+          "expiresAt",
+          "isStale",
+          "evidenceId"
+        ],
+        "title": "SignalSummary"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}
