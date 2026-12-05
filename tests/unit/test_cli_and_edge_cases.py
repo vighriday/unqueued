@@ -98,13 +98,14 @@ def test_embedding_concurrency_capacity_limit_raises_429() -> None:
 def test_import_catalog_cli_check_only_and_static_export(
     isolated_settings: Settings, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    seed_copy = isolated_settings.catalog_manifest_path.parent
     monkeypatch.setenv("UNQUEUED_CATALOG_DB", str(isolated_settings.catalog_db_path))
     monkeypatch.setenv("UNQUEUED_CATALOG_MANIFEST", str(isolated_settings.catalog_manifest_path))
-    rc = import_catalog_main(["--check-only", "--strict"])
+    rc = import_catalog_main(["--seed-dir", str(seed_copy), "--check-only", "--strict"])
     assert rc == 0
 
     static_out = tmp_path / "static-catalog.json"
-    rc2 = import_catalog_main(["--export-static", str(static_out)])
+    rc2 = import_catalog_main(["--seed-dir", str(seed_copy), "--export-static", str(static_out)])
     assert rc2 == 0
     assert static_out.exists()
     text = static_out.read_text(encoding="utf-8")
