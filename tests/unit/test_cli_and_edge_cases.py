@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 from backend.api import create_app
 from backend.catalog import CatalogStore
-from backend.config import Settings
+from backend.config import ROOT_DIR, Settings
 from backend.embeddings import FastEmbedRuntime
 from backend.errors import AppError
 from backend.ranker import RankerService
@@ -166,3 +166,11 @@ def test_write_manifest_is_idempotent_when_seed_hashes_unchanged(
     after = manifest_path.read_text(encoding="utf-8")
     assert after == before
     assert release_id == json.loads(before)["release_id"]
+
+
+def test_hero_atmosphere_css_preserves_dark_background_color() -> None:
+    css = (ROOT_DIR / "frontend" / "src" / "index.css").read_text(encoding="utf-8")
+    assert ".hero-atmosphere" in css
+    block = css.split(".hero-atmosphere", 1)[1].split("}", 1)[0]
+    assert "background-image:" in block
+    assert "background:" not in block

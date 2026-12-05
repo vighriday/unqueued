@@ -13,7 +13,7 @@ Tracks implementation status and automated verification evidence across every co
 | Hybrid Semantic & Lexical Ranker | `backend/embeddings.py`, `backend/ranker.py` | `VERIFIED` | `uv run pytest tests/unit/test_ranker.py` (`11/11` passed) + `scripts/eval_rank.py` |
 | Grounded Draft & Claim Diff Engine | `backend/drafts.py` | `VERIFIED` | `uv run pytest tests/unit/test_drafts.py` (`7/7` passed across `486` affiliation × angle drafts) |
 | HMAC Approval & `.eml` Capture | `backend/capture.py` | `VERIFIED` | `uv run pytest tests/unit/test_capture.py` (`9/9` passed) |
-| CLI, Edge Cases & Hygiene Guards | `scripts/*`, `tests/unit/test_cli_and_edge_cases.py` | `VERIFIED` | `uv run pytest tests/unit/test_cli_and_edge_cases.py` (`8/8` passed) |
+| CLI, Edge Cases & Hygiene Guards | `scripts/*`, `tests/unit/test_cli_and_edge_cases.py` | `VERIFIED` | `uv run pytest tests/unit/test_cli_and_edge_cases.py` (`9/9` passed) |
 | FastAPI `/api/v1` & Security Guards | `backend/api.py`, `docs/api/openapi.json` | `VERIFIED` | `uv run pytest tests/e2e/` (`8/8` passed) + cold-start `scripts/run.py --no-build` HTTP E2E probe |
 | Operator CLIs (`audit`, `eval`, `self_test`, `run`) | `scripts/{audit_contacts,eval_rank,self_test,run}.py` | `VERIFIED` | `tests/unit/test_self_test_smtp.py` (`1/1` local SMTP sink delivery test), CLI audits & live HTTP capture flow |
 | Frontend React + Vite + PDF.js SPA | `frontend/src/**`, `frontend/public/static-catalog.json` | `VERIFIED` | `npm test` (`5/5` Vitest/RTL tests), `npm run typecheck`, and `npm run build` (`dist/` served via FastAPI); interactive Chromium/Render check recommended prior to release |
