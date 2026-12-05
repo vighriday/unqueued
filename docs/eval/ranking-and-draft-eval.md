@@ -18,16 +18,16 @@
 
 | Mode | Profiles Evaluated | Mean Precision@5 | Mean nDCG@5 | Warm Median (ms) | Warm p95 (ms) | Notes |
 |---|---|---|---|---|---|---|
-| `hybrid_semantic` (`BAAI/bge-small-en-v1.5`) | `3` | `1.0000` | **`0.7604`** | `20.17` | `1287.40`* | `*` Includes cold ONNX session warm-up on first query; `+0.1347` nDCG@5 over exact-tag baseline |
-| `lexical` (fallback) | `3` | `1.0000` | `0.7604` | `6.10` | `120.60` | Zero-ONNX deterministic token overlap fallback |
-| `exact_tag_only` (ablation) | `3` | `1.0000` | `0.6257` | `3.30` | `4.61` | Projects omitted; structured tags & preferences only |
+| `hybrid_semantic` (`BAAI/bge-small-en-v1.5`) | `3` | `1.0000` | **`0.7604`** | `16.96` | `2080.49`* | `*` Includes cold ONNX session warm-up on first query; `+0.1347` nDCG@5 over exact-tag baseline |
+| `lexical` (fallback) | `3` | `1.0000` | `0.7604` | `7.51` | `8.59` | Zero-ONNX deterministic token overlap fallback |
+| `exact_tag_only` (ablation) | `3` | `1.0000` | `0.6257` | `3.79` | `5.03` | Projects omitted; structured tags & preferences only |
 
 ### Synthetic Catalog Scaling (Scorer + Tie-Sort)
 
 | Catalog Size | Median Latency (ms) | p95 Latency (ms) |
 |---|---|---|
-| `N = 100` affiliations | `11.43` | `12.95` |
-| `N = 1,000` affiliations | `126.65` | `152.26` |
+| `N = 100` affiliations | `8.55` | `10.23` |
+| `N = 1,000` affiliations | `95.24` | `123.93` |
 
 ---
 
@@ -38,5 +38,5 @@
 | `draft_1_cmp_atlan` | `builder_proof_of_work` | `96` | `4` (`0` unresolved clean) | `1` caught & blocked | `PASS` |
 | `draft_2_cmp_atlan` | `product_insight` | `82` | `3` (`0` unresolved clean) | `1` caught & blocked | `PASS` |
 | `draft_3_cmp_bitscale` | `direct_role_ask` | `81` | `3` (`0` unresolved clean) | `1` caught & blocked | `PASS` |
-| `draft_4_cmp_atlan` (sparse profile) | `direct_role_ask` | `67` | `3` (`0` unresolved clean) | `1` caught & blocked | `PASS` |
+| `draft_4_cmp_atlan` (sparse profile) | `direct_role_ask` | `82` | `3` (`0` unresolved clean) | `1` caught & blocked | `PASS` |
 | `draft_5_cmp_atlan` | `builder_proof_of_work` | `88` | `3` (`0` unresolved clean) | `1` caught & blocked | `PASS` |

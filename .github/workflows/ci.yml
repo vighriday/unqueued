@@ -49,9 +49,10 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
-      - name: Typecheck and build frontend
+      - name: Test, typecheck, and build frontend
         working-directory: frontend
         run: |
           npm ci
           npm run typecheck
+          npm test
           npm run build
