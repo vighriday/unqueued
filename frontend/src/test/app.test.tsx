@@ -41,13 +41,27 @@ describe('Client PDF safety & text extraction', () => {
     expect(res.message).toMatch(/5 MB/i);
   });
 
-  it('extracts skills and project bullets from pasted resume text', () => {
+  it('extracts skills, institutions, and project bullets without substring false positives', () => {
+    const noisy = extractProposalsFromPastedText(
+      'Attended IIT Delhi. Built algorithm for Google Cloud with JavaScript, NoSQL, and trust scoring.',
+    );
+    const noisyLabels = noisy.map((p) => p.label);
+    expect(noisyLabels).toContain('JavaScript');
+    expect(noisyLabels).toContain('IIT Delhi');
+    expect(noisyLabels).not.toContain('Go');
+    expect(noisyLabels).not.toContain('Java');
+    expect(noisyLabels).not.toContain('SQL');
+    expect(noisyLabels).not.toContain('Rust');
+
     const proposals = extractProposalsFromPastedText(
-      'Skills: Python, FastAPI, PostgreSQL\nBuilt a distributed reconciliation service reducing tail latency by 35%.',
+      'Skills: Python, FastAPI, PostgreSQL, Go, SQL, Rust\nBuilt a distributed reconciliation service reducing tail latency by 35%.',
     );
     const labels = proposals.map((p) => p.label);
     expect(labels).toContain('Python');
     expect(labels).toContain('FastAPI');
+    expect(labels).toContain('Go');
+    expect(labels).toContain('SQL');
+    expect(labels).toContain('Rust');
     expect(proposals.some((p) => p.kind === 'project')).toBe(true);
   });
 });
