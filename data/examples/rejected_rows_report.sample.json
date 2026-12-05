@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "description": "Reference sample showing how scripts/import_catalog.py reports rejected rows without aborting diagnostics.",
+  "checked_at": "2026-12-05T00:00:00Z",
+  "summary": {
+    "total_rows_inspected": 4,
+    "accepted_rows": 1,
+    "rejected_rows": 3
+  },
+  "rejections": [
+    {
+      "table": "affiliations",
+      "row_number": 12,
+      "record_id": "aff_example_dup",
+      "error_code": "DUPLICATE_CURRENT_AFFILIATION",
+      "message": "Duplicate 'current' affiliation for founder 'fnd_example_1' at company 'cmp_example_1'."
+    },
+    {
+      "table": "evidence",
+      "row_number": 27,
+      "record_id": "ev_example_orphan",
+      "error_code": "DANGLING_SUBJECT_REFERENCE",
+      "message": "subject_type='signal' references non-existent signal id 'sig_missing'."
+    },
+    {
+      "table": "evidence",
+      "row_number": 31,
+      "record_id": "ev_example_pii",
+      "error_code": "FORBIDDEN_EMAIL_LITERAL",
+      "message": "Public seed CSV must not contain raw email addresses."
+    }
+  ]
+}

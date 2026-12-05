@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0",
+  "description": "Canonical column headers and field constraints for the five data/seed/*.csv files.",
+  "tables": {
+    "companies": [
+      "id",
+      "name",
+      "canonical_domain",
+      "city",
+      "india_presence_type",
+      "sector",
+      "stage",
+      "active_status",
+      "summary",
+      "selection_reason",
+      "skill_tags_json"
+    ],
+    "founders": [
+      "id",
+      "display_name"
+    ],
+    "affiliations": [
+      "id",
+      "founder_id",
+      "company_id",
+      "role",
+      "status",
+      "background_json"
+    ],
+    "evidence": [
+      "id",
+      "subject_type",
+      "subject_id",
+      "predicate",
+      "value_json",
+      "source_url",
+      "source_family",
+      "observed_at",
+      "published_at",
+      "expires_at",
+      "review_status",
+      "reuse_status"
+    ],
+    "signals": [
+      "id",
+      "company_id",
+      "evidence_id",
+      "kind",
+      "title",
+      "summary",
+      "role_tags_json",
+      "posted_at",
+      "expires_at"
+    ]
+  }
+}
