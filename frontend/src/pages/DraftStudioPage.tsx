@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { WorkspaceLayout } from '../components/WorkspaceLayout';
 import { api } from '../services/api';
+import { previewClaimDiff } from '../services/claimDiff';
 import { useWorkspace } from '../state/workspaceContext';
 import type { OutreachAngle, PersonDossierResponse } from '../types/api';
 
@@ -10,20 +11,6 @@ const ANGLES: Array<{ value: OutreachAngle; label: string; hint: string }> = [
   { value: 'product_insight', label: 'Product insight', hint: 'Leads with company product focus' },
   { value: 'direct_role_ask', label: 'Direct role ask', hint: 'Leads with active hiring signal or exploration' },
 ];
-
-function normalizeClauseText(text: string): string {
-  return text.replace(/\[\d+\]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
-}
-
-function isStructuralGreetingOrSignoff(text: string): boolean {
-  const norm = text.trim().toLowerCase();
-  if (norm.startsWith('hi ') && norm.endsWith(',')) return true;
-  if (norm === 'best,' || norm === 'thanks,' || norm === 'warm regards,' || norm === 'regards,') {
-    return true;
-  }
-  const words = norm.split(/\s+/).filter(Boolean);
-  return words.length <= 3 && !norm.includes(',') && !norm.includes('.') && !/\d/.test(norm);
-}
 
 export function DraftStudioPage() {
   const { id } = useParams<{ id: string }>();
@@ -99,27 +86,13 @@ export function DraftStudioPage() {
   }, [id]);
 
   // Live local diff preview showing which edited clauses will require confirmation on review
-  const liveDiffPreview = useMemo(() => {
-    if (!existing) return { supported: 0, edited: [] as string[] };
-    const genSet = new Set(existing.generatedClaimMap.map((c) => normalizeClauseText(c.text)));
-    const segments = existing.body
-      .split(/(?<=[.!?])\s+|\n+/)
-      .map((s) => s.trim())
-      .filter(Boolean);
-    let supported = 0;
-    const edited: string[] = [];
-    for (const seg of segments) {
-      if (isStructuralGreetingOrSignoff(seg)) {
-        continue;
-      }
-      if (genSet.has(normalizeClauseText(seg))) {
-        supported += 1;
-      } else {
-        edited.push(seg);
-      }
-    }
-    return { supported, edited };
-  }, [existing]);
+  const liveDiffPreview = useMemo(
+    () =>
+      existing
+        ? previewClaimDiff(existing.body, existing.generatedClaimMap)
+        : { supported: 0, edited: [] as string[] },
+    [existing],
+  );
 
   if (!id) return null;
 

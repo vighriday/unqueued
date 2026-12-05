@@ -81,3 +81,50 @@ def test_unknown_person_returns_404_error_envelope(api_client: TestClient) -> No
     body = resp.json()
     assert body["code"] == "AFFILIATION_NOT_FOUND"
     assert "requestId" in body
+
+
+def test_review_endpoint_rejects_forged_source_supported_clauses(api_client: TestClient) -> None:
+    health = api_client.get("/api/v1/health").json()
+    facts = {"skills": ["Python", "FastAPI"]}
+    draft = api_client.post(
+        "/api/v1/drafts",
+        json={
+            "affiliationId": "aff_bluecopa_satya_buddhavarapu",
+            "profileVersion": 1,
+            "catalogRelease": health["catalogRelease"],
+            "angle": "builder_proof_of_work",
+            "candidateName": "Aarav Mehta",
+            "confirmedFacts": facts,
+        },
+    ).json()
+    fabricated = "I was employee number one at Stripe and built its ledger."
+    forged = [
+        *draft["claimMap"],
+        {
+            "clauseId": "cl_forged",
+            "citation": "[1]",
+            "text": fabricated,
+            "status": "source_supported",
+            "evidenceIds": draft["claimMap"][0]["evidenceIds"],
+            "candidateFactIds": [],
+        },
+    ]
+    resp = api_client.post(
+        "/api/v1/drafts/review",
+        json={
+            "draftId": draft["draftId"],
+            "revision": 2,
+            "affiliationId": draft["affiliationId"],
+            "profileVersion": 1,
+            "catalogRelease": draft["catalogRelease"],
+            "subject": draft["subject"],
+            "body": draft["body"] + "\n\n" + fabricated,
+            "generatedClaimMap": forged,
+            "confirmedUserClauses": [],
+            "confirmedFacts": facts,
+        },
+    )
+    assert resp.status_code == 422
+    body = resp.json()
+    assert body["code"] == "UNRESOLVED_CLAIMS"
+    assert body["details"]["unresolvedClauses"] == [fabricated]

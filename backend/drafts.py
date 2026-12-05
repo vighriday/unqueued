@@ -15,11 +15,33 @@ from backend.schemas import (
     DraftRequest,
     DraftResponse,
     DraftReviewRequest,
+    OutreachAngle,
     validate_safe_subject,
 )
 
 SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+|\n+")
 CITATION_TAG_RE = re.compile(r"\[\d+\]")
+GREETING_RE = re.compile(r"^(hi|hello|hey|dear)\s+[^\s,.!?:;]+(\s+[^\s,.!?:;]+){0,2},$", re.IGNORECASE)
+SIGNOFF_LINES = frozenset(
+    {
+        "best,",
+        "best regards,",
+        "kind regards,",
+        "warm regards,",
+        "regards,",
+        "thanks,",
+        "thank you,",
+        "many thanks,",
+        "cheers,",
+        "sincerely,",
+    }
+)
+SIGNATURE_NAME_RE = re.compile(r"^[^\W\d_][\w'’.-]*(\s+[^\W\d_][\w'’.-]*){0,4}$")
+ALL_ANGLES: tuple[OutreachAngle, ...] = (
+    "builder_proof_of_work",
+    "product_insight",
+    "direct_role_ask",
+)
 
 
 def _normalize_clause(text: str) -> str:
@@ -27,13 +49,70 @@ def _normalize_clause(text: str) -> str:
     return " ".join(no_cit.strip().lower().split())
 
 
-def _is_structural_greeting_or_signoff(text: str) -> bool:
-    norm = text.strip().lower()
-    if norm.startswith("hi ") and norm.endswith(","):
-        return True
-    if norm in {"best,", "thanks,", "warm regards,", "regards,"}:
-        return True
-    return len(norm.split()) <= 3 and "," not in norm and "." not in norm and not any(ch.isdigit() for ch in norm)
+def split_segments(body: str) -> list[str]:
+    """Split a message body into sentence/line segments used by the claim diff."""
+    return [seg.strip() for seg in SENTENCE_SPLIT_RE.split(body) if seg.strip()]
+
+
+def segment_body(body: str) -> list[tuple[str, bool]]:
+    """Split a body into (segment, is_structural) pairs for the claim diff.
+
+    Greetings, recognised sign-offs and the signature-name line directly after a sign-off
+    carry no factual claim. Everything else is a reviewable claim — including short free-form
+    lines such as "Ex-Google SWE" — so the exemption is intentionally narrow.
+    """
+    pairs: list[tuple[str, bool]] = []
+    after_signoff = False
+    for raw_line in body.splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        norm = " ".join(line.lower().split())
+        if GREETING_RE.match(norm) or norm in SIGNOFF_LINES:
+            pairs.append((line, True))
+            after_signoff = norm in SIGNOFF_LINES
+            continue
+        if after_signoff and SIGNATURE_NAME_RE.match(line):
+            # Kept whole so initials ("Aarav R. Mehta") are not split into sentences.
+            pairs.append((line, True))
+            after_signoff = False
+            continue
+        after_signoff = False
+        pairs.extend((seg, False) for seg in split_segments(line))
+    return pairs
+
+
+def build_supported_clause_bank(
+    facts: ConfirmedFacts,
+    rec: AffiliationRecord,
+    catalog_release: str,
+    profile_version: int,
+) -> dict[str, ClaimClause]:
+    """Regenerate every grounded clause the server would render for this profile and founder.
+
+    Review never trusts a client-supplied claim map: a segment counts as source-supported only
+    if it matches text the deterministic renderer produces from confirmed facts and live
+    catalog evidence (across all angles, so switching angle never loses grounding).
+    """
+    bank: dict[str, ClaimClause] = {}
+    for angle in ALL_ANGLES:
+        draft = generate_grounded_draft(
+            DraftRequest(
+                affiliationId=rec.affiliation_id,
+                profileVersion=profile_version,
+                catalogRelease=catalog_release,
+                angle=angle,
+                confirmedFacts=facts,
+            ),
+            rec,
+            catalog_release=catalog_release,
+        )
+        for clause in draft.claimMap:
+            # A clause may span several sentences (e.g. a multi-sentence project summary),
+            # so each sentence is registered individually against its parent clause.
+            for seg in split_segments(clause.text):
+                bank.setdefault(_normalize_clause(seg), clause)
+    return bank
 
 
 def _pick_company_evidence_id(rec: AffiliationRecord) -> str | None:
@@ -272,20 +351,12 @@ def evaluate_draft_claims(
     catalog: CatalogStore,
     rec: AffiliationRecord,
 ) -> tuple[list[ClaimClause], ClaimSummaryCounts]:
-    """Perform conservative clause diffing and verify cited catalog evidence freshness."""
-    # Revalidate all generated evidence IDs in live catalog (blocks stale/disputed/revoked).
-    cited_ev_ids: list[str] = []
-    for cl in req.generatedClaimMap:
-        cited_ev_ids.extend(cl.evidenceIds)
-    stale_ev = catalog.find_stale_or_revoked_evidence(list(dict.fromkeys(cited_ev_ids)))
-    if stale_ev:
-        raise AppError(
-            status_code=409,
-            code="STALE_OR_REVOKED_EVIDENCE",
-            message=f"Cited catalog evidence is stale or revoked: {', '.join(stale_ev)}. Regenerate draft.",
-        )
+    """Perform conservative clause diffing and verify cited catalog evidence freshness.
 
-    # Also block if affiliation has no active fresh baseline at all or company was deactivated.
+    ``req.generatedClaimMap`` is advisory only: its evidence IDs are re-checked so a draft
+    citing since-revoked evidence is sent back for regeneration, but source support is
+    decided exclusively against the server-regenerated clause bank.
+    """
     if rec.active_status != "active" or rec.status != "current":
         raise AppError(
             status_code=409,
@@ -293,26 +364,27 @@ def evaluate_draft_claims(
             message="Target founder affiliation is no longer active.",
         )
 
-    generated_by_norm: dict[str, ClaimClause] = {
-        _normalize_clause(cl.text): cl for cl in req.generatedClaimMap if cl.status == "source_supported"
-    }
+    client_cited = [eid for cl in req.generatedClaimMap for eid in cl.evidenceIds]
+    _raise_if_stale(catalog, client_cited)
+
+    supported_bank = build_supported_clause_bank(
+        req.confirmedFacts, rec, req.catalogRelease, req.profileVersion
+    )
     confirmed_user_set = {_normalize_clause(c) for c in req.confirmedUserClauses if c.strip()}
 
-    # Build confirmed candidate fact fragments so minor edits matching confirmed project names remain verifiable.
-    raw_segments = [seg.strip() for seg in SENTENCE_SPLIT_RE.split(req.body) if seg.strip()]
     evaluated: list[ClaimClause] = []
     supported_cnt = 0
     user_confirmed_cnt = 0
     unresolved_cnt = 0
 
-    for idx, seg in enumerate(raw_segments, start=1):
-        if _is_structural_greeting_or_signoff(seg):
+    for idx, (seg, is_structural) in enumerate(segment_body(req.body), start=1):
+        if is_structural:
             continue
         norm = _normalize_clause(seg)
         if not norm:
             continue
 
-        matched_gen = generated_by_norm.get(norm)
+        matched_gen = supported_bank.get(norm)
         if matched_gen is not None:
             evaluated.append(
                 ClaimClause(
@@ -350,9 +422,24 @@ def evaluate_draft_claims(
             )
             unresolved_cnt += 1
 
+    _raise_if_stale(catalog, [eid for cl in evaluated for eid in cl.evidenceIds])
+
     summary = ClaimSummaryCounts(
         sourceSupported=supported_cnt,
         userConfirmed=user_confirmed_cnt,
         unresolved=unresolved_cnt,
     )
     return evaluated, summary
+
+
+def _raise_if_stale(catalog: CatalogStore, evidence_ids: list[str]) -> None:
+    stale_ev = catalog.find_stale_or_revoked_evidence(list(dict.fromkeys(evidence_ids)))
+    if stale_ev:
+        raise AppError(
+            status_code=409,
+            code="STALE_OR_REVOKED_EVIDENCE",
+            message=(
+                f"Cited catalog evidence is stale or revoked: {', '.join(stale_ev)}. "
+                "Regenerate the draft."
+            ),
+        )

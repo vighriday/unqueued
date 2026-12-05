@@ -156,7 +156,8 @@ def test_full_e2e_user_journey_against_real_semantic_catalog(
 def test_exported_openapi_matches_live_app(live_semantic_client: TestClient) -> None:
     exported = json.loads((ROOT_DIR / "docs" / "api" / "openapi.json").read_text(encoding="utf-8"))
     live = live_semantic_client.get("/api/v1/openapi.json").json()
-    assert set(exported["paths"].keys()) == set(live["paths"].keys())
+    # Full-document parity: any schema change must ship with scripts/export_openapi.py output.
+    assert exported == live
 
 
 def test_spa_served_when_built_and_unknown_api_returns_404(

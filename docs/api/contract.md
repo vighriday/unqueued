@@ -174,6 +174,7 @@ Returns the full dossier for an `affiliationId` (`aff_...`), including company c
       "summary": "Active technical openings on Bluecopa's official ATS board.",
       "roleTags": ["backend", "python", "sql"],
       "postedAt": null,
+      "observedAt": "2026-12-05T16:10:00Z",
       "expiresAt": "2026-12-19T16:10:00Z",
       "isStale": false,
       "evidenceId": "ev_bluecopa_jobs"
@@ -227,6 +228,7 @@ Ranks current Indian startup affiliations against confirmed candidate profile fa
 {
   "rankVersion": "hybrid-v1",
   "mode": "hybrid_semantic",
+  "modeReason": null,
   "catalogRelease": "rel_20261205_abc123",
   "totalEligible": 28,
   "results": [
@@ -256,7 +258,7 @@ Ranks current Indian startup affiliations against confirmed candidate profile fa
         "3/4 core technical tags matched (python, fastapi, sql).",
         "Semantic project overlap with finance pipeline engineering."
       ],
-      "whyNow": "Active Backend / Platform Engineering signal observed 2026-12-05.",
+      "whyNow": "Relevant open roles: Backend / Platform Engineering · observed 2026-12-05.",
       "commonGround": [],
       "evidenceIds": ["ev_bluecopa_about", "ev_bluecopa_jobs"],
       "hardUnknownFlags": [],
@@ -265,6 +267,10 @@ Ranks current Indian startup affiliations against confirmed candidate profile fa
   ]
 }
 ```
+
+---
+
+`mode` is decided once per request. When FastEmbed or the catalog vectors are unavailable, or inference fails for any reason other than capacity (`429`), the whole request is ranked in `lexical` mode and `modeReason` explains why; raw scores are never mixed across modes.
 
 ---
 
@@ -365,13 +371,15 @@ Revalidates evidence freshness, diffs candidate edits against generated claims, 
   "evaluatedClaims": [ "..." ]
 }
 ```
+`generatedClaimMap` is advisory. The server regenerates the grounded clause bank for all three angles from `confirmedFacts` and the live catalog; a body segment is `source_supported` only if it matches that server-side bank. Evidence IDs in the client map are still re-checked, so a draft citing since-revoked evidence returns `409 STALE_OR_REVOKED_EVIDENCE`. Greetings, recognised sign-offs and the signature line directly after a sign-off are the only segments exempt from review.
+
 If any modified/added clause is unconfirmed, returns `422` with `code: "UNRESOLVED_CLAIMS"` and the exact unresolved clause texts so the UI can highlight them for confirmation or removal.
 
 ---
 
 ## 7. `POST /api/v1/capture`
 
-Verifies the approval token, digest, expiry, and current `catalogRelease`, then returns a deterministic RFC 5322 `.eml` capture addressed strictly to `example.invalid`.
+Verifies the approval token signature, expiry, and current `catalogRelease`, recomputes `canonicalDigest` over the submitted content plus the signed claim-manifest digest and approval window, and checks every bound field (`draftId`, `revision`, `profileVersion`, `affiliationId`, `catalogRelease`), then returns a deterministic RFC 5322 `.eml` capture addressed strictly to `example.invalid`.
 
 **Request** (note: `recipient`, `to`, `cc`, `bcc`, `attachments` are forbidden by schema!):
 ```json

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import re
 from dataclasses import dataclass
 
 import numpy as np
@@ -10,6 +11,7 @@ import numpy as np
 from backend.catalog import AffiliationRecord
 from backend.config import RANK_VERSION
 from backend.embeddings import FastEmbedRuntime, lexical_overlap_score, tokenize_lexical
+from backend.errors import AppError
 from backend.schemas import (
     ConfirmedFacts,
     FeatureScoreDetail,
@@ -60,6 +62,26 @@ W_TIMING = 15.0
 W_PREFS = 15.0
 W_PREF_SUB = 3.75
 W_COMMON = 5.0
+
+
+WORD_RE = re.compile(r"[a-z0-9][a-z0-9.+#-]*")
+
+
+def word_tokens(text: str) -> list[str]:
+    """Lowercase word tokens without stopword filtering (used for label matching)."""
+    return WORD_RE.findall(text.lower())
+
+
+def phrase_matches(wanted: str, label: str) -> bool:
+    """True when every word of ``wanted`` appears as a whole word in ``label``.
+
+    Replaces raw substring checks, which let "ai" match "supply chain" or "saas".
+    """
+    want = word_tokens(wanted)
+    if not want:
+        return False
+    have = set(word_tokens(label))
+    return all(tok in have for tok in want)
 
 
 def canonicalize_tag(raw: str) -> str:
@@ -129,17 +151,25 @@ def _score_timing(facts: ConfirmedFacts, rec: AffiliationRecord) -> tuple[float 
     best_why_now: str | None = None
 
     for sig in fresh_signals:
+        observed = f" · observed {sig.observedAt[:10]}" if sig.observedAt else ""
         if sig.kind == "open_role":
             sig_tokens = tokenize_lexical(sig.title + " " + " ".join(sig.roleTags))
-            overlap = bool(cand_role_tokens & sig_tokens) if cand_role_tokens else True
-            val = 1.0 if overlap else 0.5
-            why = f"Active role signal: {sig.title} (observed {sig.postedAt or 'recent'})."
+            # Without stated roles or skills, relevance of the opening cannot be shown.
+            relevant = bool(cand_role_tokens & sig_tokens)
+            val = 1.0 if relevant else 0.5
+            label = "Relevant open roles" if relevant else "Open roles (outside stated focus)"
+            why = f"{label}: {sig.title}{observed}."
         elif sig.kind in {"hiring_signal", "product_launch", "funding_context"}:
             val = 0.5
-            why = f"Recent {sig.kind.replace('_', ' ')}: {sig.title}."
+            label = {
+                "hiring_signal": "Team growth signal",
+                "product_launch": "Recent product launch",
+                "funding_context": "Funding context (not a job opening)",
+            }[sig.kind]
+            why = f"{label}: {sig.title}{observed}."
         else:  # no_open_roles
             val = 0.0
-            why = f"Signal note: {sig.title}."
+            why = f"No open roles published: {sig.title}{observed}."
 
         if val >= best_score:
             best_score = val
@@ -158,11 +188,10 @@ def _score_preferences(
 
     # 1. Sector
     if prefs.sector is not None:
-        want = prefs.sector.value.strip().lower()
-        comp_sector = rec.sector.strip().lower()
-        want_tokens = tokenize_lexical(want)
-        sector_tokens = tokenize_lexical(comp_sector + " " + rec.company_summary)
-        matched = want in comp_sector or comp_sector in want or bool(want_tokens & sector_tokens)
+        want = prefs.sector.value.strip()
+        matched = phrase_matches(want, rec.sector) or phrase_matches(rec.sector, want) or bool(
+            tokenize_lexical(want) & tokenize_lexical(rec.sector + " " + rec.company_summary)
+        )
         if prefs.sector.hard and not matched:
             return None, 0.0, True, hard_unknowns
         subscores.append(1.0 if matched else 0.0)
@@ -222,9 +251,9 @@ def _score_preferences(
             if prefs.stage.hard:
                 hard_unknowns.append("stage: company funding stage is not documented")
         else:
-            want_stage = prefs.stage.value.strip().lower()
-            comp_stage = rec.stage.strip().lower()
-            stage_match = want_stage in comp_stage or comp_stage in want_stage
+            stage_match = phrase_matches(prefs.stage.value, rec.stage) or phrase_matches(
+                rec.stage, prefs.stage.value
+            )
             if prefs.stage.hard and not stage_match:
                 return None, 0.0, True, hard_unknowns
             subscores.append(1.0 if stage_match else 0.0)
@@ -281,6 +310,41 @@ class RankerService:
 
     embeddings: FastEmbedRuntime
 
+    def _resolve_mode(
+        self,
+        affiliations: list[AffiliationRecord],
+        catalog_release: str,
+        project_texts: list[str],
+        force_lexical: bool,
+    ) -> tuple[str, str | None, np.ndarray | None]:
+        """Pick one ranking mode for the whole request so raw scores stay comparable.
+
+        Capacity saturation (429) is surfaced to the caller; any other model or vector
+        failure degrades the request to the labeled lexical mode with a reason.
+        """
+        if force_lexical:
+            return "lexical", "Lexical mode requested.", None
+        if self.embeddings.mode == "lexical":
+            return "lexical", "Lexical mode configured by the operator.", None
+        if not self.embeddings.is_semantic_ready(catalog_release):
+            return "lexical", "Semantic model or catalog vectors unavailable; lexical fallback.", None
+        missing = sorted(
+            {r.company_id for r in affiliations if self.embeddings.get_company_vector(r.company_id) is None}
+        )
+        if missing:
+            noun = "company" if len(missing) == 1 else "companies"
+            return "lexical", f"Catalog vectors missing for {len(missing)} {noun}; lexical fallback.", None
+        if not project_texts:
+            return "hybrid_semantic", None, None
+        try:
+            return "hybrid_semantic", None, self.embeddings.embed_texts(project_texts)
+        except AppError as exc:
+            if exc.status_code == 429:
+                raise
+            return "lexical", f"Semantic inference unavailable ({exc.code}); lexical fallback.", None
+        except Exception as exc:  # noqa: BLE001 - any model failure must degrade, not 500
+            return "lexical", f"Semantic inference failed ({type(exc).__name__}); lexical fallback.", None
+
     def rank(
         self,
         req: MatchesRequest,
@@ -288,18 +352,10 @@ class RankerService:
         catalog_release: str,
         force_lexical: bool = False,
     ) -> MatchesResponse:
-        semantic_ok = (not force_lexical) and self.embeddings.is_semantic_ready(catalog_release)
-        active_mode = "hybrid_semantic" if semantic_ok else "lexical"
-
         project_texts = [f"{p.title}. {p.summary}" for p in req.confirmedFacts.projects]
-        project_vecs: np.ndarray | None = None
-        if semantic_ok and project_texts:
-            try:
-                project_vecs = self.embeddings.embed_texts(project_texts)
-            except Exception:
-                # Preserve capacity errors (429) if raised explicitly; only degrade model failures.
-                if active_mode == "hybrid_semantic":
-                    raise
+        active_mode, mode_reason, project_vecs = self._resolve_mode(
+            affiliations, catalog_release, project_texts, force_lexical
+        )
 
         eligible_results: list[MatchResultItem] = []
 
@@ -310,7 +366,7 @@ class RankerService:
             # Explicit discovery filters
             if req.filters.city and rec.city.lower() != req.filters.city.strip().lower():
                 continue
-            if req.filters.sector and req.filters.sector.strip().lower() not in rec.sector.lower():
+            if req.filters.sector and not phrase_matches(req.filters.sector, rec.sector):
                 continue
             if req.filters.nonBengaluruOnly and rec.city.lower() == "bengaluru":
                 continue
@@ -417,6 +473,7 @@ class RankerService:
         return MatchesResponse(
             rankVersion=RANK_VERSION,
             mode=active_mode,  # type: ignore[arg-type]
+            modeReason=mode_reason,
             catalogRelease=catalog_release,
             totalEligible=total_eligible,
             results=eligible_results[: req.filters.limit],

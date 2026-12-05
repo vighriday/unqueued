@@ -114,6 +114,7 @@ class SignalSummary(StrictResponseModel):
     summary: str
     roleTags: list[str]
     postedAt: str | None = None
+    observedAt: str | None = None
     expiresAt: str
     isStale: bool
     evidenceId: str
@@ -271,6 +272,7 @@ class MatchResultItem(StrictResponseModel):
 class MatchesResponse(StrictResponseModel):
     rankVersion: str
     mode: Literal["hybrid_semantic", "lexical"]
+    modeReason: str | None = None
     catalogRelease: str
     totalEligible: int
     results: list[MatchResultItem]
@@ -326,6 +328,12 @@ def validate_safe_subject(subject: str) -> str:
 
 
 class DraftReviewRequest(StrictRequestModel):
+    """Exact draft revision submitted for claim review.
+
+    ``generatedClaimMap`` is advisory: the server regenerates the grounded clause bank from
+    ``confirmedFacts`` and the live catalog, and only re-checks the cited evidence IDs.
+    """
+
     draftId: str = Field(min_length=1, max_length=64)
     revision: int = Field(ge=1, le=1_000_000)
     affiliationId: str = Field(min_length=1, max_length=80)

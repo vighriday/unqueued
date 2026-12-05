@@ -1,117 +1,125 @@
 import * as pdfjsLib from 'pdfjs-dist';
+import type { TextItem } from 'pdfjs-dist/types/src/display/api';
 import { extractProposalsFromPages } from '../services/factExtractor';
-import type { PendingExtractionItem } from '../types/api';
+import {
+  failure,
+  PDF_RESULT_KIND,
+  type PdfExtractionOutput,
+  type PdfResultMessage,
+} from '../services/pdfProtocol';
 
-// Configure PDF.js worker cleanly inside browser bundle
+// Inside this worker PDF.js runs its parser in-thread ("fake worker"), loading this module.
 pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
   'pdfjs-dist/build/pdf.worker.min.mjs',
   import.meta.url,
 ).toString();
 
-export interface PdfExtractionOutput {
-  status: 'ok' | 'unreadable_or_scanned' | 'error';
-  pageCount: number;
-  charCount: number;
-  rawTextPreview: string;
-  proposals: PendingExtractionItem[];
-  message: string;
+const MAX_PAGES = 10;
+const MIN_TEXT_CHARS = 60;
+
+function reply(out: PdfExtractionOutput): void {
+  const message: PdfResultMessage = { kind: PDF_RESULT_KIND, ...out };
+  self.postMessage(message);
 }
 
-export function extractProposalsFromText(
-  pages: Array<{ page: number; text: string }>,
-): PendingExtractionItem[] {
-  return extractProposalsFromPages(pages, 'ext', 16);
+/**
+ * Rebuild readable lines from positioned text items. PDF.js reports end-of-line flags and
+ * baseline coordinates; joining everything with spaces would merge every bullet into one
+ * line and defeat project/role detection downstream.
+ */
+export function itemsToLines(items: Array<Pick<TextItem, 'str' | 'hasEOL' | 'transform'>>): string {
+  const lines: string[] = [];
+  let current = '';
+  let lastY: number | null = null;
+  for (const item of items) {
+    const y = Array.isArray(item.transform) ? item.transform[5] : null;
+    if (lastY !== null && y !== null && Math.abs(y - lastY) > 2 && current.trim()) {
+      lines.push(current);
+      current = '';
+    }
+    current += current && item.str && !current.endsWith(' ') ? ` ${item.str}` : item.str;
+    if (y !== null) lastY = y;
+    if (item.hasEOL) {
+      lines.push(current);
+      current = '';
+      lastY = null;
+    }
+  }
+  if (current.trim()) lines.push(current);
+  return lines
+    .map((line) => line.replace(/[ \t ]+/g, ' ').trim())
+    .filter(Boolean)
+    .join('\n');
 }
 
-self.onmessage = async (event: MessageEvent<{ buffer: ArrayBuffer; fileName: string }>) => {
+self.onmessage = async (event: MessageEvent<{ buffer?: ArrayBuffer; fileName?: string }>) => {
+  // PDF.js's own message port shares `self`; only handle our extraction requests.
+  if (!event.data || !(event.data.buffer instanceof ArrayBuffer)) return;
   try {
     const bytes = new Uint8Array(event.data.buffer);
     if (bytes.byteLength < 8) {
-      self.postMessage({
-        status: 'error',
-        pageCount: 0,
-        charCount: 0,
-        rawTextPreview: '',
-        proposals: [],
-        message: 'File is empty or truncated. Enter your facts manually below.',
-      } satisfies PdfExtractionOutput);
+      reply(failure('error', 'File is empty or truncated. Enter your facts manually below.'));
       return;
     }
 
-    // Verify %PDF- magic header
     const magic = String.fromCharCode(...bytes.slice(0, 5));
     if (magic !== '%PDF-') {
-      self.postMessage({
-        status: 'error',
-        pageCount: 0,
-        charCount: 0,
-        rawTextPreview: '',
-        proposals: [],
-        message: 'Invalid PDF header. Upload a real text PDF or use manual entry.',
-      } satisfies PdfExtractionOutput);
+      reply(failure('error', 'That file is not a PDF. Upload a text PDF or paste your CV text.'));
       return;
     }
 
-    const loadingTask = pdfjsLib.getDocument({
+    const pdf = await pdfjsLib.getDocument({
       data: bytes,
       disableAutoFetch: true,
       disableStream: true,
-    });
-    const pdf = await loadingTask.promise;
-    const totalPages = Math.min(pdf.numPages, 10);
+      isEvalSupported: false,
+    }).promise;
+    const totalPages = Math.min(pdf.numPages, MAX_PAGES);
     const pages: Array<{ page: number; text: string }> = [];
     let totalChars = 0;
 
     for (let p = 1; p <= totalPages; p += 1) {
       const page = await pdf.getPage(p);
       const content = await page.getTextContent();
-      const strings = content.items
-        .map((item) => ('str' in item ? item.str : ''))
-        .filter(Boolean);
-      const pageText = strings.join(' ').replace(/\s+/g, ' ').trim();
-      totalChars += pageText.length;
+      const items = content.items.filter((item): item is TextItem => 'str' in item);
+      const pageText = itemsToLines(items);
+      totalChars += pageText.replace(/\s/g, '').length;
       pages.push({ page: p, text: pageText });
     }
 
-    if (totalChars < 60) {
-      self.postMessage({
-        status: 'unreadable_or_scanned',
+    if (totalChars < MIN_TEXT_CHARS) {
+      reply({
+        ...failure(
+          'unreadable_or_scanned',
+          'This looks like a scanned or image-only PDF (too little selectable text). OCR is out of scope; add your facts manually.',
+        ),
         pageCount: pdf.numPages,
         charCount: totalChars,
-        rawTextPreview: '',
-        proposals: [],
-        message:
-          'Scanned or image-only PDF detected (insufficient extractable text). OCR is out of scope; please add facts manually.',
-      } satisfies PdfExtractionOutput);
+      });
       return;
     }
 
-    const proposals = extractProposalsFromText(pages);
-    const preview = pages.map((p) => `[Page ${p.page}] ${p.text}`).join('\n\n').slice(0, 1200);
-
-    self.postMessage({
+    const proposals = extractProposalsFromPages(pages, 'ext', 24);
+    reply({
       status: 'ok',
       pageCount: pdf.numPages,
       charCount: totalChars,
-      rawTextPreview: preview,
+      rawTextPreview: pages.map((p) => `[Page ${p.page}]\n${p.text}`).join('\n\n').slice(0, 1600),
       proposals,
       message:
-        pdf.numPages > 10
-          ? `Extracted first 10 of ${pdf.numPages} pages locally inside browser worker.`
-          : `Extracted ${totalChars} characters from ${pdf.numPages} page(s) locally in your browser.`,
-    } satisfies PdfExtractionOutput);
+        pdf.numPages > MAX_PAGES
+          ? `Read the first ${MAX_PAGES} of ${pdf.numPages} pages locally and proposed ${proposals.length} fact(s).`
+          : `Read ${pdf.numPages} page(s) locally in your browser and proposed ${proposals.length} fact(s) to confirm.`,
+    });
   } catch (err) {
     const msg = err instanceof Error ? err.message : 'PDF parsing failed';
-    const encryptedHint = /password|encrypt/i.test(msg)
-      ? 'Encrypted or password-protected PDF detected. Enter facts manually.'
-      : `Could not parse PDF (${msg}). Use manual entry instead.`;
-    self.postMessage({
-      status: 'unreadable_or_scanned',
-      pageCount: 0,
-      charCount: 0,
-      rawTextPreview: '',
-      proposals: [],
-      message: encryptedHint,
-    } satisfies PdfExtractionOutput);
+    reply(
+      failure(
+        'unreadable_or_scanned',
+        /password|encrypt/i.test(msg)
+          ? 'This PDF is encrypted or password-protected. Enter your facts manually.'
+          : 'This PDF could not be read. Paste the text or enter your facts manually.',
+      ),
+    );
   }
 };

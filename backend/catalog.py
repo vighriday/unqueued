@@ -85,10 +85,11 @@ def open_readonly_connection(db_path: Path) -> sqlite3.Connection:
             )
         return conn
     except sqlite3.Error as exc:
+        # The driver message can include filesystem paths, so it stays out of the response.
         raise AppError(
             status_code=503,
             code="CATALOG_UNAVAILABLE",
-            message=f"Unable to open catalog database: {exc}",
+            message="Unable to open the read-only catalog database.",
         ) from exc
 
 
@@ -144,15 +145,27 @@ class CatalogStore:
 
     def __init__(self, settings: Settings) -> None:
         self._settings = settings
+        self._manifest_cache: tuple[float, dict[str, Any]] | None = None
 
     def load_manifest(self) -> dict[str, Any]:
+        """Read the release manifest, re-parsing only when the file changes on disk."""
         path = self._settings.catalog_manifest_path
-        if not path.exists():
-            return {}
         try:
-            return json.loads(path.read_text(encoding="utf-8"))
+            mtime = path.stat().st_mtime
+        except OSError:
+            self._manifest_cache = None
+            return {}
+        cached = self._manifest_cache
+        if cached is not None and cached[0] == mtime:
+            return cached[1]
+        try:
+            manifest = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
             return {}
+        if not isinstance(manifest, dict):
+            return {}
+        self._manifest_cache = (mtime, manifest)
+        return manifest
 
     def catalog_release(self) -> str:
         manifest = self.load_manifest()
@@ -388,6 +401,7 @@ class CatalogStore:
                 summary=str(row["summary"]),
                 roleTags=list(json.loads(str(row["role_tags_json"]))),
                 postedAt=row["posted_at"],
+                observedAt=str(row["observed_at"]),
                 expiresAt=str(row["expires_at"]),
                 isStale=compute_is_stale(
                     str(row["observed_at"]), str(row["expires_at"]), SIGNAL_TTL_DAYS, now_dt
