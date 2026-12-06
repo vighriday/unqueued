@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { WorkspaceLayout } from '../components/WorkspaceLayout';
 import { useCatalogCompanies } from '../hooks/useCatalogCompanies';
 import { HUBS } from '../lib/geo';
-import { signalLabel, SOURCE_FAMILY_LABEL, toneClass } from '../lib/labels';
+import { formatDate, signalLabel, SOURCE_FAMILY_LABEL, toneClass } from '../lib/labels';
 import { api } from '../services/api';
 import type { CatalogStatsResponse } from '../types/api';
 
@@ -98,7 +98,7 @@ export function DataTransparencyPage() {
           </p>
           {stats && (
             <p className="font-mono text-mono-sm text-light-on-surface-variant mt-unit-2">
-              Release {stats.catalogRelease} · built {new Date(stats.generatedAt).toLocaleString('en-IN')}
+              Release {stats.catalogRelease} · built {formatDate(stats.generatedAt)}
               {snapshot ? ' · bundled snapshot (API offline)' : ''}
             </p>
           )}
@@ -196,7 +196,7 @@ export function DataTransparencyPage() {
                     <span className="font-mono text-mono-sm text-light-on-surface-variant">assumption</span>
                   </label>
                   <label className="flex items-start gap-unit-2 pt-unit-5 font-label text-label-sm cursor-pointer">
-                    <input type="checkbox" checked={countShared} onChange={(e) => setCountShared(e.target.checked)} className="mt-0.5 rounded border-light-outline text-light-primary" />
+                    <input type="checkbox" checked={countShared} onChange={(e) => setCountShared(e.target.checked)} className="mt-0.5 rounded-[4px] border-light-outline text-light-primary" />
                     <span>Count shared routes as results</span>
                   </label>
                 </div>

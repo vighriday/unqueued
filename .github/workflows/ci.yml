@@ -34,6 +34,9 @@ jobs:
       - name: Run ruff lint
         run: uv run ruff check backend scripts tests
 
+      - name: Check ruff formatting
+        run: uv run ruff format --check backend scripts tests
+
       - name: Verify exported OpenAPI contract is current
         run: uv run python scripts/export_openapi.py --check
 

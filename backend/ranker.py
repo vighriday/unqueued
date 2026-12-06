@@ -189,8 +189,12 @@ def _score_preferences(
     # 1. Sector
     if prefs.sector is not None:
         want = prefs.sector.value.strip()
-        matched = phrase_matches(want, rec.sector) or phrase_matches(rec.sector, want) or bool(
-            tokenize_lexical(want) & tokenize_lexical(rec.sector + " " + rec.company_summary)
+        matched = (
+            phrase_matches(want, rec.sector)
+            or phrase_matches(rec.sector, want)
+            or bool(
+                tokenize_lexical(want) & tokenize_lexical(rec.sector + " " + rec.company_summary)
+            )
         )
         if prefs.sector.hard and not matched:
             return None, 0.0, True, hard_unknowns
@@ -229,7 +233,9 @@ def _score_preferences(
             subscores.append(1.0 if ok else 0.0)
         elif "remote" in want_loc:
             # Hybrid / remote nuance from company summary or signal text
-            combined = (rec.company_summary + " " + " ".join(s.summary for s in rec.signals)).lower()
+            combined = (
+                rec.company_summary + " " + " ".join(s.summary for s in rec.signals)
+            ).lower()
             if "remote" in combined or city_lower in want_loc:
                 subscores.append(1.0)
             else:
@@ -237,9 +243,13 @@ def _score_preferences(
                     return None, 0.0, True, hard_unknowns
                 subscores.append(0.5)
         else:
-            city_match = city_lower in want_loc or want_loc in city_lower or (
-                want_loc in {"ncr", "delhi", "delhi ncr", "gurugram", "noida"}
-                and city_lower in {"new delhi", "delhi ncr", "gurugram", "noida"}
+            city_match = (
+                city_lower in want_loc
+                or want_loc in city_lower
+                or (
+                    want_loc in {"ncr", "delhi", "delhi ncr", "gurugram", "noida"}
+                    and city_lower in {"new delhi", "delhi ncr", "gurugram", "noida"}
+                )
             )
             if prefs.locationOrRemote.hard and not city_match:
                 return None, 0.0, True, hard_unknowns
@@ -327,13 +337,25 @@ class RankerService:
         if self.embeddings.mode == "lexical":
             return "lexical", "Lexical mode configured by the operator.", None
         if not self.embeddings.is_semantic_ready(catalog_release):
-            return "lexical", "Semantic model or catalog vectors unavailable; lexical fallback.", None
+            return (
+                "lexical",
+                "Semantic model or catalog vectors unavailable; lexical fallback.",
+                None,
+            )
         missing = sorted(
-            {r.company_id for r in affiliations if self.embeddings.get_company_vector(r.company_id) is None}
+            {
+                r.company_id
+                for r in affiliations
+                if self.embeddings.get_company_vector(r.company_id) is None
+            }
         )
         if missing:
             noun = "company" if len(missing) == 1 else "companies"
-            return "lexical", f"Catalog vectors missing for {len(missing)} {noun}; lexical fallback.", None
+            return (
+                "lexical",
+                f"Catalog vectors missing for {len(missing)} {noun}; lexical fallback.",
+                None,
+            )
         if not project_texts:
             return "hybrid_semantic", None, None
         try:
@@ -341,9 +363,17 @@ class RankerService:
         except AppError as exc:
             if exc.status_code == 429:
                 raise
-            return "lexical", f"Semantic inference unavailable ({exc.code}); lexical fallback.", None
+            return (
+                "lexical",
+                f"Semantic inference unavailable ({exc.code}); lexical fallback.",
+                None,
+            )
         except Exception as exc:  # noqa: BLE001 - any model failure must degrade, not 500
-            return "lexical", f"Semantic inference failed ({type(exc).__name__}); lexical fallback.", None
+            return (
+                "lexical",
+                f"Semantic inference failed ({type(exc).__name__}); lexical fallback.",
+                None,
+            )
 
     def rank(
         self,
@@ -366,7 +396,10 @@ class RankerService:
             # Explicit discovery filters
             if req.filters.city and rec.city.lower() != req.filters.city.strip().lower():
                 continue
-            if req.filters.hub and hub_for_city(rec.city).lower() != req.filters.hub.strip().lower():
+            if (
+                req.filters.hub
+                and hub_for_city(rec.city).lower() != req.filters.hub.strip().lower()
+            ):
                 continue
             if req.filters.sector and not phrase_matches(req.filters.sector, rec.sector):
                 continue
@@ -392,7 +425,9 @@ class RankerService:
                         raw_max = float(np.max(sims))
                         project_score = round(min(1.0, max(0.0, raw_max)), 6)
                 if project_score is None:
-                    project_score = lexical_overlap_score(project_texts, rec.company_embedding_text())
+                    project_score = lexical_overlap_score(
+                        project_texts, rec.company_embedding_text()
+                    )
 
             timing_score, why_now = _score_timing(req.confirmedFacts, rec)
             common_score, common_items = _score_common_ground(req.confirmedFacts, rec)
@@ -414,12 +449,20 @@ class RankerService:
             elif skill_score is not None:
                 reasons.append("Candidate skills evaluated against reviewed company tags.")
             if project_score is not None:
-                mode_label = "Semantic project similarity" if active_mode == "hybrid_semantic" else "Lexical project overlap"
-                reasons.append(f"{mode_label} score {project_score:.2f} with {rec.company_name}'s focus.")
+                mode_label = (
+                    "Semantic project similarity"
+                    if active_mode == "hybrid_semantic"
+                    else "Lexical project overlap"
+                )
+                reasons.append(
+                    f"{mode_label} score {project_score:.2f} with {rec.company_name}'s focus."
+                )
             if why_now:
                 reasons.append(why_now)
             if not reasons:
-                reasons.append("Eligible active startup in India; add skills or projects for sharper evidence coverage.")
+                reasons.append(
+                    "Eligible active startup in India; add skills or projects for sharper evidence coverage."
+                )
 
             ev_ids = [ev.id for ev in rec.evidence if not ev.isStale]
             if not ev_ids:

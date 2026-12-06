@@ -205,7 +205,9 @@ def _has_email_literal(row: dict[str, str]) -> str | None:
     return None
 
 
-def validate_seed_directory(seed_dir: Path) -> tuple[dict[str, list[dict[str, Any]]], list[dict[str, Any]]]:
+def validate_seed_directory(
+    seed_dir: Path,
+) -> tuple[dict[str, list[dict[str, Any]]], list[dict[str, Any]]]:
     """Validate all 5 CSVs cleanly, returning accepted rows per table and rejection items."""
     rejections: list[dict[str, Any]] = []
     accepted: dict[str, list[dict[str, Any]]] = {
@@ -243,17 +245,37 @@ def validate_seed_directory(seed_dir: Path) -> tuple[dict[str, list[dict[str, An
             tags = json.loads(row.get("skill_tags_json", "[]"))
             assert isinstance(tags, list) and all(isinstance(x, str) and x.strip() for x in tags)
         except Exception:
-            reject("companies", idx, cid, "INVALID_JSON", "skill_tags_json must be a JSON string array.")
+            reject(
+                "companies",
+                idx,
+                cid,
+                "INVALID_JSON",
+                "skill_tags_json must be a JSON string array.",
+            )
             continue
 
         if not cid or cid in company_ids:
-            reject("companies", idx, cid, "INVALID_OR_DUPLICATE_ID", "Company id missing or duplicate.")
+            reject(
+                "companies", idx, cid, "INVALID_OR_DUPLICATE_ID", "Company id missing or duplicate."
+            )
             continue
         if not DOMAIN_RE.match(domain) or domain in seen_domains:
-            reject("companies", idx, cid, "INVALID_OR_DUPLICATE_DOMAIN", f"Invalid or duplicate domain '{domain}'.")
+            reject(
+                "companies",
+                idx,
+                cid,
+                "INVALID_OR_DUPLICATE_DOMAIN",
+                f"Invalid or duplicate domain '{domain}'.",
+            )
             continue
         if presence not in VALID_PRESENCE or active_st not in VALID_ACTIVE_STATUS:
-            reject("companies", idx, cid, "INVALID_ENUM", "Invalid india_presence_type or active_status.")
+            reject(
+                "companies",
+                idx,
+                cid,
+                "INVALID_ENUM",
+                "Invalid india_presence_type or active_status.",
+            )
             continue
 
         company_ids.add(cid)
@@ -284,7 +306,13 @@ def validate_seed_directory(seed_dir: Path) -> tuple[dict[str, list[dict[str, An
             reject("founders", idx, fid, "FORBIDDEN_EMAIL_LITERAL", pii_err)
             continue
         if not fid or fid in founder_ids or not name:
-            reject("founders", idx, fid, "INVALID_FOUNDER", "Founder id missing/duplicate or name blank.")
+            reject(
+                "founders",
+                idx,
+                fid,
+                "INVALID_FOUNDER",
+                "Founder id missing/duplicate or name blank.",
+            )
             continue
         founder_ids.add(fid)
         accepted["founders"].append({"id": fid, "display_name": name})
@@ -304,13 +332,31 @@ def validate_seed_directory(seed_dir: Path) -> tuple[dict[str, list[dict[str, An
         role = row.get("role", "").strip()
         status = row.get("status", "").strip()
         if not aid or aid in aff_ids:
-            reject("affiliations", idx, aid, "INVALID_OR_DUPLICATE_ID", "Affiliation id missing or duplicate.")
+            reject(
+                "affiliations",
+                idx,
+                aid,
+                "INVALID_OR_DUPLICATE_ID",
+                "Affiliation id missing or duplicate.",
+            )
             continue
         if fid not in founder_ids or cid not in company_ids:
-            reject("affiliations", idx, aid, "DANGLING_FK", f"Missing founder '{fid}' or company '{cid}'.")
+            reject(
+                "affiliations",
+                idx,
+                aid,
+                "DANGLING_FK",
+                f"Missing founder '{fid}' or company '{cid}'.",
+            )
             continue
         if status not in VALID_AFF_STATUS or not role:
-            reject("affiliations", idx, aid, "INVALID_ENUM", "Invalid affiliation status or blank role.")
+            reject(
+                "affiliations",
+                idx,
+                aid,
+                "INVALID_ENUM",
+                "Invalid affiliation status or blank role.",
+            )
             continue
         if status == "current":
             if (fid, cid) in current_pairs:
@@ -327,7 +373,9 @@ def validate_seed_directory(seed_dir: Path) -> tuple[dict[str, list[dict[str, An
             bg = json.loads(row.get("background_json", "{}"))
             assert isinstance(bg, dict)
         except Exception:
-            reject("affiliations", idx, aid, "INVALID_JSON", "background_json must be a JSON object.")
+            reject(
+                "affiliations", idx, aid, "INVALID_JSON", "background_json must be a JSON object."
+            )
             continue
 
         aff_ids.add(aid)
@@ -347,9 +395,7 @@ def validate_seed_directory(seed_dir: Path) -> tuple[dict[str, list[dict[str, An
     # Pre-read signals IDs so signal-subject evidence validates cleanly, then cross-check signals.
     raw_signals = _read_csv(seed_dir / "signals.csv")
     candidate_signal_ids = {r.get("id", "").strip() for r in raw_signals if r.get("id", "").strip()}
-    signal_company = {
-        r.get("id", "").strip(): r.get("company_id", "").strip() for r in raw_signals
-    }
+    signal_company = {r.get("id", "").strip(): r.get("company_id", "").strip() for r in raw_signals}
 
     def subject_company_domains(stype: str, sid: str) -> set[str]:
         if stype == "company":
@@ -379,7 +425,9 @@ def validate_seed_directory(seed_dir: Path) -> tuple[dict[str, list[dict[str, An
         exp = row.get("expires_at", "").strip() or None
 
         if not eid or eid in ev_ids:
-            reject("evidence", idx, eid, "INVALID_OR_DUPLICATE_ID", "Evidence id missing or duplicate.")
+            reject(
+                "evidence", idx, eid, "INVALID_OR_DUPLICATE_ID", "Evidence id missing or duplicate."
+            )
             continue
         if stype not in VALID_SUBJECT_TYPES:
             reject("evidence", idx, eid, "INVALID_SUBJECT_TYPE", f"Unknown subject_type '{stype}'.")
@@ -412,7 +460,9 @@ def validate_seed_directory(seed_dir: Path) -> tuple[dict[str, list[dict[str, An
             reject("evidence", idx, eid, "SOURCE_FAMILY_MISMATCH", family_err)
             continue
         predicate = row.get("predicate", "").strip()
-        if predicate == DISCOVERY_PREDICATE and (stype != "company" or family == "company_official"):
+        if predicate == DISCOVERY_PREDICATE and (
+            stype != "company" or family == "company_official"
+        ):
             reject(
                 "evidence",
                 idx,
@@ -462,16 +512,22 @@ def validate_seed_directory(seed_dir: Path) -> tuple[dict[str, list[dict[str, An
         posted = row.get("posted_at", "").strip() or None
         exp = row.get("expires_at", "").strip()
         if not sid or sid in sig_ids:
-            reject("signals", idx, sid, "INVALID_OR_DUPLICATE_ID", "Signal id missing or duplicate.")
+            reject(
+                "signals", idx, sid, "INVALID_OR_DUPLICATE_ID", "Signal id missing or duplicate."
+            )
             continue
         if cid not in company_ids or eid not in ev_ids:
-            reject("signals", idx, sid, "DANGLING_FK", f"Missing company '{cid}' or evidence '{eid}'.")
+            reject(
+                "signals", idx, sid, "DANGLING_FK", f"Missing company '{cid}' or evidence '{eid}'."
+            )
             continue
         if kind not in VALID_SIGNAL_KINDS:
             reject("signals", idx, sid, "INVALID_SIGNAL_KIND", f"Invalid signal kind '{kind}'.")
             continue
         if not _valid_iso(exp) or (posted and not _valid_iso(posted)):
-            reject("signals", idx, sid, "INVALID_TIMESTAMP", "Invalid signal posted_at or expires_at.")
+            reject(
+                "signals", idx, sid, "INVALID_TIMESTAMP", "Invalid signal posted_at or expires_at."
+            )
             continue
         try:
             rtags = json.loads(row.get("role_tags_json", "[]"))
@@ -559,7 +615,9 @@ def build_sqlite_catalog(accepted: dict[str, list[dict[str, Any]]], target_db: P
             integrity = src_conn.execute("PRAGMA integrity_check;").fetchone()
             fk_violations = src_conn.execute("PRAGMA foreign_key_check;").fetchall()
             if not integrity or integrity[0] != "ok" or fk_violations:
-                raise RuntimeError(f"Catalog SQLite integrity check failed: {integrity}, fk={fk_violations}")
+                raise RuntimeError(
+                    f"Catalog SQLite integrity check failed: {integrity}, fk={fk_violations}"
+                )
 
             swap_tmp = target_db.with_suffix(".db.tmp")
             if swap_tmp.exists():
@@ -575,7 +633,9 @@ def build_sqlite_catalog(accepted: dict[str, list[dict[str, Any]]], target_db: P
         swap_tmp.replace(target_db)
 
 
-def build_vectors(accepted: dict[str, list[dict[str, Any]]], release_id: str, settings: Settings) -> bool:
+def build_vectors(
+    accepted: dict[str, list[dict[str, Any]]], release_id: str, settings: Settings
+) -> bool:
     """Precompute L2-normalized company vectors via FastEmbed."""
     try:
         import fastembed  # noqa: PLC0415
@@ -611,7 +671,9 @@ def build_vectors(accepted: dict[str, list[dict[str, Any]]], release_id: str, se
         cache_dir=str(cache_dir),
         local_files_only=local_only,
     )
-    vecs = validate_and_normalize_vectors(np.asarray(list(model.embed(texts)), dtype=np.float32), 384)
+    vecs = validate_and_normalize_vectors(
+        np.asarray(list(model.embed(texts)), dtype=np.float32), 384
+    )
     settings.vectors_path.parent.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(
         settings.vectors_path,
@@ -708,8 +770,12 @@ def export_static_snapshot(settings: Settings, output_path: Path) -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Validate seed CSVs and build Unqueued catalog.")
     parser.add_argument("--seed-dir", type=Path, default=SEED_DIR)
-    parser.add_argument("--check-only", action="store_true", help="Validate CSVs without writing DB.")
-    parser.add_argument("--build-vectors", action="store_true", help="Precompute FastEmbed vectors.")
+    parser.add_argument(
+        "--check-only", action="store_true", help="Validate CSVs without writing DB."
+    )
+    parser.add_argument(
+        "--build-vectors", action="store_true", help="Precompute FastEmbed vectors."
+    )
     parser.add_argument("--strict", action="store_true", help="Fail if any CSV row was rejected.")
     parser.add_argument(
         "--export-static",
@@ -746,7 +812,9 @@ def main(argv: list[str] | None = None) -> int:
 
     if rejections:
         for rej in rejections[:10]:
-            print(f"  REJECT [{rej['table']}:{rej['row_number']}] {rej['error_code']}: {rej['message']}")
+            print(
+                f"  REJECT [{rej['table']}:{rej['row_number']}] {rej['error_code']}: {rej['message']}"
+            )
         if args.strict:
             return 1
 

@@ -45,11 +45,7 @@ STOPWORDS = frozenset(
 
 
 def tokenize_lexical(text: str) -> set[str]:
-    return {
-        tok
-        for tok in TOKEN_RE.findall(text.lower())
-        if len(tok) >= 2 and tok not in STOPWORDS
-    }
+    return {tok for tok in TOKEN_RE.findall(text.lower()) if len(tok) >= 2 and tok not in STOPWORDS}
 
 
 def lexical_overlap_score(query_texts: list[str], target_text: str) -> float:
@@ -142,7 +138,9 @@ class FastEmbedRuntime:
                 self._init_error = None
             except Exception as exc:
                 self._init_error = f"{type(exc).__name__}: {exc}"
-                logger.warning("FastEmbed unavailable, falling back to lexical mode: %s", self._init_error)
+                logger.warning(
+                    "FastEmbed unavailable, falling back to lexical mode: %s", self._init_error
+                )
                 self._model = None
         return self._model
 
@@ -166,9 +164,7 @@ class FastEmbedRuntime:
                 vectors = validate_and_normalize_vectors(data["vectors"], expected_dim=384)
                 if len(company_ids) != vectors.shape[0]:
                     return False
-                self._company_vectors = {
-                    cid: vectors[idx] for idx, cid in enumerate(company_ids)
-                }
+                self._company_vectors = {cid: vectors[idx] for idx, cid in enumerate(company_ids)}
                 self._catalog_release = release_id
                 return True
         except Exception as exc:
@@ -221,7 +217,9 @@ class FastEmbedRuntime:
         try:
             with self._lock:
                 raw = list(model.embed(cleaned))  # type: ignore[attr-defined]
-            return validate_and_normalize_vectors(np.asarray(raw, dtype=np.float32), expected_dim=384)
+            return validate_and_normalize_vectors(
+                np.asarray(raw, dtype=np.float32), expected_dim=384
+            )
         finally:
             self._semaphore.release()
 

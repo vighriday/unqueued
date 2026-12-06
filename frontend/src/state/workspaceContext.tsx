@@ -51,6 +51,20 @@ export const SAMPLE_PREFS: CandidatePreferences = {
   stage: null,
 };
 
+/** Mirrors the API's ConfirmedFacts limits so the client never builds a request the server rejects. */
+export const FACT_LIMITS = {
+  skills: 40,
+  projects: 12,
+  institutions: 12,
+  pastEmployers: 12,
+  interests: 20,
+  targetRoles: 10,
+  tagChars: 100,
+  projectTitleChars: 120,
+  projectSummaryChars: 600,
+  preferenceChars: 80,
+} as const;
+
 export const EMPTY_FACTS: ConfirmedFacts = {
   skills: [],
   projects: [],
@@ -281,15 +295,23 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
 
   const applyProposal = (facts: ConfirmedFacts, item: PendingExtractionItem): ConfirmedFacts => {
     const next = { ...facts };
-    const addUnique = (list: string[]) =>
-      list.some((x) => x.toLowerCase() === item.label.toLowerCase()) ? list : [...list, item.label];
-    if (item.kind === 'skill') next.skills = addUnique(next.skills);
-    else if (item.kind === 'interest') next.interests = addUnique(next.interests);
-    else if (item.kind === 'institution') next.institutions = addUnique(next.institutions);
-    else if (item.kind === 'employer') next.pastEmployers = addUnique(next.pastEmployers);
+    const label = item.label.trim().slice(0, FACT_LIMITS.tagChars);
+    const addUnique = (list: string[], max: number) =>
+      list.length >= max || list.some((x) => x.toLowerCase() === label.toLowerCase()) ? list : [...list, label];
+    if (item.kind === 'skill') next.skills = addUnique(next.skills, FACT_LIMITS.skills);
+    else if (item.kind === 'interest') next.interests = addUnique(next.interests, FACT_LIMITS.interests);
+    else if (item.kind === 'institution') next.institutions = addUnique(next.institutions, FACT_LIMITS.institutions);
+    else if (item.kind === 'employer') next.pastEmployers = addUnique(next.pastEmployers, FACT_LIMITS.pastEmployers);
     else if (item.kind === 'project') {
-      const project: CandidateProject = { id: item.id, title: item.label, summary: item.detail || item.label };
-      if (!next.projects.some((p) => p.title.toLowerCase() === project.title.toLowerCase())) {
+      const project: CandidateProject = {
+        id: item.id.slice(0, 64),
+        title: item.label.trim().slice(0, FACT_LIMITS.projectTitleChars),
+        summary: (item.detail || item.label).trim().slice(0, FACT_LIMITS.projectSummaryChars),
+      };
+      if (
+        next.projects.length < FACT_LIMITS.projects &&
+        !next.projects.some((p) => p.title.toLowerCase() === project.title.toLowerCase())
+      ) {
         next.projects = [...next.projects, project];
       }
     }

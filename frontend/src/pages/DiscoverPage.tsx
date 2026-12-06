@@ -240,7 +240,7 @@ export function DiscoverPage() {
     if (hub !== null || theme !== null) {
       updateFilters({ ...filters, hub: hub || null, sector: theme || null, city: null });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // Apply deep-link filters once on arrival; later changes come from the filter UI.
   }, []);
 
   useEffect(() => {
@@ -250,7 +250,7 @@ export function DiscoverPage() {
     if (filters.hub) next.set('hub', filters.hub);
     if (filters.sector) next.set('theme', filters.sector);
     setSearchParams(next, { replace: true });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // Re-rank only when a filter field or the profile revision changes.
   }, [filters.hub, filters.sector, filters.nonBengaluruOnly, filters.nonYcOnly, filters.limit, profileVersion]);
 
   const activeData = staticReplay ?? matches;
@@ -397,7 +397,7 @@ export function DiscoverPage() {
               { label: 'Group founders by company', checked: grouped, set: setGrouped },
             ].map((opt) => (
               <label key={opt.label} className="inline-flex items-center gap-unit-2 cursor-pointer">
-                <input type="checkbox" checked={opt.checked} onChange={(e) => opt.set(e.target.checked)} className="rounded border-light-outline text-light-primary" />
+                <input type="checkbox" checked={opt.checked} onChange={(e) => opt.set(e.target.checked)} className="rounded-[4px] border-light-outline text-light-primary" />
                 <span>{opt.label}</span>
               </label>
             ))}

@@ -85,7 +85,7 @@ export function DraftStudioPage() {
         if (!draftsByAff[id]) void generateDraft(id, 'builder_proof_of_work', d);
       })
       .catch((err) => setError(err instanceof Error ? err.message : 'Founder not found.'));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // Refetch per founder; drafting reads the latest workspace state itself.
   }, [id]);
 
   const diff = useMemo(
@@ -247,7 +247,7 @@ export function DraftStudioPage() {
                   rows={14}
                   value={existing.body}
                   onChange={(e) => edit({ body: e.target.value })}
-                  className="rounded px-unit-3 py-unit-2 bg-light-surface border border-light-outline-variant leading-relaxed text-body-md font-body"
+                  className="rounded px-unit-3 py-unit-2 bg-light-surface border border-light-outline-variant leading-relaxed text-body-md font-body [field-sizing:content] min-h-[20rem]"
                 />
               </label>
               <p className="font-body text-body-sm text-light-on-surface-variant">

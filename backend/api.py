@@ -40,7 +40,11 @@ from backend.schemas import (
 # Host MIME registries disagree (the Windows registry maps .mjs to text/plain), and browsers
 # refuse to execute module scripts or workers served with a non-JavaScript type. Pin the types
 # the built SPA relies on so the PDF.js worker loads on every platform.
-for _ext, _type in ((".js", "text/javascript"), (".mjs", "text/javascript"), (".wasm", "application/wasm")):
+for _ext, _type in (
+    (".js", "text/javascript"),
+    (".mjs", "text/javascript"),
+    (".wasm", "application/wasm"),
+):
     mimetypes.add_type(_type, _ext)
 
 logger = logging.getLogger("unqueued.api")
@@ -184,7 +188,9 @@ def create_app(settings: Settings | None = None, spa_dist_dir: Path | None = Non
         return JSONResponse(status_code=exc.status_code, content=err_obj.to_payload(req_id))
 
     @application.exception_handler(RequestValidationError)
-    async def handle_validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:
+    async def handle_validation_error(
+        request: Request, exc: RequestValidationError
+    ) -> JSONResponse:
         req_id = getattr(request.state, "request_id", f"req_{uuid.uuid4().hex[:12]}")
         fields = [
             FieldErrorDetail(

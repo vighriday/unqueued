@@ -233,7 +233,9 @@ def evaluate_ranking(
         ndcgs = [p["ndcg_at_5"] for p in per_profile if p["ndcg_at_5"] is not None]
         results[mode] = {
             "profiles_evaluated": len(per_profile),
-            "mean_precision_at_5": round(statistics.mean(p["precision_at_5"] for p in per_profile), 4),
+            "mean_precision_at_5": round(
+                statistics.mean(p["precision_at_5"] for p in per_profile), 4
+            ),
             "mean_ndcg_at_5": round(statistics.mean(ndcgs), 4) if ndcgs else None,
             "warm_median_ms": round(statistics.median(timings), 2),
             "warm_p95_ms": round(percentile(timings, 95), 2),
@@ -242,7 +244,9 @@ def evaluate_ranking(
     return results
 
 
-def audit_drafts(catalog: CatalogStore, affiliations: list[AffiliationRecord], release: str) -> list[dict[str, Any]]:
+def audit_drafts(
+    catalog: CatalogStore, affiliations: list[AffiliationRecord], release: str
+) -> list[dict[str, Any]]:
     """Audit five drafts across different companies, angles and profile richness."""
     first_by_company: dict[str, AffiliationRecord] = {}
     for rec in affiliations:
