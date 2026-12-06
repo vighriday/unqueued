@@ -81,14 +81,14 @@ export function NarrativeSection() {
                 >
                   {ch.badge}
                 </span>
-                <h2 className="font-headline text-headline-md text-dark-on-surface mb-unit-1">{ch.title}</h2>
+                <h2 className="font-display text-serif-md text-dark-on-surface mb-unit-2 text-balance">{ch.title}</h2>
                 <p className="font-body text-body-sm text-dark-on-surface-variant">{ch.desc}</p>
               </div>
             );
           })}
         </div>
 
-        <div className="lg:col-span-7 min-w-0 w-full lg:sticky lg:top-24 bg-dark-surface-container-low border border-dark-outline-variant rounded-lg p-unit-6 sm:p-unit-8 min-h-[420px] flex flex-col justify-between gap-unit-6">
+        <div className="lg:col-span-7 min-w-0 w-full lg:sticky lg:top-24 material-dark rounded-xl p-unit-6 sm:p-unit-8 min-h-[420px] flex flex-col justify-between gap-unit-6">
           <div className="flex items-center justify-between border-b border-dark-outline-variant pb-unit-3">
             <span className="font-mono text-mono-md text-signal-mint">{CHAPTERS[scene].badge}</span>
             <span className="font-mono text-mono-sm text-dark-on-surface-variant">Interactive visual</span>

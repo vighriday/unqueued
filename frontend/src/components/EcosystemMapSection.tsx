@@ -35,11 +35,9 @@ export function EcosystemMapSection() {
       <div className="max-w-[1280px] mx-auto px-unit-4 sm:px-unit-8">
         <div className="flex flex-col gap-unit-5 mb-unit-8">
           <div className="max-w-2xl">
-            <span className="font-mono text-mono-sm text-light-on-surface-variant block mb-unit-2">
-              02 · GEOGRAPHIC DISCOVERY
-            </span>
-            <h2 className="font-headline text-headline-lg-mobile sm:text-headline-lg text-light-on-surface">
-              India&apos;s startup hubs
+            <span className="font-mono text-mono-sm text-light-on-surface-variant block mb-unit-3">Geographic discovery</span>
+            <h2 className="font-display text-serif-lg text-light-on-surface">
+              India&apos;s <em className="text-light-primary">startup hubs</em>
             </h2>
             <p className="font-body text-body-md text-light-on-surface-variant mt-unit-2">
               {totalCompanies > 0
