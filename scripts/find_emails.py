@@ -163,7 +163,7 @@ class Roster:
 
     published: dict[str, list[Found]]  # affiliation id -> founder-specific addresses
     shared: list[Found]  # outreach routes (hello@, careers@ ...): SHARED_ROUTE_LOCALS only
-    finds: list[Found]  # every address at the company domain: evidence for the domain's format
+    finds: list[Found]  # the domain's addresses that can teach its format (no nicknames)
     known: dict[str, NameParts]  # founders by affiliation id, named others as "x:<address>"
     unmapped: list[str] = field(default_factory=list)  # person-shaped, nobody's name: for review
 
@@ -191,7 +191,8 @@ def _assign(
     (a nickname the researcher listed for them). A crawled address with an unrelated local part
     is theirs only when the grievance-officer name beside it fuzzily contains their name.
     Role words that are not outreach routes (dmarc@, billing@ ...) are dropped: not a route, not
-    format evidence. Person-shaped addresses nobody owns are listed in ``unmapped``.
+    format evidence. Person-shaped addresses nobody owns are listed in ``unmapped``. A nickname
+    attributed to a founder stays published but is left out of ``finds`` (not a template).
     """
     owned = [(None, f) for f in finds] + notes
     owned = [(aff, f) for aff, f in owned if f.address.endswith("@" + domain)]
@@ -204,7 +205,8 @@ def _assign(
     published: dict[str, list[Found]] = {aff: [] for aff in people}
     shared: list[Found] = []
     unmapped: set[str] = set()
-    for owner, f in owned:
+    nicknames: set[int] = set()  # founder addresses no template makes: published, never evidence
+    for i, (owner, f) in enumerate(owned):
         local = f.address.rpartition("@")[0]
         kind, key, _ = classify_local(local, known)
         if kind == "role":
@@ -214,13 +216,16 @@ def _assign(
             published[key].append(f)
         elif key is None and owner and f.kind == "researcher_note":
             published[owner].append(f)
+            nicknames.add(i)
         elif key is None and (
             match := next((a for a, p in people.items() if _names_match(f.context_name, p)), None)
         ):
             published[match].append(f)
+            nicknames.add(i)
         elif kind == "person_shape":
             unmapped.add(f.address)
-    return Roster(published, shared, [f for _, f in owned], known, sorted(unmapped))
+    evidence = [f for i, (_, f) in enumerate(owned) if i not in nicknames]
+    return Roster(published, shared, evidence, known, sorted(unmapped))
 
 
 def _suppress(roster: Roster, domain: str, addrs: set[str]) -> tuple[set[str], set[str]]:

@@ -604,21 +604,58 @@ def test_assign_maps_finds_to_founders_and_routes():
         Found("who@mail.acme.in", "site_page", url, None),  # subdomain: not the company domain
         Found("dmarc@acme.in", "dmarc", url, None),  # a role word, but not an outreach route
         Found("billing@acme.in", "site_page", url, None),
+        Found("dmarcreports@acme.in", "site_page", url, None),  # "dmarc" anywhere: a role
+        Found("connect@acme.in", "site_page", url, None),  # an outreach route
     ]
     notes = [
         ("aff_dev", Found("vish@acme.in", "researcher_note", url, None)),  # nickname listed for him
         ("aff_dev", Found("careers@acme.in", "researcher_note", url, None)),
         ("aff_dev", Found("dev@gmail.com", "researcher_note", url, None)),
         ("aff_dev", Found("partnerships@acme.in", "researcher_note", url, None)),
+        (
+            "aff_dev",
+            Found("dv.menon@acme.in", "researcher_note", url, None),
+        ),  # nickname, two tokens
     ]
     roster = find_emails._assign("acme.in", people, finds, notes)
     addrs = lambda fs: [f.address for f in fs]  # noqa: E731
     assert addrs(roster.published["aff_ishan"]) == ["ib@acme.in"]  # fuzzy name beside the address
-    assert addrs(roster.published["aff_dev"]) == ["dev.menon@acme.in", "vish@acme.in"]
-    assert addrs(roster.shared) == ["hello@acme.in", "careers@acme.in", "partnerships@acme.in"]
+    assert addrs(roster.published["aff_dev"]) == [
+        "dev.menon@acme.in",
+        "vish@acme.in",
+        "dv.menon@acme.in",
+    ]
+    # a nickname stays his published address, but only a template-made address is format evidence
+    assert "vish@acme.in" not in addrs(roster.finds)
+    assert "dv.menon@acme.in" not in addrs(roster.finds)
+    assert "dev.menon@acme.in" in addrs(roster.finds)
+    assert addrs(roster.shared) == [
+        "hello@acme.in",
+        "connect@acme.in",
+        "careers@acme.in",
+        "partnerships@acme.in",
+    ]
+    assert "dmarcreports@acme.in" not in addrs(roster.shared) + roster.unmapped
     assert "dmarc@acme.in" not in addrs(roster.shared) + addrs(roster.published["aff_dev"])
     assert roster.unmapped == ["ishn.b@acme.in"]  # a person's shape, nobody's name: for review
     assert "ishn.b@acme.in" in addrs(roster.finds)  # still evidence for the domain's format ...
     assert "ishn.b@acme.in" not in [a for fs in roster.published.values() for a in addrs(fs)]
     assert sorted(p.first for k, p in roster.known.items() if k.startswith("x:")) == ["anita"]
     assert not any("gmail" in a or "mail.acme" in a for a in addrs(roster.finds))
+
+
+def test_unmapped_single_words_are_not_format_evidence_through_run_engine(tmp_path, monkeypatch):
+    founders = [("p1", "Mina Das"), ("p2", "Raj Soni")]
+    seed, priv = tmp_path / "seed", tmp_path / "private"
+    _write_seed(seed, priv, founders, {"p1": "solo.io", "p2": "pair.io"}, "")
+    monkeypatch.setitem(PAGES, "https://solo.io/contact", "<p>quokka@solo.io</p>")
+    monkeypatch.setitem(PAGES, "https://pair.io/contact", "<p>jo.lane@pair.io</p>")
+    _run((seed, priv), smtp=False)
+    data = json.loads((priv / "email_findings.json").read_text(encoding="utf-8"))
+    solo = data["affiliations"]["aff_p1"]["candidates"]
+    pair = data["affiliations"]["aff_p2"]["candidates"]
+    assert {c["basis"] for c in solo} == {"prior"}  # a bare handle taught nothing
+    assert (pair[0]["basis"], pair[0]["address"]) == ("domain_format", "raj.soni@pair.io")
+    assert data["affiliations"]["aff_p1"]["tier"] == "guess"
+    assert data["affiliations"]["aff_p2"]["tier"] == "likely"
+    assert "quokka@solo.io" in data["unmapped_person_shapes"]  # still listed for review

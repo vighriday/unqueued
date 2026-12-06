@@ -39,8 +39,9 @@ def _person_template(local: str, known: dict[str, NameParts]) -> str | None:
     kind, _, template = classify_local(local, known)
     if kind == "person_known":
         return template
-    if kind == "person_shape":  # an unknown person: only the separator tells the template
-        return next((t for sep, t in _SHAPE_TEMPLATES.items() if sep in local), "{first}")
+    if kind == "person_shape":  # an unknown person: only a separator tells the template
+        # a bare word nobody owns (builders, quokka) may be a department or a handle: no evidence
+        return next((t for sep, t in _SHAPE_TEMPLATES.items() if sep in local), None)
     return None  # role / other locals say nothing about the person format
 
 

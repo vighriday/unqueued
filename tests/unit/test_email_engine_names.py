@@ -126,3 +126,34 @@ def test_only_outreach_roles_are_shared_routes():
     ):
         assert local in ROLE_LOCALS and local not in SHARED_ROUTE_LOCALS, local
     assert SHARED_ROUTE_LOCALS < ROLE_LOCALS
+
+
+def test_dmarc_in_any_local_is_a_role():
+    for local in ("dmarc", "dmarcreports", "dmarcerror", "reports.dmarc", "DMARC-agg"):
+        assert classify_local(local, {}) == ("role", None, None), local
+
+
+def test_department_words_are_roles_not_people():
+    for local in ("builders", "contracts", "dpo", "infosec", "whistleblower", "partner", "talent"):
+        assert classify_local(local, {}) == ("role", None, None), local
+    for local in (
+        "compliance",
+        "recruiting",
+        "payments",
+        "invoices",
+        "procurement",
+        "audit",
+        "soc",
+    ):
+        assert classify_local(local, {}) == ("role", None, None), local
+
+
+def test_outreach_words_added_in_round_two_are_shared_routes():
+    for local in ("connect", "people", "talent", "hiring", "general", "recruit", "recruiting"):
+        assert local in SHARED_ROUTE_LOCALS, local
+    for local in ("recruitment", "partner"):
+        assert local in SHARED_ROUTE_LOCALS, local
+    for local in ("builders", "contracts", "dpo", "infosec", "whistleblower", "hostmaster", "root"):
+        assert local in ROLE_LOCALS and local not in SHARED_ROUTE_LOCALS, local
+    for local in ("compliance", "payments", "orders", "invoices", "tax", "vendors", "sec", "audit"):
+        assert local in ROLE_LOCALS and local not in SHARED_ROUTE_LOCALS, local

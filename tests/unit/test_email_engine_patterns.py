@@ -32,8 +32,18 @@ def test_domain_format_learned_from_known_person():
 
 def test_domain_formats_counts_known_and_shape_locals():
     finds = [_found("asha.rao@acme.in"), _found("dev_nair@acme.in"), _found("kiran@acme.in")]
-    counts = domain_formats(finds, {"a": name_parts("Asha Rao")})
+    known = {"a": name_parts("Asha Rao"), "k": name_parts("Kiran Mehta")}
+    counts = domain_formats(finds, known)
     assert counts == Counter({"{first}.{last}": 1, "{first}_{last}": 1, "{first}": 1})
+
+
+def test_a_bare_word_nobody_owns_is_not_format_evidence():
+    # builders@, connect@, quokka@: a department or a handle, not how this company names people
+    finds = [_found("quokka@acme.in"), _found("zebra@acme.in")]
+    assert domain_formats(finds, {"a": name_parts("Asha Rao")}) == Counter()
+    # a two-token shape from someone unknown still shows the separator
+    assert domain_formats([_found("jo.lane@acme.in")], {}) == Counter({"{first}.{last}": 1})
+    assert domain_formats([_found("jo_lane@acme.in")], {}) == Counter({"{first}_{last}": 1})
 
 
 def test_domain_formats_prefers_known_match_over_shape():
@@ -58,7 +68,7 @@ def test_domain_formats_ignores_foreign_domain_addresses():
 
 def test_domain_formats_counts_each_address_once():
     finds = [_found("kiran@acme.in"), _found("kiran@acme.in", "dmarc"), _found("Kiran@ACME.in")]
-    assert domain_formats(finds, {}) == Counter({"{first}": 1})
+    assert domain_formats(finds, {"k": name_parts("Kiran Mehta")}) == Counter({"{first}": 1})
 
 
 def test_domain_formats_empty():

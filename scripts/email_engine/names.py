@@ -74,6 +74,39 @@ ROLE_LOCALS: frozenset[str] = frozenset(
         "it",
         "ops",
         "operations",
+        "builders",
+        "connect",
+        "contracts",
+        "dpo",
+        "infosec",
+        "partner",
+        "whistleblower",
+        "hostmaster",
+        "root",
+        "service",
+        "people",
+        "talent",
+        "hiring",
+        "general",
+        "compliance",
+        "recruit",
+        "recruiting",
+        "recruitment",
+        "onboarding",
+        "payments",
+        "orders",
+        "invoices",
+        "accounting",
+        "tax",
+        "procurement",
+        "vendor",
+        "vendors",
+        "sec",
+        "soc",
+        "trust",
+        "safety",
+        "risk",
+        "audit",
     }
 )
 # Role words nobody writes to for outreach: machine, legal or back-office mailboxes. They are
@@ -102,6 +135,30 @@ SHARED_ROUTE_LOCALS: frozenset[str] = ROLE_LOCALS - {
     "ops",
     "mail",
     "email",
+    "builders",
+    "contracts",
+    "dpo",
+    "infosec",
+    "whistleblower",
+    "hostmaster",
+    "root",
+    "service",
+    "compliance",
+    "onboarding",
+    "payments",
+    "orders",
+    "invoices",
+    "accounting",
+    "tax",
+    "procurement",
+    "vendor",
+    "vendors",
+    "sec",
+    "soc",
+    "trust",
+    "safety",
+    "risk",
+    "audit",
 }
 
 _SHAPE_RE = re.compile(r"^(?:[a-z]+[._][a-z]+|[a-z]{3,})$")
@@ -146,7 +203,7 @@ def classify_local(
 ) -> tuple[LocalKind, str | None, str | None]:
     """Return (kind, matched person key, matched template) for an address local part."""
     local = local.lower()
-    if local in ROLE_LOCALS:
+    if local in ROLE_LOCALS or "dmarc" in local:  # dmarcreports, dmarcerror ...: report mailboxes
         return "role", None, None
     for key, parts in known.items():
         for template in TEMPLATES:
