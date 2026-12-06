@@ -73,6 +73,90 @@ class ContactAuditSummary(StrictResponseModel):
     medianMinutesPerAttempt: float | None = None
 
 
+ContactTier = Literal["verified", "published", "likely", "guess", "shared", "none", "stale"]
+MailboxStatus = Literal["accepted", "rejected", "catch_all", "blocked", "not_tested"]
+ReceiptKind = Literal[
+    "site_page",
+    "grievance_officer",
+    "dmarc",
+    "soa",
+    "researcher_note",
+    "format_evidence",
+    "mailbox_accepted",
+    "mailbox_rejected",
+    "catch_all",
+    "blocked",
+    "avatar",
+]
+
+
+class ContactReceipt(StrictResponseModel):
+    """One fixed-copy proof point behind a contact tier; never an address."""
+
+    kind: ReceiptKind
+    label: str
+    observedAt: str
+
+
+class EmailTierCounts(StrictResponseModel):
+    verified: int
+    published: int
+    likely: int
+    guess: int
+    shared: int
+    none: int
+    stale: int
+
+
+class EmailMailboxCounts(StrictResponseModel):
+    accepted: int
+    rejected: int
+    catchAll: int
+    blocked: int
+    notTested: int
+
+
+class EmailWaterfallStage(StrictResponseModel):
+    stage: str
+    label: str
+    resolved: int
+
+
+class EmailAccuracy(StrictResponseModel):
+    n: int
+    top1: int
+    top3: int
+    founderN: int
+    founderTop1: int
+
+
+class EmailCalibration(StrictResponseModel):
+    positive: str
+    negative: str
+    ambiguous: str
+
+
+class EmailEngineSummary(StrictResponseModel):
+    """Measured results of the founder email waterfall (aggregates only, no addresses)."""
+
+    isMeasured: bool
+    attempted: int
+    tiers: EmailTierCounts
+    found: int
+    waterfall: list[EmailWaterfallStage]
+    mailbox: EmailMailboxCounts
+    providers: dict[str, int]
+    catchAllDomains: int
+    blockedDomains: int
+    accuracy: EmailAccuracy
+    accuracyWithColleagues: EmailAccuracy
+    calibration: EmailCalibration | None = None
+    medianAutomatedSeconds: float
+    manualMinutesTotal: float
+    smtpSessions: int
+    cashInr: int
+
+
 class CostEstimateSummary(StrictResponseModel):
     isAssumption: bool = True
     currency: str = "INR"
@@ -90,6 +174,7 @@ class CatalogStatsResponse(StrictResponseModel):
     sectors: dict[str, int]
     diversityMetrics: DiversityMetrics
     contactAuditSummary: ContactAuditSummary
+    emailEngine: EmailEngineSummary | None = None
     costEstimates: CostEstimateSummary
 
 
@@ -154,6 +239,9 @@ class SanitizedContactInfo(StrictResponseModel):
     checkedAt: str | None = None
     isStale: bool
     guidance: str
+    tier: ContactTier | None = None
+    mailbox: MailboxStatus | None = None
+    receipts: list[ContactReceipt] = Field(default_factory=list)
 
 
 class PersonDossierResponse(StrictResponseModel):
@@ -177,6 +265,7 @@ class CompanyFounderRef(StrictResponseModel):
     displayName: str
     role: str
     contactCategory: ContactCategory
+    contactTier: ContactTier | None = None
 
 
 class DiscoveryListing(StrictResponseModel):
@@ -313,6 +402,7 @@ class MatchResultItem(StrictResponseModel):
     evidenceIds: list[str]
     hardUnknownFlags: list[str]
     contactCategory: Literal["published_named", "published_shared", "unresolved", "invalid"]
+    contactTier: ContactTier | None = None
 
 
 class MatchesResponse(StrictResponseModel):

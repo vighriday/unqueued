@@ -1,5 +1,26 @@
 export type RankMode = 'hybrid_semantic' | 'lexical';
 export type ContactCategory = 'published_named' | 'published_shared' | 'unresolved' | 'invalid';
+export type ContactTier =
+  | 'verified'
+  | 'published'
+  | 'likely'
+  | 'guess'
+  | 'shared'
+  | 'none'
+  | 'stale';
+export type MailboxStatus = 'accepted' | 'rejected' | 'catch_all' | 'blocked' | 'not_tested';
+export type ContactReceiptKind =
+  | 'site_page'
+  | 'grievance_officer'
+  | 'dmarc'
+  | 'soa'
+  | 'researcher_note'
+  | 'format_evidence'
+  | 'mailbox_accepted'
+  | 'mailbox_rejected'
+  | 'catch_all'
+  | 'blocked'
+  | 'avatar';
 export type DnsStatus =
   | 'valid_mx'
   | 'a_fallback'
@@ -37,6 +58,45 @@ export interface HealthResponse {
   companyCount: number;
 }
 
+export interface ContactReceipt {
+  kind: ContactReceiptKind;
+  label: string;
+  observedAt: string;
+}
+
+export interface EmailAccuracy {
+  n: number;
+  top1: number;
+  top3: number;
+  founderN: number;
+  founderTop1: number;
+}
+
+export interface EmailEngineSummary {
+  isMeasured: boolean;
+  attempted: number;
+  tiers: Record<ContactTier, number>;
+  found: number;
+  waterfall: { stage: string; label: string; resolved: number }[];
+  mailbox: {
+    accepted: number;
+    rejected: number;
+    catchAll: number;
+    blocked: number;
+    notTested: number;
+  };
+  providers: Record<string, number>;
+  catchAllDomains: number;
+  blockedDomains: number;
+  accuracy: EmailAccuracy;
+  accuracyWithColleagues: EmailAccuracy;
+  calibration: { positive: string; negative: string; ambiguous: string } | null;
+  medianAutomatedSeconds: number;
+  manualMinutesTotal: number;
+  smtpSessions: number;
+  cashInr: number;
+}
+
 export interface CatalogStatsResponse {
   catalogRelease: string;
   generatedAt: string;
@@ -66,6 +126,7 @@ export interface CatalogStatsResponse {
     dnsValidAmongNamed: number;
     medianMinutesPerAttempt: number | null;
   };
+  emailEngine?: EmailEngineSummary | null;
   costEstimates: {
     isAssumption: boolean;
     currency: string;
@@ -133,6 +194,9 @@ export interface PersonDossierResponse {
     checkedAt: string | null;
     isStale: boolean;
     guidance: string;
+    tier?: ContactTier | null;
+    mailbox?: MailboxStatus | null;
+    receipts?: ContactReceipt[];
   };
   evidence: EvidenceSummary[];
   signals: SignalSummary[];
@@ -143,6 +207,7 @@ export interface CompanyFounderRef {
   displayName: string;
   role: string;
   contactCategory: ContactCategory;
+  contactTier?: ContactTier | null;
 }
 
 export interface DiscoveryListing {
@@ -252,6 +317,7 @@ export interface MatchResultItem {
   evidenceIds: string[];
   hardUnknownFlags: string[];
   contactCategory: ContactCategory;
+  contactTier?: ContactTier | null;
 }
 
 export interface MatchesResponse {

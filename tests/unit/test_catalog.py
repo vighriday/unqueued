@@ -3,15 +3,23 @@
 from __future__ import annotations
 
 import csv
+import json
 import shutil
 import sqlite3
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
-from backend.catalog import CatalogStore, compute_is_stale, open_readonly_connection
+from backend.catalog import (
+    CONTACT_GUIDANCE,
+    CatalogStore,
+    compute_is_stale,
+    open_readonly_connection,
+)
 from backend.config import ROOT_DIR, Settings
 from scripts.import_catalog import build_sqlite_catalog, validate_seed_directory
+
+from tests.conftest import EngineCatalog
 
 
 def test_real_seed_meets_diversity_and_scale_floors() -> None:
@@ -200,3 +208,121 @@ def test_release_id_is_stable_across_line_endings(tmp_path: Path) -> None:
         ids.append(write_manifest(seed, accepted, rejections))
     assert ids[0] == ids[1]
     assert ids[0].startswith("rel_")
+
+
+# --- contact tiers, mailbox status and receipts (never an address) ---------------------------
+
+
+def _contact_evidence(store: CatalogStore, affiliation_id: str) -> str:
+    dossier = store.get_person_dossier(affiliation_id)
+    return next(e.summary for e in dossier.evidence if e.predicate == "contact_category")
+
+
+def test_tier_mailbox_and_receipts_reach_the_dossier(engine_catalog: EngineCatalog) -> None:
+    store = CatalogStore(engine_catalog.settings)
+    contact = store.get_person_dossier(engine_catalog.verified).contact
+    assert (contact.category, contact.tier, contact.mailbox) == (
+        "published_named",
+        "verified",
+        "accepted",
+    )
+    assert [(r.kind, r.label, r.observedAt) for r in contact.receipts] == [
+        ("site_page", "Published on the company's website", "2026-12-05T16:20:00Z"),
+        (
+            "mailbox_accepted",
+            "The company's mail server confirmed this mailbox exists",
+            "2026-12-05T16:20:00Z",
+        ),
+    ]
+    assert contact.guidance == (
+        "The company's mail server confirmed this mailbox exists. "
+        "The address is kept private; test emails go to a capture sink."
+    )
+    assert _contact_evidence(store, engine_catalog.verified) == (
+        "Contact: Mailbox confirmed · checked 2026-12-05"
+    )
+
+    stale = store.get_person_dossier(engine_catalog.stale).contact
+    assert (stale.tier, stale.mailbox) == ("stale", "rejected")
+    assert stale.guidance == "A published address is no longer accepted by the mail server."
+    assert _contact_evidence(store, engine_catalog.stale) == (
+        "Contact: Published address no longer accepted · checked 2026-12-05"
+    )
+
+
+def test_contact_rows_without_a_tier_still_load(engine_catalog: EngineCatalog) -> None:
+    store = CatalogStore(engine_catalog.settings)
+    contact = store.get_person_dossier(engine_catalog.legacy).contact
+    assert (contact.tier, contact.mailbox, contact.receipts) == (None, None, [])
+    assert contact.guidance == CONTACT_GUIDANCE["unresolved"]  # the old per-category copy
+    assert _contact_evidence(store, engine_catalog.legacy) == (
+        "Sanitized contact observation: unresolved (DNS: valid_mx)"
+    )
+
+
+def test_contact_tier_reaches_every_company_founder(engine_catalog: EngineCatalog) -> None:
+    founders = {
+        f.affiliationId: f.contactTier
+        for c in CatalogStore(engine_catalog.settings).list_companies().companies
+        for f in c.founders
+    }
+    assert founders[engine_catalog.verified] == "verified"
+    assert founders[engine_catalog.stale] == "stale"
+    assert founders[engine_catalog.legacy] is None
+
+
+def test_stats_expose_the_engine_summary_in_camel_case(engine_catalog: EngineCatalog) -> None:
+    engine = CatalogStore(engine_catalog.settings).get_stats().emailEngine
+    assert engine is not None
+    dumped = engine.model_dump()
+    assert (dumped["isMeasured"], dumped["attempted"], dumped["found"]) == (True, 54, 9)
+    assert sum(dumped["tiers"].values()) == 54 and dumped["tiers"]["stale"] == 1
+    assert dumped["mailbox"] == {
+        "accepted": 6,
+        "rejected": 2,
+        "catchAll": 5,
+        "blocked": 7,
+        "notTested": 34,
+    }
+    assert dumped["waterfall"][0] == {
+        "stage": "published_site",
+        "label": "Published on the company's website",
+        "resolved": 3,
+    }
+    assert dumped["accuracy"] == {"n": 40, "top1": 22, "top3": 31, "founderN": 18, "founderTop1": 9}
+    assert dumped["accuracyWithColleagues"]["top1"] == 30
+    assert dumped["calibration"] == {
+        "positive": "accepted",
+        "negative": "rejected",
+        "ambiguous": "catch_all",
+    }
+    assert (dumped["catchAllDomains"], dumped["blockedDomains"], dumped["providers"]["google"]) == (
+        4,
+        6,
+        14,
+    )
+    assert (dumped["medianAutomatedSeconds"], dumped["manualMinutesTotal"]) == (4.5, 36.5)
+    assert (dumped["smtpSessions"], dumped["cashInr"]) == (25, 0)
+
+
+def test_stats_engine_is_none_without_a_summary_and_calibration_may_be_null(
+    engine_catalog: EngineCatalog,
+) -> None:
+    path = engine_catalog.settings.catalog_manifest_path
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    manifest["email_engine_summary"]["calibration"] = None
+    path.write_text(json.dumps(manifest), encoding="utf-8")
+    engine = CatalogStore(engine_catalog.settings).get_stats().emailEngine
+    assert engine is not None and engine.calibration is None
+
+    del manifest["email_engine_summary"]
+    path.write_text(json.dumps(manifest), encoding="utf-8")
+    assert CatalogStore(engine_catalog.settings).get_stats().emailEngine is None
+
+
+def test_no_public_contact_output_contains_an_address(engine_catalog: EngineCatalog) -> None:
+    store = CatalogStore(engine_catalog.settings)
+    for rec in store.list_active_affiliations():
+        assert "@" not in store.get_person_dossier(rec.affiliation_id).model_dump_json()
+    assert "@" not in store.get_stats().model_dump_json()
+    assert "@" not in store.list_companies().model_dump_json()

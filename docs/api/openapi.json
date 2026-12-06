@@ -289,6 +289,16 @@
           "diversityMetrics": {
             "$ref": "#/components/schemas/DiversityMetrics"
           },
+          "emailEngine": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EmailEngineSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "generatedAt": {
             "title": "Generatedat",
             "type": "string"
@@ -417,6 +427,26 @@
             ],
             "title": "Contactcategory",
             "type": "string"
+          },
+          "contactTier": {
+            "anyOf": [
+              {
+                "enum": [
+                  "verified",
+                  "published",
+                  "likely",
+                  "guess",
+                  "shared",
+                  "none",
+                  "stale"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contacttier"
           },
           "displayName": {
             "title": "Displayname",
@@ -719,6 +749,44 @@
           "dnsValidAmongNamed"
         ],
         "title": "ContactAuditSummary",
+        "type": "object"
+      },
+      "ContactReceipt": {
+        "additionalProperties": false,
+        "description": "One fixed-copy proof point behind a contact tier; never an address.",
+        "properties": {
+          "kind": {
+            "enum": [
+              "site_page",
+              "grievance_officer",
+              "dmarc",
+              "soa",
+              "researcher_note",
+              "format_evidence",
+              "mailbox_accepted",
+              "mailbox_rejected",
+              "catch_all",
+              "blocked",
+              "avatar"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "observedAt": {
+            "title": "Observedat",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "label",
+          "observedAt"
+        ],
+        "title": "ContactReceipt",
         "type": "object"
       },
       "CostEstimateSummary": {
@@ -1087,6 +1155,263 @@
         "title": "DraftReviewResponse",
         "type": "object"
       },
+      "EmailAccuracy": {
+        "additionalProperties": false,
+        "properties": {
+          "founderN": {
+            "title": "Foundern",
+            "type": "integer"
+          },
+          "founderTop1": {
+            "title": "Foundertop1",
+            "type": "integer"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "top1": {
+            "title": "Top1",
+            "type": "integer"
+          },
+          "top3": {
+            "title": "Top3",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "n",
+          "top1",
+          "top3",
+          "founderN",
+          "founderTop1"
+        ],
+        "title": "EmailAccuracy",
+        "type": "object"
+      },
+      "EmailCalibration": {
+        "additionalProperties": false,
+        "properties": {
+          "ambiguous": {
+            "title": "Ambiguous",
+            "type": "string"
+          },
+          "negative": {
+            "title": "Negative",
+            "type": "string"
+          },
+          "positive": {
+            "title": "Positive",
+            "type": "string"
+          }
+        },
+        "required": [
+          "positive",
+          "negative",
+          "ambiguous"
+        ],
+        "title": "EmailCalibration",
+        "type": "object"
+      },
+      "EmailEngineSummary": {
+        "additionalProperties": false,
+        "description": "Measured results of the founder email waterfall (aggregates only, no addresses).",
+        "properties": {
+          "accuracy": {
+            "$ref": "#/components/schemas/EmailAccuracy"
+          },
+          "accuracyWithColleagues": {
+            "$ref": "#/components/schemas/EmailAccuracy"
+          },
+          "attempted": {
+            "title": "Attempted",
+            "type": "integer"
+          },
+          "blockedDomains": {
+            "title": "Blockeddomains",
+            "type": "integer"
+          },
+          "calibration": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EmailCalibration"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cashInr": {
+            "title": "Cashinr",
+            "type": "integer"
+          },
+          "catchAllDomains": {
+            "title": "Catchalldomains",
+            "type": "integer"
+          },
+          "found": {
+            "title": "Found",
+            "type": "integer"
+          },
+          "isMeasured": {
+            "title": "Ismeasured",
+            "type": "boolean"
+          },
+          "mailbox": {
+            "$ref": "#/components/schemas/EmailMailboxCounts"
+          },
+          "manualMinutesTotal": {
+            "title": "Manualminutestotal",
+            "type": "number"
+          },
+          "medianAutomatedSeconds": {
+            "title": "Medianautomatedseconds",
+            "type": "number"
+          },
+          "providers": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Providers",
+            "type": "object"
+          },
+          "smtpSessions": {
+            "title": "Smtpsessions",
+            "type": "integer"
+          },
+          "tiers": {
+            "$ref": "#/components/schemas/EmailTierCounts"
+          },
+          "waterfall": {
+            "items": {
+              "$ref": "#/components/schemas/EmailWaterfallStage"
+            },
+            "title": "Waterfall",
+            "type": "array"
+          }
+        },
+        "required": [
+          "isMeasured",
+          "attempted",
+          "tiers",
+          "found",
+          "waterfall",
+          "mailbox",
+          "providers",
+          "catchAllDomains",
+          "blockedDomains",
+          "accuracy",
+          "accuracyWithColleagues",
+          "medianAutomatedSeconds",
+          "manualMinutesTotal",
+          "smtpSessions",
+          "cashInr"
+        ],
+        "title": "EmailEngineSummary",
+        "type": "object"
+      },
+      "EmailMailboxCounts": {
+        "additionalProperties": false,
+        "properties": {
+          "accepted": {
+            "title": "Accepted",
+            "type": "integer"
+          },
+          "blocked": {
+            "title": "Blocked",
+            "type": "integer"
+          },
+          "catchAll": {
+            "title": "Catchall",
+            "type": "integer"
+          },
+          "notTested": {
+            "title": "Nottested",
+            "type": "integer"
+          },
+          "rejected": {
+            "title": "Rejected",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "accepted",
+          "rejected",
+          "catchAll",
+          "blocked",
+          "notTested"
+        ],
+        "title": "EmailMailboxCounts",
+        "type": "object"
+      },
+      "EmailTierCounts": {
+        "additionalProperties": false,
+        "properties": {
+          "guess": {
+            "title": "Guess",
+            "type": "integer"
+          },
+          "likely": {
+            "title": "Likely",
+            "type": "integer"
+          },
+          "none": {
+            "title": "None",
+            "type": "integer"
+          },
+          "published": {
+            "title": "Published",
+            "type": "integer"
+          },
+          "shared": {
+            "title": "Shared",
+            "type": "integer"
+          },
+          "stale": {
+            "title": "Stale",
+            "type": "integer"
+          },
+          "verified": {
+            "title": "Verified",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "verified",
+          "published",
+          "likely",
+          "guess",
+          "shared",
+          "none",
+          "stale"
+        ],
+        "title": "EmailTierCounts",
+        "type": "object"
+      },
+      "EmailWaterfallStage": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "resolved": {
+            "title": "Resolved",
+            "type": "integer"
+          },
+          "stage": {
+            "title": "Stage",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stage",
+          "label",
+          "resolved"
+        ],
+        "title": "EmailWaterfallStage",
+        "type": "object"
+      },
       "EvidenceSummary": {
         "additionalProperties": false,
         "properties": {
@@ -1429,6 +1754,26 @@
             "title": "Contactcategory",
             "type": "string"
           },
+          "contactTier": {
+            "anyOf": [
+              {
+                "enum": [
+                  "verified",
+                  "published",
+                  "likely",
+                  "guess",
+                  "shared",
+                  "none",
+                  "stale"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contacttier"
+          },
           "coverage": {
             "title": "Coverage",
             "type": "number"
@@ -1740,6 +2085,51 @@
           "isStale": {
             "title": "Isstale",
             "type": "boolean"
+          },
+          "mailbox": {
+            "anyOf": [
+              {
+                "enum": [
+                  "accepted",
+                  "rejected",
+                  "catch_all",
+                  "blocked",
+                  "not_tested"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mailbox"
+          },
+          "receipts": {
+            "items": {
+              "$ref": "#/components/schemas/ContactReceipt"
+            },
+            "title": "Receipts",
+            "type": "array"
+          },
+          "tier": {
+            "anyOf": [
+              {
+                "enum": [
+                  "verified",
+                  "published",
+                  "likely",
+                  "guess",
+                  "shared",
+                  "none",
+                  "stale"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tier"
           }
         },
         "required": [
