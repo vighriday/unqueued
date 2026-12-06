@@ -111,21 +111,36 @@ Release IDs are content-addressed: `rel_<newest observed_at date>_<hash of LF-no
 
 ## 3. Sanitized Contact Metadata vs Private Audit Data
 
-Raw contact research (`data/private/contact_audit.csv`, gitignored) records founder-level discovery attempts, minutes spent, failure reasons, and DNS outcomes. Public catalog `evidence` rows with `predicate = "contact_category"` expose **only**:
+The founder email engine (`scripts/find_emails.py`, described in [email-engine.md](email-engine.md)) and the private audit (`data/private/contact_audit.csv`, gitignored) hold the full research: addresses, candidates, SMTP transcripts, minutes spent and failure reasons. Public catalog `evidence` rows with `predicate = "contact_category"` (one per affiliation, `subject_type = "affiliation"`) expose **only** this shape:
 
 ```json
 {
-  "category": "published_named",
+  "category": "published_shared",
   "dns_status": "valid_mx",
-  "checked_at": "2026-12-05T16:00:00Z",
-  "method": "official_team_page_and_dns"
+  "checked_at": "2026-12-06T13:42:43Z",
+  "method": "engine_v1",
+  "tier": "likely",
+  "mailbox": "catch_all",
+  "receipts": [
+    { "kind": "format_evidence", "label": "Address format learned from 1 other address(es) at this company", "observedAt": "2026-12-06T13:42:43Z" },
+    { "kind": "catch_all", "label": "This server accepts every address, so the mailbox can't be confirmed", "observedAt": "2026-12-06T13:42:43Z" }
+  ]
 }
 ```
 
-Allowed `category` values: `published_named`, `published_shared`, `unresolved`, `invalid`.  
-Allowed `dns_status` values: `valid_mx`, `a_fallback`, `null_mx`, `invalid_syntax`, `timeout_unknown`, `not_checked`.
+| Field | Allowed values | Meaning |
+|:--|:--|:--|
+| `category` | `published_named`, `published_shared`, `unresolved`, `invalid` | Where an address came from: the company or founder published one for this founder, only a shared route, nothing, or a broken domain |
+| `dns_status` | `valid_mx`, `a_fallback`, `null_mx`, `invalid_syntax`, `timeout_unknown`, `not_checked` | Whether the company's domain accepts mail at all |
+| `tier` | `verified`, `published`, `likely`, `guess`, `shared`, `none`, `stale` | How sure the engine is about the founder's best address |
+| `mailbox` | `accepted`, `rejected`, `catch_all`, `blocked`, `not_tested` | What the company's mail server said about that address |
+| `receipts[].kind` | `site_page`, `grievance_officer`, `dmarc`, `soa`, `researcher_note`, `format_evidence`, `format_prior`, `mailbox_accepted`, `mailbox_rejected`, `catch_all`, `blocked`, `avatar`, `mail_domain` | One proof point each, with a fixed-copy `label` and `observedAt` |
 
-No email local-parts, email strings, or contact-identifying raw excerpts ever enter `data/seed/*.csv` or HTTP API responses.
+`tier`, `mailbox` and `receipts` are optional: rows written before the engine carry only the first four fields, and the API reports them as `null`/empty. The row's `expires_at` is `checked_at` + 30 days.
+
+`catalog_manifest.json` carries two aggregates: `contact_audit_summary` (counts by `category`) and `email_engine_summary` (tiers, waterfall stages, mailbox outcomes, mail providers, leave-one-out accuracy, calibration, timing, SMTP sessions, cash spent and the pre-engine baseline). The API serves them as `contactAuditSummary` and `emailEngine`; dossiers expose the row as `contact`, and match and company rows expose the tier as `contactTier`.
+
+No email local part, address string or contact-identifying raw excerpt ever enters `data/seed/*.csv`, the manifest or an HTTP response: the importer rejects any email in a seed CSV, the engine's `public_value()` refuses any string containing `@`, and `scripts/check_repo_hygiene.py` fails CI on an address at any catalog domain.
 
 ---
 

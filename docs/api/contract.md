@@ -40,15 +40,15 @@ Returns runtime readiness, active catalog release, and model state. Contains zer
 ```json
 {
   "ready": true,
-  "catalogRelease": "rel_20261205_abc123",
+  "catalogRelease": "rel_20261206_45a85d22",
   "semanticReady": true,
   "rankMode": "hybrid_semantic",
   "modelVersion": "BAAI/bge-small-en-v1.5@fastembed-onnx",
-  "affiliationCount": 38,
-  "companyCount": 26
+  "affiliationCount": 54,
+  "companyCount": 30
 }
 ```
-(`rankMode` is `"hybrid_semantic"` when FastEmbed + precomputed vectors are active, or `"lexical"` in fallback mode.)
+(`rankMode` is `"hybrid_semantic"` when FastEmbed + precomputed vectors are active, or `"lexical"` in fallback mode.) `HEAD /api/v1/health` also returns `200`, with no body, for uptime monitors.
 
 ---
 
@@ -59,57 +59,83 @@ Returns curated corpus distributions, freshness counts, sanitized aggregate cont
 **Response `200`**:
 ```json
 {
-  "catalogRelease": "rel_20261205_abc123",
-  "generatedAt": "2026-12-05T18:00:00Z",
+  "catalogRelease": "rel_20261206_45a85d22",
+  "generatedAt": "2026-12-06T15:56:28Z",
   "counts": {
-    "companies": 26,
-    "founders": 38,
-    "affiliations": 38,
-    "reviewedEvidence": 120,
-    "signals": 28
+    "companies": 30,
+    "founders": 54,
+    "affiliations": 54,
+    "reviewedEvidence": 185,
+    "signals": 30
   },
   "sourceFamilies": {
-    "company_official": 26,
-    "vc_portfolio": 18,
-    "yc_directory": 8
+    "company_official": 158,
+    "vc_portfolio": 12,
+    "yc_directory": 15
   },
   "cities": {
-    "Bengaluru": 11,
-    "Hyderabad": 5,
-    "Gurugram": 4,
-    "Mumbai": 3,
+    "Bengaluru": 10,
+    "Chennai": 6,
+    "Mumbai": 4,
+    "Noida": 3,
+    "Hyderabad": 2,
+    "New Delhi": 2,
     "Pune": 2,
-    "Chennai": 1
+    "Gurugram": 1
   },
   "sectors": {
-    "AI / Developer Tools": 10,
-    "Fintech / FinOps": 6
+    "AI / Developer Tools": 3,
+    "Voice & Speech AI": 3,
+    "...": 1
   },
   "diversityMetrics": {
-    "nonBengaluruCompanyShare": 0.577,
-    "nonYcCompanyShare": 0.692,
-    "distinctCities": 6,
+    "nonBengaluruCompanyShare": 0.667,
+    "nonYcCompanyShare": 0.833,
+    "distinctCities": 8,
     "distinctSourceFamilies": 3
   },
   "contactAuditSummary": {
     "isMeasured": true,
-    "attempted": 38,
-    "publishedNamed": 5,
-    "publishedShared": 14,
-    "unresolved": 18,
-    "invalid": 1,
-    "dnsValidAmongNamed": 5,
-    "medianMinutesPerAttempt": 1.2
+    "attempted": 54,
+    "publishedNamed": 8,
+    "publishedShared": 39,
+    "unresolved": 7,
+    "invalid": 0,
+    "dnsValidAmongNamed": 8,
+    "medianMinutesPerAttempt": 0.46
+  },
+  "emailEngine": {
+    "isMeasured": true,
+    "attempted": 54,
+    "tiers": { "verified": 18, "published": 7, "likely": 8, "guess": 20, "shared": 1, "none": 0, "stale": 0 },
+    "found": 25,
+    "waterfall": [
+      { "stage": "published_site", "label": "Published on the company's website", "resolved": 4 },
+      { "stage": "...", "label": "...", "resolved": 0 }
+    ],
+    "mailbox": { "accepted": 19, "rejected": 0, "catchAll": 26, "blocked": 8, "notTested": 1 },
+    "providers": { "google": 26, "microsoft": 5, "proofpoint": 1 },
+    "catchAllDomains": 15,
+    "blockedDomains": 5,
+    "accuracy": { "n": 8, "top1": 6, "top3": 7, "founderN": 8, "founderTop1": 6 },
+    "accuracyWithColleagues": { "n": 8, "top1": 6, "top3": 7, "founderN": 8, "founderTop1": 6 },
+    "calibration": { "positive": "accepted", "negative": "rejected", "ambiguous": "catch_all" },
+    "medianAutomatedSeconds": 4.38,
+    "manualMinutesTotal": 35.39,
+    "smtpSessions": 32,
+    "cashInr": 0,
+    "baseline": { "found": 2, "attempted": 54, "method": "manual check of official pages", "date": "2026-12-05" }
   },
   "costEstimates": {
     "isAssumption": true,
     "currency": "INR",
     "assumedHourlyRateInr": 300,
     "keylessHybridPer1kAttemptsInr": 6000,
-    "notes": "Assumes 1.2 min/attempt at INR 300/hr; API cash cost INR 0."
+    "notes": "Illustrative planning baseline assumes 1.2 min/attempt at INR 300/hr and INR 0 mandatory paid API spend; measured yield adjusts effective cost per named result."
   }
 }
 ```
+`contactAuditSummary` counts founders by where their address came from (`publishedNamed`: the company or founder published one). `emailEngine` is the founder email engine's measured run (aggregates only, never an address); it is `null` for a catalog built without one. Field meanings: [email engine notes](../architecture/email-engine.md).
 
 ---
 
@@ -120,12 +146,12 @@ Company-level view of the active catalog used by the hub map and catalog browser
 **Response `200`** (abridged):
 ```json
 {
-  "catalogRelease": "rel_20261205_e78b9a6f",
+  "catalogRelease": "rel_20261206_45a85d22",
   "companies": [
     {
-      "id": "cmp_bluecopa",
-      "name": "Bluecopa",
-      "canonicalDomain": "bluecopa.com",
+      "id": "cmp_acme",
+      "name": "Acme Ledger",
+      "canonicalDomain": "acme.example",
       "city": "Hyderabad",
       "hub": "Hyderabad",
       "sector": "Fintech / FinOps",
@@ -134,11 +160,11 @@ Company-level view of the active catalog used by the hub map and catalog browser
       "summary": "AI-native finance operations and automated business observability SaaS platform.",
       "skillTags": ["python", "sql", "fastapi", "distributed-systems", "finops"],
       "founders": [
-        { "affiliationId": "aff_bluecopa_satya_buddhavarapu", "displayName": "Satya Prakash Buddhavarapu", "role": "Co-Founder & CEO", "contactCategory": "unresolved" }
+        { "affiliationId": "aff_acme_asha_rao", "displayName": "Asha Rao", "role": "Co-Founder & CTO", "contactCategory": "published_shared", "contactTier": "verified" }
       ],
-      "primarySignal": { "id": "sig_bluecopa_1", "kind": "open_role", "title": "Engineering & Product Open Roles", "isStale": false, "...": "..." },
+      "primarySignal": { "id": "sig_acme_1", "kind": "open_role", "title": "Engineering & Product Open Roles", "isStale": false, "...": "..." },
       "discovery": [
-        { "sourceFamily": "vc_portfolio", "investor": "Blume Ventures", "sourceUrl": "https://blume.vc/bluecopa", "observedAt": "2026-12-05T21:30:00Z" }
+        { "sourceFamily": "vc_portfolio", "investor": "Example Ventures", "sourceUrl": "https://vc.example/portfolio/acme", "observedAt": "2026-12-05T21:30:00Z" }
       ],
       "sourceFamilies": ["company_official", "vc_portfolio"]
     }
@@ -151,14 +177,14 @@ Company-level view of the active catalog used by the hub map and catalog browser
 
 ## 3. `GET /api/v1/people/{affiliationId}`
 
-Returns the full dossier for an `affiliationId` (`aff_...`), including company context, founder background, reviewed evidence links, dated signals, and sanitized `contactCategory` (no email strings).
+Returns the full dossier for an `affiliationId` (`aff_...`), including company context, founder background, reviewed evidence links, dated signals, and the sanitized contact: its source category, tier, mailbox outcome and receipts (never an email address).
 
 **Response `200`**:
 ```json
 {
-  "affiliationId": "aff_bluecopa_satya",
-  "founderId": "fnd_satya_prakash",
-  "displayName": "Satya Prakash",
+  "affiliationId": "aff_acme_asha_rao",
+  "founderId": "fnd_asha_rao",
+  "displayName": "Asha Rao",
   "role": "Co-Founder & CTO",
   "status": "current",
   "background": {
@@ -168,9 +194,9 @@ Returns the full dossier for an `affiliationId` (`aff_...`), including company c
     "interests": ["fintech", "data engineering", "ai workflows"]
   },
   "company": {
-    "id": "cmp_bluecopa",
-    "name": "Bluecopa",
-    "canonicalDomain": "bluecopa.com",
+    "id": "cmp_acme",
+    "name": "Acme Ledger",
+    "canonicalDomain": "acme.example",
     "city": "Hyderabad",
     "indiaPresenceType": "india_hq",
     "sector": "Fintech / FinOps",
@@ -183,16 +209,22 @@ Returns the full dossier for an `affiliationId` (`aff_...`), including company c
   "contact": {
     "category": "published_shared",
     "dnsStatus": "valid_mx",
-    "checkedAt": "2026-12-05T17:00:00Z",
+    "checkedAt": "2026-12-06T13:42:43Z",
     "isStale": false,
-    "guidance": "Use official careers or shared team route; no named personal inbox published."
+    "guidance": "The company's mail server confirmed this mailbox exists. The address is kept private; test emails go to a capture sink.",
+    "tier": "verified",
+    "mailbox": "accepted",
+    "receipts": [
+      { "kind": "format_evidence", "label": "Address format learned from 2 other address(es) at this company", "observedAt": "2026-12-06T13:42:43Z" },
+      { "kind": "mailbox_accepted", "label": "The company's mail server confirmed this mailbox exists", "observedAt": "2026-12-06T13:42:43Z" }
+    ]
   },
   "evidence": [
     {
-      "id": "ev_bluecopa_about",
+      "id": "ev_acme_about",
       "predicate": "founder_role",
-      "summary": "Listed as Co-Founder & CTO on official Bluecopa leadership page.",
-      "sourceUrl": "https://www.bluecopa.com/about",
+      "summary": "Listed as Co-Founder & CTO on official Acme Ledger leadership page.",
+      "sourceUrl": "https://acme.example/about",
       "sourceFamily": "company_official",
       "observedAt": "2026-12-05T16:10:00Z",
       "publishedAt": null,
@@ -204,20 +236,22 @@ Returns the full dossier for an `affiliationId` (`aff_...`), including company c
   ],
   "signals": [
     {
-      "id": "sig_bluecopa_eng",
+      "id": "sig_acme_eng",
       "kind": "open_role",
       "title": "Backend / Platform Engineering",
-      "summary": "Active technical openings on Bluecopa's official ATS board.",
+      "summary": "Active technical openings on Acme Ledger's official ATS board.",
       "roleTags": ["backend", "python", "sql"],
       "postedAt": null,
       "observedAt": "2026-12-05T16:10:00Z",
       "expiresAt": "2026-12-19T16:10:00Z",
       "isStale": false,
-      "evidenceId": "ev_bluecopa_jobs"
+      "evidenceId": "ev_acme_jobs"
     }
   ]
 }
 ```
+
+`contact.tier` is one of `verified`, `published`, `likely`, `guess`, `shared`, `none`, `stale`; `contact.mailbox` is `accepted`, `rejected`, `catch_all`, `blocked` or `not_tested`; each receipt has a fixed `kind`, fixed-copy `label` and `observedAt`. All three are `null`/empty for a contact row written before the email engine. `guidance` follows the tier when one is present. Match results and company founder rows carry the same tier as `contactTier`. See the [email engine notes](../architecture/email-engine.md) for how each value is decided.
 
 ---
 
@@ -265,15 +299,15 @@ Ranks current Indian startup affiliations against confirmed candidate profile fa
   "rankVersion": "hybrid-v1",
   "mode": "hybrid_semantic",
   "modeReason": null,
-  "catalogRelease": "rel_20261205_abc123",
+  "catalogRelease": "rel_20261206_45a85d22",
   "totalEligible": 28,
   "results": [
     {
-      "affiliationId": "aff_bluecopa_satya",
-      "founderName": "Satya Prakash",
+      "affiliationId": "aff_acme_asha_rao",
+      "founderName": "Asha Rao",
       "founderRole": "Co-Founder & CTO",
-      "companyId": "cmp_bluecopa",
-      "companyName": "Bluecopa",
+      "companyId": "cmp_acme",
+      "companyName": "Acme Ledger",
       "city": "Hyderabad",
       "sector": "Fintech / FinOps",
       "stage": "Series A",
@@ -296,9 +330,10 @@ Ranks current Indian startup affiliations against confirmed candidate profile fa
       ],
       "whyNow": "Relevant open roles: Backend / Platform Engineering · observed 2026-12-05.",
       "commonGround": [],
-      "evidenceIds": ["ev_bluecopa_about", "ev_bluecopa_jobs"],
+      "evidenceIds": ["ev_acme_about", "ev_acme_jobs"],
       "hardUnknownFlags": [],
-      "contactCategory": "published_shared"
+      "contactCategory": "published_shared",
+      "contactTier": "verified"
     }
   ]
 }
@@ -317,9 +352,9 @@ Generates a grounded 3-angle draft without storing state server-side.
 **Request**:
 ```json
 {
-  "affiliationId": "aff_bluecopa_satya",
+  "affiliationId": "aff_acme_asha_rao",
   "profileVersion": 1,
-  "catalogRelease": "rel_20261205_abc123",
+  "catalogRelease": "rel_20261206_45a85d22",
   "angle": "builder_proof_of_work",
   "candidateName": "Aarav Sharma",
   "confirmedFacts": {
@@ -345,21 +380,21 @@ Generates a grounded 3-angle draft without storing state server-side.
 {
   "draftId": "drf_7b9f2c1a4e",
   "revision": 1,
-  "affiliationId": "aff_bluecopa_satya",
+  "affiliationId": "aff_acme_asha_rao",
   "profileVersion": 1,
-  "catalogRelease": "rel_20261205_abc123",
+  "catalogRelease": "rel_20261206_45a85d22",
   "angle": "builder_proof_of_work",
   "mode": "grounded_template",
-  "subject": "FastAPI retrieval work for Bluecopa backend systems",
-  "body": "Hi Satya,\n\nI noticed Bluecopa's open Backend / Platform Engineering signal [1] and your work building automated finance operations pipelines [2]...",
+  "subject": "FastAPI retrieval work for Acme Ledger backend systems",
+  "body": "Hi Asha,\n\nI noticed Acme Ledger's open Backend / Platform Engineering signal [1] and your work building automated finance operations pipelines [2]...",
   "wordCount": 94,
   "claimMap": [
     {
       "clauseId": "cl_1",
       "citation": "[1]",
-      "text": "I noticed Bluecopa's open Backend / Platform Engineering signal [1] and your work building automated finance operations pipelines [2].",
+      "text": "I noticed Acme Ledger's open Backend / Platform Engineering signal [1] and your work building automated finance operations pipelines [2].",
       "status": "source_supported",
-      "evidenceIds": ["ev_bluecopa_jobs", "ev_bluecopa_about"],
+      "evidenceIds": ["ev_acme_jobs", "ev_acme_about"],
       "candidateFactIds": []
     }
   ],
@@ -378,11 +413,11 @@ Revalidates evidence freshness, diffs candidate edits against generated claims, 
 {
   "draftId": "drf_7b9f2c1a4e",
   "revision": 2,
-  "affiliationId": "aff_bluecopa_satya",
+  "affiliationId": "aff_acme_asha_rao",
   "profileVersion": 1,
-  "catalogRelease": "rel_20261205_abc123",
-  "subject": "FastAPI retrieval work for Bluecopa backend systems",
-  "body": "Hi Satya, ...",
+  "catalogRelease": "rel_20261206_45a85d22",
+  "subject": "FastAPI retrieval work for Acme Ledger backend systems",
+  "body": "Hi Asha, ...",
   "generatedClaimMap": [ "..." ],
   "confirmedUserClauses": [],
   "confirmedFacts": { "..." }
@@ -422,11 +457,11 @@ Verifies the approval token signature, expiry, and current `catalogRelease`, rec
 {
   "draftId": "drf_7b9f2c1a4e",
   "revision": 2,
-  "affiliationId": "aff_bluecopa_satya",
+  "affiliationId": "aff_acme_asha_rao",
   "profileVersion": 1,
-  "catalogRelease": "rel_20261205_abc123",
-  "subject": "FastAPI retrieval work for Bluecopa backend systems",
-  "body": "Hi Satya, ...",
+  "catalogRelease": "rel_20261206_45a85d22",
+  "subject": "FastAPI retrieval work for Acme Ledger backend systems",
+  "body": "Hi Asha, ...",
   "canonicalDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "approvalToken": "eyJkcmFmdElkIjoi..."
 }
@@ -438,7 +473,7 @@ Verifies the approval token signature, expiry, and current `catalogRelease`, rec
   "captureId": "cap_e3b0c44298fc1c14",
   "state": "TEST_CAPTURED",
   "capturedAt": "2026-12-05T18:15:00Z",
-  "intendedAffiliationId": "aff_bluecopa_satya",
+  "intendedAffiliationId": "aff_acme_asha_rao",
   "revision": 2,
   "fixedCaptureSink": "capture-sink@example.invalid",
   "messageId": "<unqueued-e3b0c44298fc1c149afbf4c8@example.invalid>",
