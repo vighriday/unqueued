@@ -1,8 +1,10 @@
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import { FounderTrailSection } from '../components/FounderTrailSection';
 import { Reveal } from '../components/Reveal';
+import { LandingPage } from '../pages/LandingPage';
+import { WorkspaceProvider } from '../state/workspaceContext';
 import type { EmailEngineSummary } from '../types/api';
 
 afterEach(() => {
@@ -54,9 +56,18 @@ describe('FounderTrailSection', () => {
     expect(container.textContent).not.toContain('@');
   });
 
+  it('describes the method without promising certainty', () => {
+    const { container } = renderTrail(engine);
+    expect(container.textContent).toContain('No bought lists.');
+    expect(container.textContent).toContain('Some results are still best guesses, and the label says so.');
+    expect(container.textContent).not.toContain('no blind guessing');
+    expect(container.textContent).toContain('Public DNS records name the company');
+  });
+
   it('reads every live number from the engine summary', () => {
     renderTrail(engine);
     const numbers = screen.getByRole('list', { name: 'From the latest contact search' });
+    expect(within(numbers).getByRole('listitem', { name: '11 of 40 founders have a confirmed or published address' })).toBeInTheDocument();
     expect(within(numbers).getByText('11')).toBeInTheDocument();
     expect(within(numbers).getByText(/of 40/)).toBeInTheDocument();
     expect(within(numbers).getByText('8')).toBeInTheDocument();
@@ -66,6 +77,7 @@ describe('FounderTrailSection', () => {
 
     renderTrail({ ...engine, found: 23, attempted: 54, tiers: { ...engine.tiers, verified: 16 }, cashInr: 1500, smtpSessions: 30 });
     const next = screen.getByRole('list', { name: 'From the latest contact search' });
+    expect(within(next).getByRole('listitem', { name: '23 of 54 founders have a confirmed or published address' })).toBeInTheDocument();
     expect(within(next).getByText('23')).toBeInTheDocument();
     expect(within(next).getByText(/of 54/)).toBeInTheDocument();
     expect(within(next).getByText('16')).toBeInTheDocument();
@@ -106,5 +118,36 @@ describe('Reveal', () => {
     const wrapper = screen.getByText('Grounded first email').parentElement!;
     expect(wrapper).toHaveClass('reveal');
     expect(wrapper).not.toHaveClass('is-shown');
+  });
+});
+
+describe('LandingPage header and stats', () => {
+  function renderLanding(statsBody: unknown) {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      return url.includes('/api/v1/catalog/stats') ? new Response(JSON.stringify(statsBody), { status: 200 }) : new Response('{}', { status: 404 });
+    });
+    return render(
+      <WorkspaceProvider>
+        <MemoryRouter>
+          <LandingPage />
+        </MemoryRouter>
+      </WorkspaceProvider>,
+    );
+  }
+
+  it('labels the founder stat for what it counts, not for reachability', async () => {
+    renderLanding({ emailEngine: engine });
+    const label = await screen.findByText('Founders with an address found');
+    expect(label.nextElementSibling).toHaveTextContent('11');
+    expect(screen.queryByText('Reachable founders')).not.toBeInTheDocument();
+  });
+
+  it('names the menu button for what it will do next', () => {
+    renderLanding({});
+    fireEvent.click(screen.getByRole('button', { name: 'Open menu' }));
+    expect(screen.getByRole('button', { name: 'Close menu', expanded: true })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Close menu' }));
+    expect(screen.getByRole('button', { name: 'Open menu', expanded: false })).toBeInTheDocument();
   });
 });

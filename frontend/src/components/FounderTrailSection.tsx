@@ -12,7 +12,7 @@ const STEPS = [
   },
   {
     title: 'DNS records',
-    caption: "Public DNS records show which service runs the company's email.",
+    caption: "Public DNS records name the company's mail server and sometimes list a contact address.",
     detail: 'saltpan.example: mail runs on Google Workspace',
   },
   {
@@ -51,7 +51,7 @@ export function FounderTrailSection({ engine }: { engine: EmailEngineSummary | n
           setDone(1);
         }
       },
-      { threshold: 0.25 },
+      { threshold: 0, rootMargin: '0px 0px -15% 0px' },
     );
     obs.observe(el);
     return () => obs.disconnect();
@@ -77,8 +77,8 @@ export function FounderTrailSection({ engine }: { engine: EmailEngineSummary | n
             How we find <em className="text-signal-mint whitespace-nowrap">a founder&apos;s email</em>
           </h2>
           <p className="font-body text-body-lg text-dark-on-surface-variant max-w-[34rem] text-pretty">
-            No bought lists and no blind guessing. For every founder, the engine works through public records in a fixed order and stops at the
-            first proof it finds. Here is that trail for a made-up founder.
+            No bought lists. For every founder, the engine checks the company&apos;s pages, its DNS records and its mail server, then labels how
+            sure it is. Some results are still best guesses, and the label says so.
           </p>
         </Reveal>
 
@@ -129,12 +129,17 @@ export function FounderTrailSection({ engine }: { engine: EmailEngineSummary | n
           <div className="lg:col-span-5 lg:row-start-2 lg:self-start min-w-0 flex flex-col gap-unit-6">
             <ul aria-label="From the latest contact search" className="grid grid-cols-2 gap-x-unit-6 gap-y-unit-8">
               {[
-                { value: live.found, of: live.attempted, label: 'founders have a confirmed or published address' },
+                {
+                  value: live.found,
+                  of: live.attempted,
+                  label: 'founders have a confirmed or published address',
+                  name: `${live.found} of ${live.attempted} founders have a confirmed or published address`,
+                },
                 { value: live.tiers.verified, label: 'mailboxes confirmed by the company’s own mail server', mint: true },
                 { value: 0, label: `emails sent in ${live.smtpSessions} mail server checks` },
                 { value: `₹${live.cashInr.toLocaleString('en-IN')}`, label: 'spent on paid APIs' },
               ].map((f) => (
-                <li key={f.label} className="flex flex-col gap-unit-2 pt-unit-4 border-t border-warm-ivory/10">
+                <li key={f.label} aria-label={f.name} className="flex flex-col gap-unit-2 pt-unit-4 border-t border-warm-ivory/10">
                   <p className={`font-display text-[2.75rem] leading-none tabular-nums ${f.mint ? 'text-signal-mint' : 'text-dark-on-surface'}`}>
                     <span>{f.value}</span>
                     {f.of !== undefined && <span className="font-display text-[1.5rem] text-dark-on-surface-variant"> of {f.of}</span>}

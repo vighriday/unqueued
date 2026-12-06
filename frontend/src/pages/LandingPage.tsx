@@ -13,7 +13,6 @@ import type { EmailEngineSummary } from '../types/api';
 const EarthGlobe = lazy(() => import('../components/EarthGlobe'));
 
 export function LandingPage() {
-  const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const navigate = useNavigate();
   const { facts, loadSampleProfile } = useWorkspace();
@@ -29,12 +28,6 @@ export function LandingPage() {
     if (facts.skills.length === 0 && facts.projects.length === 0) loadSampleProfile();
     navigate('/discover');
   };
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
 
   // Contact-search numbers come from the live API, else the bundled snapshot; absent or unmeasured means none shown.
   useEffect(() => {
@@ -57,9 +50,7 @@ export function LandingPage() {
       <div aria-hidden="true" className="grain" />
       <header className="fixed top-0 inset-x-0 z-50 px-unit-3 sm:px-unit-6 pt-unit-3">
         <div
-          className={`material-glass mx-auto max-w-[1180px] rounded-full flex items-center justify-between gap-unit-4 pl-unit-4 sm:pl-unit-5 pr-unit-2 py-unit-2 transition-colors duration-transition ${
-            scrolled ? 'bg-obsidian/80' : ''
-          }`}
+          className="material-glass bg-obsidian/90 mx-auto max-w-[1180px] rounded-full flex items-center justify-between gap-unit-4 pl-unit-4 sm:pl-unit-5 pr-unit-2 py-unit-2"
         >
           <BrandMark variant="dark" to="/" />
 
@@ -103,7 +94,7 @@ export function LandingPage() {
             type="button"
             onClick={() => setMobileMenuOpen((v) => !v)}
             aria-expanded={mobileMenuOpen}
-            aria-label="Open menu"
+            aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
             className="lg:hidden inline-flex items-center justify-center w-unit-10 h-unit-10 rounded-full border border-warm-ivory/10 text-dark-on-surface"
           >
             <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
@@ -179,11 +170,11 @@ export function LandingPage() {
                   <span className="font-mono text-mono-sm text-dark-on-surface-variant">(sample)</span>
                 </Link>
               </div>
-              <dl className="grid grid-cols-2 sm:grid-cols-[repeat(4,max-content)] gap-x-unit-8 gap-y-unit-5 mt-unit-4 pt-unit-6 border-t border-warm-ivory/10">
+              <dl className="grid grid-cols-2 sm:grid-cols-4 gap-x-unit-5 gap-y-unit-5 mt-unit-4 pt-unit-6 border-t border-warm-ivory/10">
                 {[
                   { k: 'Curated startups', v: companies.length || '—' },
                   { k: 'Verified founders', v: founderCount || '—' },
-                  engine ? { k: 'Reachable founders', v: engine.found } : { k: 'Founder emails sent', v: 0 },
+                  engine ? { k: 'Founders with an address found', v: engine.found } : { k: 'Founder emails sent', v: 0 },
                   { k: 'Indian cities', v: cityCount || '—' },
                 ].map((item) => (
                   <div key={item.k} className="flex flex-col-reverse justify-end gap-unit-1.5">
