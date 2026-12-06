@@ -5,6 +5,7 @@ from __future__ import annotations
 import pytest
 from scripts.email_engine.names import (
     ROLE_LOCALS,
+    SHARED_ROUTE_LOCALS,
     TEMPLATES,
     NameParts,
     classify_local,
@@ -85,3 +86,43 @@ def test_classify_shape():
 def test_classify_other():
     for local in ("x", "ab", "a.b.c", "dev123", "meera-iyer", ""):
         assert classify_local(local, {}) == ("other", None, None), local
+
+
+def test_role_words_beyond_the_first_list_are_roles_not_people():
+    for local in (
+        "help",
+        "partnerships",
+        "investors",
+        "media",
+        "billing",
+        "enquiries",
+        "postmaster",
+        "it",
+        "ops",
+    ):
+        assert classify_local(local, {}) == ("role", None, None), local
+
+
+def test_only_outreach_roles_are_shared_routes():
+    assert {
+        "founders",
+        "hello",
+        "careers",
+        "info",
+        "help",
+        "partnerships",
+        "media",
+    } <= SHARED_ROUTE_LOCALS
+    for local in (
+        "dmarc",
+        "noreply",
+        "security",
+        "grievance",
+        "billing",
+        "abuse",
+        "bimi",
+        "devops",
+        "mail",
+    ):
+        assert local in ROLE_LOCALS and local not in SHARED_ROUTE_LOCALS, local
+    assert SHARED_ROUTE_LOCALS < ROLE_LOCALS

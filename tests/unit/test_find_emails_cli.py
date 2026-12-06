@@ -6,6 +6,7 @@ import csv
 import io
 import itertools
 import json
+from collections import Counter
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -13,6 +14,7 @@ import pytest
 from scripts import find_emails
 from scripts.email_engine.names import name_parts
 from scripts.email_engine.sources import Found
+from scripts.email_engine.verify import MIN_GAP_S
 from scripts.find_emails import main, run_engine
 
 T = "2026-12-06T10:00:00Z"
@@ -50,11 +52,13 @@ MX = {
     "shared.io": "shared.l.google.com",
     "stale.in": "stale.l.google.com",
     "hush.co": "hush.l.google.com",
+    "crowd.io": "crowd.l.google.com",
 }
 PAGES = {
     "https://acme.in/contact": (
         '<a href="mailto:asha.rao@acme.in">Asha</a> <a href="mailto:dev.menon@acme.in">Dev</a>'
-        ' <a href="mailto:hello@acme.in">Say hello</a>'
+        ' <a href="mailto:hello@acme.in">Say hello</a> <a href="mailto:billing@acme.in">Billing</a>'
+        " Our designer anita.das@acme.in"
     ),
     "https://shared.io/contact": "<p>Write to info@shared.io</p>",
 }
@@ -66,12 +70,20 @@ ACCEPTS = {
         "dev.menon@acme.in",
         "ishan.bose@acme.in",
         "hello@acme.in",
+        "dv@acme.in",
     },
     "catchy.l.google.com": "all",
     "shared.l.google.com": {"info@shared.io"},
     "stale.l.google.com": set(),
     "hush.l.google.com": set(),
+    "crowd.l.google.com": set(),
 }
+NOTES = (
+    "affiliation_id,address,source_url,minutes,note\n"
+    "aff_kiran,kiran@stale.in,https://example.com/podcast,4.5,heard on a podcast\n"
+    "aff_kiran,kiran.j@gmail.com,https://example.com/talk,1,off-domain\n"
+    "aff_dev,dv@acme.in,https://example.com/talk2,2,his nickname\n"
+)
 HEADERS = {
     "founders": "id,display_name",
     "affiliations": "id,founder_id,company_id,role,status,background_json",
@@ -93,10 +105,12 @@ def _csv(header: str, rows: list[list[str]]) -> str:
     return out.getvalue()
 
 
-def _write_seed(seed: Path, priv: Path) -> None:
+def _write_seed(
+    seed: Path, priv: Path, founders=FOUNDERS, domain_of=DOMAINS, notes: str = NOTES
+) -> None:
     seed.mkdir(parents=True)
     priv.mkdir(parents=True)
-    domains = sorted(set(DOMAINS.values()))
+    domains = sorted(set(domain_of.values()))
     evidence = [
         ["ev_cmp_acme_profile", "company", "cmp_acme", "company_profile", '{"summary": "x"}']
         + [
@@ -108,14 +122,14 @@ def _write_seed(seed: Path, priv: Path) -> None:
         ]
         + ["reviewed", "official_public_paraphrase"]
     ]
-    for fid, _ in FOUNDERS:
+    for fid, _ in founders:
         evidence.append(
             [f"ev_aff_{fid}_contact", "affiliation", f"aff_{fid}", "contact_category", OLD_VALUE]
-            + [f"https://{DOMAINS[fid]}/about", "company_official", "2026-12-05T16:20:00Z", ""]
+            + [f"https://{domain_of[fid]}/about", "company_official", "2026-12-05T16:20:00Z", ""]
             + ["2027-01-04T16:20:00Z", "reviewed", "official_public_paraphrase"]
         )
     (seed / "founders.csv").write_text(
-        _csv(HEADERS["founders"], [[f"fnd_{f}", n] for f, n in FOUNDERS])
+        _csv(HEADERS["founders"], [[f"fnd_{f}", n] for f, n in founders])
     )
     (seed / "affiliations.csv").write_text(
         _csv(
@@ -124,12 +138,12 @@ def _write_seed(seed: Path, priv: Path) -> None:
                 [
                     f"aff_{f}",
                     f"fnd_{f}",
-                    f"cmp_{DOMAINS[f].split('.')[0]}",
+                    f"cmp_{domain_of[f].split('.')[0]}",
                     "Co-Founder",
                     "current",
                     "{}",
                 ]
-                for f, _ in FOUNDERS
+                for f, _ in founders
             ],
         )
     )
@@ -146,12 +160,8 @@ def _write_seed(seed: Path, priv: Path) -> None:
     (seed / "catalog_manifest.json").write_text(
         json.dumps({"release_id": "rel_test", "contact_audit_summary": {}}, indent=2) + "\n"
     )
-    # one researcher note per kind: a person-named address (rejected by its server) and one off-domain
-    (priv / "contact_notes.csv").write_text(
-        "affiliation_id,address,source_url,minutes,note\n"
-        "aff_kiran,kiran@stale.in,https://example.com/podcast,4.5,heard on a podcast\n"
-        "aff_kiran,kiran.j@gmail.com,https://example.com/talk,1,off-domain\n"
-    )
+    # researcher notes: a person-named address its server rejects, an off-domain one, a nickname
+    (priv / "contact_notes.csv").write_text(notes)
 
 
 class Net:
@@ -161,6 +171,8 @@ class Net:
         self.fetched: list[str] = []
         self.connected: list[str] = []
         self.rcpts: list[str] = []
+        self.by_host: dict[str, list[str]] = {}
+        self.events: list[tuple] = []  # ("connect", host) and ("sleep", seconds), in order
 
     def fetch(self, url: str):
         self.fetched.append(url)
@@ -178,6 +190,7 @@ class Net:
 
     def smtp_factory(self, host: str):
         self.connected.append(host)
+        self.events.append(("connect", host))
         if host not in ACCEPTS:
             raise ConnectionRefusedError("blocked")
         net, accepts = self, ACCEPTS[host]
@@ -191,6 +204,7 @@ class Net:
 
             def rcpt(self, addr):
                 net.rcpts.append(addr)
+                net.by_host.setdefault(host, []).append(addr)
                 if accepts == "all" or addr in accepts:
                     return 250, b"2.1.5 OK"
                 return 550, b"5.1.1 no such user"
@@ -206,7 +220,7 @@ class Net:
             resolve=self.resolve,
             smtp_factory=self.smtp_factory,
             mx_lookup=self.mx_lookup,
-            sleep=lambda s: None,
+            sleep=lambda s: self.events.append(("sleep", s)),
             dns_check=lambda domain, cache: "valid_mx",
             now=T,
         )
@@ -280,11 +294,13 @@ def test_end_to_end_fake_network(dirs):
         "ambiguous": "catch_all",
     }
     assert s.cash_inr == 0
-    assert s.manual_minutes_total == 5.5  # researcher-note minutes, off-domain note included
+    assert s.manual_minutes_total == 7.5  # researcher-note minutes, off-domain note included
     gravatar = [u for u in net.fetched if "gravatar.com" in u]
     assert len(gravatar) == 2  # only the best candidate of the catch-all and the blocked domain
     assert len(net.connected) == s.smtp_sessions + 1  # walled.com refused the connection
-    assert s.smtp_sessions == 7  # five domains plus the two calibration sessions
+    assert s.smtp_sessions == 5  # one per reachable domain: calibration reuses them
+    assert max(Counter(net.connected).values()) == 1  # never two sessions to one host
+    assert not {"dmarc@acme.in", "billing@acme.in", "anita.das@acme.in"} & set(net.rcpts)
     assert not any("@" in str(v) for v in (s.tiers, s.waterfall, s.mailbox, s.calibration))
 
 
@@ -377,7 +393,7 @@ def test_manifest_reconciles(dirs):
     assert manifest["release_id"] == "rel_test"  # existing keys survive
     e = manifest["email_engine_summary"]
     assert list(e)[:3] == ["is_measured", "attempted", "tiers"]
-    assert e["tiers"]["verified"] == 3 and e["found"] == 3 and e["smtp_sessions"] == 7
+    assert e["tiers"]["verified"] == 3 and e["found"] == 3 and e["smtp_sessions"] == 5
     assert e["median_automated_seconds"] == 0.0
 
 
@@ -399,6 +415,7 @@ def test_audit_csv_extends_the_old_columns(dirs):
     )
     assert (asha["failure_reason"], asha["source_url"]) == ("", "https://acme.in/about")
     assert (kiran["tier"], kiran["mailbox"], kiran["minutes"]) == ("stale", "rejected", "5.5")
+    assert rows["aff_dev"]["minutes"] == "2.0"
     assert (tara["category"], tara["observed_address"]) == ("published_shared", "info@shared.io")
     assert tara["failure_reason"] == "shared_route_only"
     assert (nora["tier"], nora["minutes"], nora["automated_seconds"]) == ("none", "1.2", "0.0")
@@ -468,7 +485,7 @@ def test_offline_reuses_findings_and_makes_no_network_call(dirs):
 def test_offline_without_findings_uses_researcher_notes_only(dirs):
     s, net = _run(dirs, offline=True)
     assert (net.fetched, net.connected) == ([], [])
-    assert s.tiers["published"] == 1 and s.tiers["verified"] == 0  # kiran's note
+    assert s.tiers["published"] == 2 and s.tiers["verified"] == 0  # kiran's and dev's notes
     assert s.smtp_sessions == 0 and s.calibration is None and s.providers == {}
     assert s.mailbox["not_tested"] == s.attempted
 
@@ -485,16 +502,91 @@ def test_main_offline_runs_on_given_dirs(dirs, capsys):
 
 
 def test_accuracy_reports_with_and_without_colleagues(dirs):
-    # truth: asha.rao and dev.menon (acme), kiran (stale); all three are founders
+    # truth: asha.rao and dev.menon, plus dev's nickname dv@ (a founder address no template makes:
+    # a miss by design). kiran@stale.in is out: its server said the mailbox does not exist.
     s, _ = _run(dirs)
-    assert s.accuracy == {"n": 3, "top1": 0, "top3": 3, "founder_n": 3, "founder_top1": 0}
+    assert s.accuracy == {"n": 3, "top1": 0, "top3": 2, "founder_n": 3, "founder_top1": 0}
     assert s.accuracy_with_colleagues == {
-        "n": 3, "top1": 2, "top3": 3, "founder_n": 3, "founder_top1": 2,
+        "n": 3, "top1": 2, "top3": 2, "founder_n": 3, "founder_top1": 2,
     }  # fmt: skip
     data = json.loads((dirs[1] / "email_findings.json").read_text(encoding="utf-8"))
     assert data["accuracy_misses"]["prior_only"] == [
-        "asha.rao@acme.in", "dev.menon@acme.in", "kiran@stale.in",
+        "asha.rao@acme.in", "dev.menon@acme.in", "dv@acme.in",
     ]  # fmt: skip
+    assert data["accuracy_misses"]["with_colleagues"] == ["dv@acme.in"]
+
+
+def test_unmapped_person_shapes_are_listed_for_review(dirs):
+    _run(dirs)
+    data = json.loads((dirs[1] / "email_findings.json").read_text(encoding="utf-8"))
+    assert data["unmapped_person_shapes"] == ["anita.das@acme.in"]
+
+
+# --- limits -----------------------------------------------------------------------------------
+
+
+def test_gap_between_sessions_and_rcpt_cap_per_host(tmp_path):
+    founders = [
+        ("p1", "Anil Kumar"),
+        ("p2", "Bina Shah"),
+        ("p3", "Chetan Rao"),
+        ("p4", "Divya Menon"),
+    ]
+    seed, priv = tmp_path / "seed", tmp_path / "private"
+    _write_seed(seed, priv, founders, dict.fromkeys(("p1", "p2", "p3", "p4"), "crowd.io"), "")
+    s, net = _run((seed, priv))
+    assert len(net.by_host["crowd.l.google.com"]) == 10  # 16 candidates, capped: probe + 9
+    assert s.tiers["guess"] == 4 and s.smtp_sessions == 1
+
+
+def test_three_seconds_between_sessions_through_run_engine(dirs):
+    _, net = _run(dirs)
+    kinds = [e[0] for e in net.events]
+    assert kinds == ["connect", "sleep"] * 5 + ["connect"]  # six domains: a gap before 2nd..6th
+    assert {e for e in net.events if e[0] == "sleep"} == {("sleep", MIN_GAP_S)}
+    assert MIN_GAP_S >= 3.0
+
+
+def test_automated_seconds_leave_out_the_throttle_wait(dirs, monkeypatch):
+    clock = [0.0]
+    monkeypatch.setattr(find_emails, "perf_counter", lambda: clock[0])
+    slept = []
+
+    def sleep(seconds):
+        slept.append(seconds)
+        clock[0] += seconds
+
+    s, _ = _run(dirs, sleep=sleep)
+    data = json.loads((dirs[1] / "email_findings.json").read_text(encoding="utf-8"))
+    assert sum(slept) == 5 * MIN_GAP_S
+    assert all(d["seconds"]["smtp"] == 0.0 for d in data["domains"].values())
+    assert s.median_automated_seconds == 0.0
+
+
+# --- warnings and the last guard --------------------------------------------------------------
+
+
+def test_notes_for_unknown_affiliations_warn_but_do_not_fail(dirs, capsys):
+    with (dirs[1] / "contact_notes.csv").open("a") as f:
+        f.write("aff_ghost,ghost@acme.in,https://example.com,9,typo in the id\n")
+    s, _ = _run(dirs)
+    data = json.loads((dirs[1] / "email_findings.json").read_text(encoding="utf-8"))
+    assert len(data["warnings"]) == 1 and "aff_ghost" in data["warnings"][0]
+    assert "@" not in data["warnings"][0]
+    assert "aff_ghost" in capsys.readouterr().err
+    assert s.manual_minutes_total == 7.5  # the ghost's 9 minutes belong to nobody
+
+
+def test_manifest_guard_refuses_an_address_and_writes_nothing_public(dirs, monkeypatch):
+    before = {p.name: p.read_bytes() for p in dirs[0].iterdir()}
+    labelled = tuple((st, f"{label} (mail us@x.co)") for st, label in find_emails.STAGES)
+    monkeypatch.setattr(find_emails, "STAGES", labelled)
+    with pytest.raises(ValueError, match="address"):
+        _run(dirs, update_seed=True)
+    assert {p.name: p.read_bytes() for p in dirs[0].iterdir()} == before
+    with pytest.raises(ValueError):
+        find_emails._assert_no_address({"calibration": {"positive": "a@b.co"}})
+    find_emails._assert_no_address({"tiers": {"verified": 1}})
 
 
 # --- who owns an address ----------------------------------------------------------------------
@@ -510,17 +602,22 @@ def test_assign_maps_finds_to_founders_and_routes():
         Found("hello@acme.in", "site_page", url, None),
         Found("anita.das@acme.in", "grievance_officer", url, "Anita Das"),  # someone else
         Found("who@mail.acme.in", "site_page", url, None),  # subdomain: not the company domain
+        Found("dmarc@acme.in", "dmarc", url, None),  # a role word, but not an outreach route
+        Found("billing@acme.in", "site_page", url, None),
     ]
     notes = [
         ("aff_dev", Found("vish@acme.in", "researcher_note", url, None)),  # nickname listed for him
         ("aff_dev", Found("careers@acme.in", "researcher_note", url, None)),
         ("aff_dev", Found("dev@gmail.com", "researcher_note", url, None)),
+        ("aff_dev", Found("partnerships@acme.in", "researcher_note", url, None)),
     ]
     roster = find_emails._assign("acme.in", people, finds, notes)
     addrs = lambda fs: [f.address for f in fs]  # noqa: E731
     assert addrs(roster.published["aff_ishan"]) == ["ib@acme.in"]  # fuzzy name beside the address
     assert addrs(roster.published["aff_dev"]) == ["dev.menon@acme.in", "vish@acme.in"]
-    assert addrs(roster.shared) == ["hello@acme.in", "careers@acme.in"]
+    assert addrs(roster.shared) == ["hello@acme.in", "careers@acme.in", "partnerships@acme.in"]
+    assert "dmarc@acme.in" not in addrs(roster.shared) + addrs(roster.published["aff_dev"])
+    assert roster.unmapped == ["ishn.b@acme.in"]  # a person's shape, nobody's name: for review
     assert "ishn.b@acme.in" in addrs(roster.finds)  # still evidence for the domain's format ...
     assert "ishn.b@acme.in" not in [a for fs in roster.published.values() for a in addrs(fs)]
     assert sorted(p.first for k, p in roster.known.items() if k.startswith("x:")) == ["anita"]

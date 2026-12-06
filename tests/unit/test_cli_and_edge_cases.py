@@ -173,6 +173,23 @@ def test_write_manifest_is_idempotent_when_seed_hashes_unchanged(
     assert release_id == json.loads(before)["release_id"]
 
 
+def test_write_manifest_keeps_the_email_engine_summary_on_rebuild(
+    isolated_settings: Settings,
+) -> None:
+    seed_dir = isolated_settings.catalog_manifest_path.parent
+    manifest_path = seed_dir / "catalog_manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["email_engine_summary"] = {"attempted": 54, "found": 7}
+    manifest["importer_version"] = "0.0.0"  # a stale manifest: forces the rebuild path
+    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    accepted, rejections = validate_seed_directory(seed_dir)
+    write_manifest(seed_dir, accepted, rejections)
+    after = json.loads(manifest_path.read_text(encoding="utf-8"))
+    assert after["importer_version"] == "0.3.0"  # it did rebuild
+    assert after["email_engine_summary"] == {"attempted": 54, "found": 7}
+    assert after["contact_audit_summary"] == manifest["contact_audit_summary"]
+
+
 def test_hero_atmosphere_css_preserves_dark_background_color() -> None:
     css = (ROOT_DIR / "frontend" / "src" / "index.css").read_text(encoding="utf-8")
     assert ".hero-atmosphere" in css
