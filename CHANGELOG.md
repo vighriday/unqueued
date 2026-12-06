@@ -4,7 +4,7 @@ All notable changes to **Unqueued** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.5.0] - 2026-12-07
 
 ### Added
 - **Founder email engine** (`scripts/find_emails.py`, `scripts/email_engine/`): an operator-only waterfall that reads each company's own pages (robots.txt obeyed, Cloudflare-encoded addresses decoded, grievance officer contacts) and its DMARC and SOA records, learns the company's address format, and asks the company's mail server whether a mailbox exists over SMTP `RCPT` (random catch-all probe first, one session per mail domain, at most 10 `RCPT`, `MAIL FROM:<>`, never `DATA`). Each founder gets a tier (`verified`, `published`, `likely`, `guess`, `shared`, `none`, `stale`) with fixed-wording receipts; public output refuses any value containing `@`, and full addresses stay in gitignored `data/private/`. See [the engine notes](docs/architecture/email-engine.md).
