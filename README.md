@@ -131,7 +131,7 @@ The app recommends from its own hand-built list of **30 startups and 54 founders
 <summary><b>How the list becomes a database</b></summary>
 <br>
 
-The list lives as plain spreadsheet files in [`data/seed/`](data/seed). One command checks every row: that the link matches the kind of source it claims to be, that dates are real, and that every founder belongs to a real company. It then builds a read-only database file. Each build gets an ID made from the content itself, so the same data always gives the same ID on any computer (current: `rel_20261206_45a85d22`). Rows that fail are listed with the reason, not quietly dropped. The full rules are in the [curation guide](docs/runbooks/catalog-curation.md).
+The list lives as plain spreadsheet files in [`data/seed/`](data/seed). One command checks every row: that the link matches the kind of source it claims to be, that dates are real, and that every founder belongs to a real company. It then builds a read-only database file. Each build gets an ID made from the content itself, so the same data always gives the same ID on any computer (current: `rel_20261206_12849641`). Rows that fail are listed with the reason, not quietly dropped. The full rules are in the [curation guide](docs/runbooks/catalog-curation.md).
 
 The India map and globe are drawn from [Natural Earth](https://www.naturalearthdata.com/)'s public-domain borders, using the edition that shows India's official boundary.
 

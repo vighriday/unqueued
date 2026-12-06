@@ -2,7 +2,7 @@
 
 `scripts/find_emails.py` finds a work address for each founder in the catalog, checks it as far as public sources and the company's own mail server allow, and publishes only **what was found and how** (a tier and a trail of receipts), never the address. It is an operator-only script that runs outside the web app: the app never runs it, never holds an address and never emails a founder.
 
-| | Measured on release `rel_20261206_45a85d22` (54 founders, 30 companies) |
+| | Measured on release `rel_20261206_12849641` (54 founders, 30 companies) |
 |:--|:--|
 | Founders with a confirmed or published address | **25 of 54** (18 mailbox-confirmed, 7 published), up from 2 of 54 with a manual check of official pages |
 | Likely / best guess / shared inbox only / nothing | 8 / 20 / 1 / 0 |

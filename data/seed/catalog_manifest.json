@@ -1,12 +1,12 @@
 {
-  "release_id": "rel_20261206_45a85d22",
-  "generated_at": "2026-12-06T15:56:28Z",
+  "release_id": "rel_20261206_12849641",
+  "generated_at": "2026-12-06T18:10:21Z",
   "importer_version": "0.3.0",
   "file_sha256": {
     "companies.csv": "e2c04d8015c461003c1a6578f877d5b7eb6a9911947a207a65572afbf012fc3c",
     "founders.csv": "6b4eb57f717ab81f65ae6eabf9293008ebf8a95fb74a7ac20cea6a59bbc4fa43",
     "affiliations.csv": "ab0b5d01e7e32d84df10516ac377d7fc9275966b2dcbfbdd178ceb47a8b16ae5",
-    "evidence.csv": "d61e06eefeca6a908c6447b76cb2e070aebe7549401797345f5ddf42a7e7734f",
+    "evidence.csv": "74d73753f98421082542e1f77e236cd1b45b0ffd22e0376b2e68465aa3761b34",
     "signals.csv": "9fd0361928edcd703c816408bb1d45f28b27dc17502ece302d18fdf5815e6a34"
   },
   "counts": {
@@ -80,12 +80,12 @@
       {
         "stage": "format_likely",
         "label": "Format inferred from this company's addresses",
-        "resolved": 8
+        "resolved": 6
       },
       {
         "stage": "avatar_likely",
         "label": "Pattern guess backed by a public profile picture",
-        "resolved": 0
+        "resolved": 2
       },
       {
         "stage": "prior_guess",

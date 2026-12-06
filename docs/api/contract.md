@@ -40,7 +40,7 @@ Returns runtime readiness, active catalog release, and model state. Contains zer
 ```json
 {
   "ready": true,
-  "catalogRelease": "rel_20261206_45a85d22",
+  "catalogRelease": "rel_20261206_12849641",
   "semanticReady": true,
   "rankMode": "hybrid_semantic",
   "modelVersion": "BAAI/bge-small-en-v1.5@fastembed-onnx",
@@ -59,7 +59,7 @@ Returns curated corpus distributions, freshness counts, sanitized aggregate cont
 **Response `200`**:
 ```json
 {
-  "catalogRelease": "rel_20261206_45a85d22",
+  "catalogRelease": "rel_20261206_12849641",
   "generatedAt": "2026-12-06T15:56:28Z",
   "counts": {
     "companies": 30,
@@ -146,7 +146,7 @@ Company-level view of the active catalog used by the hub map and catalog browser
 **Response `200`** (abridged):
 ```json
 {
-  "catalogRelease": "rel_20261206_45a85d22",
+  "catalogRelease": "rel_20261206_12849641",
   "companies": [
     {
       "id": "cmp_acme",
@@ -299,7 +299,7 @@ Ranks current Indian startup affiliations against confirmed candidate profile fa
   "rankVersion": "hybrid-v1",
   "mode": "hybrid_semantic",
   "modeReason": null,
-  "catalogRelease": "rel_20261206_45a85d22",
+  "catalogRelease": "rel_20261206_12849641",
   "totalEligible": 28,
   "results": [
     {
@@ -354,7 +354,7 @@ Generates a grounded 3-angle draft without storing state server-side.
 {
   "affiliationId": "aff_acme_asha_rao",
   "profileVersion": 1,
-  "catalogRelease": "rel_20261206_45a85d22",
+  "catalogRelease": "rel_20261206_12849641",
   "angle": "builder_proof_of_work",
   "candidateName": "Aarav Sharma",
   "confirmedFacts": {
@@ -382,7 +382,7 @@ Generates a grounded 3-angle draft without storing state server-side.
   "revision": 1,
   "affiliationId": "aff_acme_asha_rao",
   "profileVersion": 1,
-  "catalogRelease": "rel_20261206_45a85d22",
+  "catalogRelease": "rel_20261206_12849641",
   "angle": "builder_proof_of_work",
   "mode": "grounded_template",
   "subject": "FastAPI retrieval work for Acme Ledger backend systems",
@@ -415,7 +415,7 @@ Revalidates evidence freshness, diffs candidate edits against generated claims, 
   "revision": 2,
   "affiliationId": "aff_acme_asha_rao",
   "profileVersion": 1,
-  "catalogRelease": "rel_20261206_45a85d22",
+  "catalogRelease": "rel_20261206_12849641",
   "subject": "FastAPI retrieval work for Acme Ledger backend systems",
   "body": "Hi Asha, ...",
   "generatedClaimMap": [ "..." ],
@@ -459,7 +459,7 @@ Verifies the approval token signature, expiry, and current `catalogRelease`, rec
   "revision": 2,
   "affiliationId": "aff_acme_asha_rao",
   "profileVersion": 1,
-  "catalogRelease": "rel_20261206_45a85d22",
+  "catalogRelease": "rel_20261206_12849641",
   "subject": "FastAPI retrieval work for Acme Ledger backend systems",
   "body": "Hi Asha, ...",
   "canonicalDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",

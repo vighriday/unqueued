@@ -4,7 +4,7 @@
 
 ## 1. Curated Startup Corpus Summary
 
-*Measured directly from `rel_20261206_45a85d22` (`scripts/import_catalog.py --build-vectors --strict`).*
+*Measured directly from `rel_20261206_12849641` (`scripts/import_catalog.py --build-vectors --strict`).*
 
 | Metric | Target | Measured Value |
 |---|---|---|

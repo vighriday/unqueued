@@ -1,10 +1,10 @@
 {
   "static_replay": true,
-  "generated_at": "2026-12-06T15:56:28Z",
-  "catalogRelease": "rel_20261206_45a85d22",
+  "generated_at": "2026-12-06T18:10:21Z",
+  "catalogRelease": "rel_20261206_12849641",
   "stats": {
-    "catalogRelease": "rel_20261206_45a85d22",
-    "generatedAt": "2026-12-06T15:56:28Z",
+    "catalogRelease": "rel_20261206_12849641",
+    "generatedAt": "2026-12-06T18:10:21Z",
     "counts": {
       "companies": 30,
       "founders": 54,
@@ -108,12 +108,12 @@
         {
           "stage": "format_likely",
           "label": "Format inferred from this company's addresses",
-          "resolved": 8
+          "resolved": 6
         },
         {
           "stage": "avatar_likely",
           "label": "Pattern guess backed by a public profile picture",
-          "resolved": 0
+          "resolved": 2
         },
         {
           "stage": "prior_guess",
@@ -2494,16 +2494,21 @@
       "contact": {
         "category": "published_shared",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-06T13:42:43Z",
+        "checkedAt": "2026-12-06T18:04:56Z",
         "isStale": false,
         "guidance": "Best guess from formats common at other startups; unconfirmed.",
         "tier": "guess",
         "mailbox": "catch_all",
         "receipts": [
           {
+            "kind": "format_prior",
+            "label": "Common address pattern (not learned from this company)",
+            "observedAt": "2026-12-06T18:04:56Z"
+          },
+          {
             "kind": "catch_all",
             "label": "This server accepts every address, so the mailbox can't be confirmed",
-            "observedAt": "2026-12-06T13:42:43Z"
+            "observedAt": "2026-12-06T18:04:56Z"
           }
         ]
       },
@@ -2514,9 +2519,9 @@
           "summary": "Contact: Best guess \u00b7 checked 2026-12-06",
           "sourceUrl": "https://www.bluecopa.com/about",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-06T13:42:43Z",
+          "observedAt": "2026-12-06T18:04:56Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-05T13:42:43Z",
+          "expiresAt": "2027-01-05T18:04:56Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -2636,21 +2641,26 @@
       "contact": {
         "category": "published_shared",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-06T13:42:43Z",
+        "checkedAt": "2026-12-06T18:04:56Z",
         "isStale": false,
-        "guidance": "Address format learned from this company's own addresses; the mailbox couldn't be confirmed.",
+        "guidance": "A common address pattern, backed by a public profile picture; the mailbox couldn't be confirmed.",
         "tier": "likely",
         "mailbox": "catch_all",
         "receipts": [
           {
+            "kind": "format_prior",
+            "label": "Common address pattern (not learned from this company)",
+            "observedAt": "2026-12-06T18:04:56Z"
+          },
+          {
             "kind": "catch_all",
             "label": "This server accepts every address, so the mailbox can't be confirmed",
-            "observedAt": "2026-12-06T13:42:43Z"
+            "observedAt": "2026-12-06T18:04:56Z"
           },
           {
             "kind": "avatar",
             "label": "A public profile picture is registered to this address",
-            "observedAt": "2026-12-06T13:42:43Z"
+            "observedAt": "2026-12-06T18:04:56Z"
           }
         ]
       },
@@ -2661,9 +2671,9 @@
           "summary": "Contact: Likely address \u00b7 checked 2026-12-06",
           "sourceUrl": "https://www.bluecopa.com/about",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-06T13:42:43Z",
+          "observedAt": "2026-12-06T18:04:56Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-05T13:42:43Z",
+          "expiresAt": "2027-01-05T18:04:56Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -3861,21 +3871,26 @@
       "contact": {
         "category": "published_shared",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-06T13:42:43Z",
+        "checkedAt": "2026-12-06T18:09:55Z",
         "isStale": false,
-        "guidance": "Address format learned from this company's own addresses; the mailbox couldn't be confirmed.",
+        "guidance": "A common address pattern, backed by a public profile picture; the mailbox couldn't be confirmed.",
         "tier": "likely",
         "mailbox": "catch_all",
         "receipts": [
           {
+            "kind": "format_prior",
+            "label": "Common address pattern (not learned from this company)",
+            "observedAt": "2026-12-06T18:09:55Z"
+          },
+          {
             "kind": "catch_all",
             "label": "This server accepts every address, so the mailbox can't be confirmed",
-            "observedAt": "2026-12-06T13:42:43Z"
+            "observedAt": "2026-12-06T18:09:55Z"
           },
           {
             "kind": "avatar",
             "label": "A public profile picture is registered to this address",
-            "observedAt": "2026-12-06T13:42:43Z"
+            "observedAt": "2026-12-06T18:09:55Z"
           }
         ]
       },
@@ -3886,9 +3901,9 @@
           "summary": "Contact: Likely address \u00b7 checked 2026-12-06",
           "sourceUrl": "https://dodopayments.com/about",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-06T13:42:43Z",
+          "observedAt": "2026-12-06T18:09:55Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-05T13:42:43Z",
+          "expiresAt": "2027-01-05T18:09:55Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -4004,16 +4019,21 @@
       "contact": {
         "category": "published_shared",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-06T13:42:43Z",
+        "checkedAt": "2026-12-06T18:09:55Z",
         "isStale": false,
         "guidance": "Best guess from formats common at other startups; unconfirmed.",
         "tier": "guess",
         "mailbox": "catch_all",
         "receipts": [
           {
+            "kind": "format_prior",
+            "label": "Common address pattern (not learned from this company)",
+            "observedAt": "2026-12-06T18:09:55Z"
+          },
+          {
             "kind": "catch_all",
             "label": "This server accepts every address, so the mailbox can't be confirmed",
-            "observedAt": "2026-12-06T13:42:43Z"
+            "observedAt": "2026-12-06T18:09:55Z"
           }
         ]
       },
@@ -4024,9 +4044,9 @@
           "summary": "Contact: Best guess \u00b7 checked 2026-12-06",
           "sourceUrl": "https://dodopayments.com/about",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-06T13:42:43Z",
+          "observedAt": "2026-12-06T18:09:55Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-05T13:42:43Z",
+          "expiresAt": "2027-01-05T18:09:55Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"

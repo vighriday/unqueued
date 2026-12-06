@@ -18,12 +18,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Changed
 - **Design upgrade**: an Instrument Serif display face for headlines and figures, film grain, glows, glass and one card material; a frosted pill nav on the landing page, a frosted top bar and sidebar in the workspace, one page header across the app pages, a compact one-row top bar on phones and a brand focus ring. Only the wordmark weight of Plus Jakarta Sans is loaded.
 - **CV skills come from the CV itself**: from its own skills section and from "using X, Y" phrases, so any skill is proposed (up to 40), not only those on a fixed list.
-- Contact evidence republished from the engine (`method = engine_v1`) as release `rel_20261206_45a85d22`.
+- Contact evidence republished from the engine (`method = engine_v1`) as release `rel_20261206_12849641`.
 - Deployment docs: deploy with the Render Blueprint (`render.yaml`); the live instance runs at https://unqueued.onrender.com, kept awake by an uptime monitor on `/api/v1/health`.
 
 ### Fixed
 - An open tab reloads once when a redeploy removes the page chunk it asks for, instead of failing to load the page.
 - `HEAD /api/v1/health` answers `200` (it was `405`), so uptime monitors using their default method see the service as up.
+- An alternate mail domain must carry the company's name, so an outside firm named on a privacy page (an EU representative, say) is never taken for the company's mail domain or asked about its founders.
+- Two likely contacts cached from before receipts were recorded were rechecked: their trail now shows the common-pattern receipt, and the data page splits likely into 6 learned from the company's own addresses and 2 backed by a profile picture.
 
 ### Measured
 - Founder emails: 25 of 54 founders with a confirmed (18) or published (7) address, up from 2 of 54 before the engine; 8 likely, 20 best guess, 1 shared inbox only. 32 mail-server sessions, 0 emails sent, ₹0 in paid APIs. First format guess right for 6 of 8 known addresses (top 3: 7 of 8).
