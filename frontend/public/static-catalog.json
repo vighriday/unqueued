@@ -1,10 +1,10 @@
 {
   "static_replay": true,
-  "generated_at": "2026-12-06T14:50:17Z",
-  "catalogRelease": "rel_20261206_95b62561",
+  "generated_at": "2026-12-06T15:06:24Z",
+  "catalogRelease": "rel_20261206_e2d9d945",
   "stats": {
-    "catalogRelease": "rel_20261206_95b62561",
-    "generatedAt": "2026-12-06T14:50:17Z",
+    "catalogRelease": "rel_20261206_e2d9d945",
+    "generatedAt": "2026-12-06T15:06:24Z",
     "counts": {
       "companies": 30,
       "founders": 54,
@@ -102,7 +102,7 @@
         },
         {
           "stage": "format_verified",
-          "label": "Format inferred, mailbox confirmed",
+          "label": "Mailbox confirmed by the company's mail server",
           "resolved": 15
         },
         {
@@ -1967,7 +1967,7 @@
         "receipts": [
           {
             "kind": "format_prior",
-            "label": "Address pattern common at other Indian startups",
+            "label": "Common address pattern (not learned from this company)",
             "observedAt": "2026-12-06T13:42:43Z"
           },
           {
@@ -2114,7 +2114,7 @@
         "receipts": [
           {
             "kind": "format_prior",
-            "label": "Address pattern common at other Indian startups",
+            "label": "Common address pattern (not learned from this company)",
             "observedAt": "2026-12-06T13:42:43Z"
           },
           {
@@ -2259,7 +2259,7 @@
         "receipts": [
           {
             "kind": "format_prior",
-            "label": "Address pattern common at other Indian startups",
+            "label": "Common address pattern (not learned from this company)",
             "observedAt": "2026-12-06T13:42:43Z"
           },
           {
@@ -2391,7 +2391,7 @@
         "receipts": [
           {
             "kind": "format_prior",
-            "label": "Address pattern common at other Indian startups",
+            "label": "Common address pattern (not learned from this company)",
             "observedAt": "2026-12-06T13:42:43Z"
           },
           {
@@ -2522,7 +2522,7 @@
         "receipts": [
           {
             "kind": "format_prior",
-            "label": "Address pattern common at other Indian startups",
+            "label": "Common address pattern (not learned from this company)",
             "observedAt": "2026-12-06T13:42:43Z"
           },
           {
@@ -2663,13 +2663,13 @@
         "dnsStatus": "valid_mx",
         "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "Address format learned from this company's own addresses; the mailbox couldn't be confirmed.",
+        "guidance": "A common address pattern, backed by a public profile picture; the mailbox couldn't be confirmed.",
         "tier": "likely",
         "mailbox": "catch_all",
         "receipts": [
           {
             "kind": "format_prior",
-            "label": "Address pattern common at other Indian startups",
+            "label": "Common address pattern (not learned from this company)",
             "observedAt": "2026-12-06T13:42:43Z"
           },
           {
@@ -3110,7 +3110,7 @@
         "receipts": [
           {
             "kind": "format_prior",
-            "label": "Address pattern common at other Indian startups",
+            "label": "Common address pattern (not learned from this company)",
             "observedAt": "2026-12-06T13:42:43Z"
           },
           {
@@ -3241,7 +3241,7 @@
         "receipts": [
           {
             "kind": "format_prior",
-            "label": "Address pattern common at other Indian startups",
+            "label": "Common address pattern (not learned from this company)",
             "observedAt": "2026-12-06T13:42:43Z"
           },
           {
@@ -3371,7 +3371,7 @@
         "receipts": [
           {
             "kind": "format_prior",
-            "label": "Address pattern common at other Indian startups",
+            "label": "Common address pattern (not learned from this company)",
             "observedAt": "2026-12-06T13:42:43Z"
           },
           {
@@ -3501,7 +3501,7 @@
         "receipts": [
           {
             "kind": "format_prior",
-            "label": "Address pattern common at other Indian startups",
+            "label": "Common address pattern (not learned from this company)",
             "observedAt": "2026-12-06T13:42:43Z"
           },
           {
@@ -3913,13 +3913,13 @@
         "dnsStatus": "valid_mx",
         "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "Address format learned from this company's own addresses; the mailbox couldn't be confirmed.",
+        "guidance": "A common address pattern, backed by a public profile picture; the mailbox couldn't be confirmed.",
         "tier": "likely",
         "mailbox": "catch_all",
         "receipts": [
           {
             "kind": "format_prior",
-            "label": "Address pattern common at other Indian startups",
+            "label": "Common address pattern (not learned from this company)",
             "observedAt": "2026-12-06T13:42:43Z"
           },
           {
@@ -4067,7 +4067,7 @@
         "receipts": [
           {
             "kind": "format_prior",
-            "label": "Address pattern common at other Indian startups",
+            "label": "Common address pattern (not learned from this company)",
             "observedAt": "2026-12-06T13:42:43Z"
           },
           {
@@ -4494,7 +4494,7 @@
         "receipts": [
           {
             "kind": "format_prior",
-            "label": "Address pattern common at other Indian startups",
+            "label": "Common address pattern (not learned from this company)",
             "observedAt": "2026-12-06T13:42:43Z"
           },
           {
@@ -4625,7 +4625,7 @@
         "receipts": [
           {
             "kind": "format_prior",
-            "label": "Address pattern common at other Indian startups",
+            "label": "Common address pattern (not learned from this company)",
             "observedAt": "2026-12-06T13:42:43Z"
           },
           {
@@ -4906,7 +4906,7 @@
         "receipts": [
           {
             "kind": "format_prior",
-            "label": "Address pattern common at other Indian startups",
+            "label": "Common address pattern (not learned from this company)",
             "observedAt": "2026-12-06T13:42:43Z"
           },
           {
@@ -5048,7 +5048,7 @@
         "receipts": [
           {
             "kind": "format_prior",
-            "label": "Address pattern common at other Indian startups",
+            "label": "Common address pattern (not learned from this company)",
             "observedAt": "2026-12-06T13:42:43Z"
           },
           {
@@ -5189,7 +5189,7 @@
         "receipts": [
           {
             "kind": "format_prior",
-            "label": "Address pattern common at other Indian startups",
+            "label": "Common address pattern (not learned from this company)",
             "observedAt": "2026-12-06T13:42:43Z"
           },
           {
@@ -5330,7 +5330,7 @@
         "receipts": [
           {
             "kind": "format_prior",
-            "label": "Address pattern common at other Indian startups",
+            "label": "Common address pattern (not learned from this company)",
             "observedAt": "2026-12-06T13:42:43Z"
           },
           {
@@ -5761,7 +5761,7 @@
         "receipts": [
           {
             "kind": "format_prior",
-            "label": "Address pattern common at other Indian startups",
+            "label": "Common address pattern (not learned from this company)",
             "observedAt": "2026-12-06T13:42:43Z"
           },
           {
@@ -5903,7 +5903,7 @@
         "receipts": [
           {
             "kind": "format_prior",
-            "label": "Address pattern common at other Indian startups",
+            "label": "Common address pattern (not learned from this company)",
             "observedAt": "2026-12-06T13:42:43Z"
           },
           {
@@ -6044,7 +6044,7 @@
         "receipts": [
           {
             "kind": "format_prior",
-            "label": "Address pattern common at other Indian startups",
+            "label": "Common address pattern (not learned from this company)",
             "observedAt": "2026-12-06T13:42:43Z"
           },
           {
@@ -6173,7 +6173,7 @@
         "receipts": [
           {
             "kind": "format_prior",
-            "label": "Address pattern common at other Indian startups",
+            "label": "Common address pattern (not learned from this company)",
             "observedAt": "2026-12-06T13:42:43Z"
           }
         ]
@@ -6866,7 +6866,7 @@
         "receipts": [
           {
             "kind": "format_prior",
-            "label": "Address pattern common at other Indian startups",
+            "label": "Common address pattern (not learned from this company)",
             "observedAt": "2026-12-06T13:42:43Z"
           },
           {
@@ -6996,7 +6996,7 @@
         "receipts": [
           {
             "kind": "format_prior",
-            "label": "Address pattern common at other Indian startups",
+            "label": "Common address pattern (not learned from this company)",
             "observedAt": "2026-12-06T13:42:43Z"
           },
           {
@@ -7416,7 +7416,7 @@
         "receipts": [
           {
             "kind": "format_prior",
-            "label": "Address pattern common at other Indian startups",
+            "label": "Common address pattern (not learned from this company)",
             "observedAt": "2026-12-06T13:42:43Z"
           },
           {
@@ -7548,7 +7548,7 @@
         "receipts": [
           {
             "kind": "format_prior",
-            "label": "Address pattern common at other Indian startups",
+            "label": "Common address pattern (not learned from this company)",
             "observedAt": "2026-12-06T13:42:43Z"
           },
           {
@@ -7677,7 +7677,7 @@
         "receipts": [
           {
             "kind": "format_prior",
-            "label": "Address pattern common at other Indian startups",
+            "label": "Common address pattern (not learned from this company)",
             "observedAt": "2026-12-06T13:42:43Z"
           },
           {
@@ -7963,7 +7963,7 @@
         "receipts": [
           {
             "kind": "format_prior",
-            "label": "Address pattern common at other Indian startups",
+            "label": "Common address pattern (not learned from this company)",
             "observedAt": "2026-12-06T13:42:43Z"
           },
           {
@@ -8093,7 +8093,7 @@
         "receipts": [
           {
             "kind": "format_prior",
-            "label": "Address pattern common at other Indian startups",
+            "label": "Common address pattern (not learned from this company)",
             "observedAt": "2026-12-06T13:42:43Z"
           },
           {
@@ -8480,7 +8480,7 @@
         "receipts": [
           {
             "kind": "format_prior",
-            "label": "Address pattern common at other Indian startups",
+            "label": "Common address pattern (not learned from this company)",
             "observedAt": "2026-12-06T13:42:43Z"
           },
           {
@@ -8610,7 +8610,7 @@
         "receipts": [
           {
             "kind": "format_prior",
-            "label": "Address pattern common at other Indian startups",
+            "label": "Common address pattern (not learned from this company)",
             "observedAt": "2026-12-06T13:42:43Z"
           },
           {
@@ -8743,7 +8743,7 @@
         "receipts": [
           {
             "kind": "format_prior",
-            "label": "Address pattern common at other Indian startups",
+            "label": "Common address pattern (not learned from this company)",
             "observedAt": "2026-12-06T13:42:43Z"
           },
           {
@@ -8872,7 +8872,7 @@
         "receipts": [
           {
             "kind": "format_prior",
-            "label": "Address pattern common at other Indian startups",
+            "label": "Common address pattern (not learned from this company)",
             "observedAt": "2026-12-06T13:42:43Z"
           },
           {
@@ -9006,7 +9006,7 @@
         "receipts": [
           {
             "kind": "format_prior",
-            "label": "Address pattern common at other Indian startups",
+            "label": "Common address pattern (not learned from this company)",
             "observedAt": "2026-12-06T13:42:43Z"
           },
           {
@@ -9153,7 +9153,7 @@
         "receipts": [
           {
             "kind": "format_prior",
-            "label": "Address pattern common at other Indian startups",
+            "label": "Common address pattern (not learned from this company)",
             "observedAt": "2026-12-06T13:42:43Z"
           },
           {
@@ -9298,7 +9298,7 @@
         "receipts": [
           {
             "kind": "format_prior",
-            "label": "Address pattern common at other Indian startups",
+            "label": "Common address pattern (not learned from this company)",
             "observedAt": "2026-12-06T13:42:43Z"
           },
           {

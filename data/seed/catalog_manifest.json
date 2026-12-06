@@ -1,12 +1,12 @@
 {
-  "release_id": "rel_20261206_95b62561",
-  "generated_at": "2026-12-06T14:50:17Z",
+  "release_id": "rel_20261206_e2d9d945",
+  "generated_at": "2026-12-06T15:06:24Z",
   "importer_version": "0.3.0",
   "file_sha256": {
     "companies.csv": "e2c04d8015c461003c1a6578f877d5b7eb6a9911947a207a65572afbf012fc3c",
     "founders.csv": "6b4eb57f717ab81f65ae6eabf9293008ebf8a95fb74a7ac20cea6a59bbc4fa43",
     "affiliations.csv": "ab0b5d01e7e32d84df10516ac377d7fc9275966b2dcbfbdd178ceb47a8b16ae5",
-    "evidence.csv": "87bf13437ceb8a2e3bc32372a6f9321b4e7479676a2e2601f17a2a758dce92a3",
+    "evidence.csv": "09be10f40e205757df91d69ccfdb9ac275a67581bab92f8b0c6c77d09574849b",
     "signals.csv": "9fd0361928edcd703c816408bb1d45f28b27dc17502ece302d18fdf5815e6a34"
   },
   "counts": {
@@ -74,7 +74,7 @@
       },
       {
         "stage": "format_verified",
-        "label": "Format inferred, mailbox confirmed",
+        "label": "Mailbox confirmed by the company's mail server",
         "resolved": 15
       },
       {
