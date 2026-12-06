@@ -4,7 +4,7 @@ All notable changes to **Unqueued** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.4.1] - 2026-12-06
 
 ### Added
 - **Send a test to yourself** from the outreach tracker: the captured note opens in your own mail app (or Gmail's compose screen) addressed to you, with no server mail, credentials or API key. The address is kept in memory only.
@@ -14,6 +14,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - The email inspector showed quoted-printable escapes (`=E2=80=99`, soft line breaks); bodies are now decoded for reading while the `.eml` keeps the exact bytes.
 - Landing-page stats now line up when a label wraps, and unknown routes get a "Page not found" title.
+
+### Measured
+- Tests: 99 `pytest` and 35 Vitest.
 
 ## [0.4.0] - 2026-12-06
 
