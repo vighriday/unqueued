@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { TierChip } from '../components/TierChip';
+import { PageHeader } from '../components/PageHeader';
 import { WorkspaceLayout } from '../components/WorkspaceLayout';
 import { useCatalogCompanies } from '../hooks/useCatalogCompanies';
 import { HUBS } from '../lib/geo';
@@ -113,7 +114,7 @@ function EmailEngineSection({ engine }: { engine: EmailEngineSummary }) {
                 {tiers.map((t) => (
                   <li key={t} className="flex items-center justify-between gap-unit-3 p-unit-3 rounded bg-light-surface border border-light-outline-variant">
                     <TierChip tier={t} />
-                    <span className="font-headline text-title-lg tabular-nums">{engine.tiers[t]}</span>
+                    <span className="font-display text-[1.5rem] leading-none tabular-nums">{engine.tiers[t]}</span>
                   </li>
                 ))}
               </ul>
@@ -258,7 +259,7 @@ function EngineCostPanel({ engine }: { engine: EmailEngineSummary }) {
         {rows.map((r) => (
           <div key={r.k} className="p-unit-4 grid grid-cols-[1fr_auto] gap-x-unit-3 gap-y-unit-1">
             <dt className="font-label text-label-lg">{r.k}</dt>
-            <dd className="font-headline text-title-lg tabular-nums text-right">{r.v}</dd>
+            <dd className="font-display text-[1.5rem] leading-none tabular-nums text-right">{r.v}</dd>
             <dd className="col-span-2 font-mono text-mono-sm text-light-on-surface-variant">{r.note}</dd>
           </div>
         ))}
@@ -315,19 +316,19 @@ export function DataTransparencyPage() {
   return (
     <WorkspaceLayout breadcrumb="Workspace / Data transparency" stagePill="Catalog & audit">
       <div className="flex flex-col gap-unit-8">
-        <div className="max-w-3xl">
-          <h1 className="font-headline text-headline-lg-mobile sm:text-headline-lg">Data transparency</h1>
-          <p className="font-body text-body-md text-light-on-surface-variant mt-unit-1">
-            Every startup here was admitted from official sources and reviewed. Contact research is published only as aggregate
-            counts — no email address is stored in the catalog or shown in the app.
-          </p>
+        <PageHeader
+          eyebrow="Catalog and audit"
+          title="Data"
+          accent="transparency"
+          description="Every startup here was admitted from official sources and reviewed. Contact research is published only as aggregate counts — no email address is stored in the catalog or shown in the app."
+        >
           {stats && (
-            <p className="font-mono text-mono-sm text-light-on-surface-variant mt-unit-2">
+            <p className="font-mono text-mono-sm text-light-on-surface-variant">
               Release {stats.catalogRelease} · built {formatDate(stats.generatedAt)}
               {snapshot ? ' · bundled snapshot (API offline)' : ''}
             </p>
           )}
-        </div>
+        </PageHeader>
 
         {err && <div className="p-unit-4 rounded bg-error-container/50 text-on-error-container text-body-sm" role="alert">{err}</div>}
         {!stats && !err && <div className="h-40 rounded-md bg-light-surface-container-low border border-light-outline-variant animate-pulse" aria-busy="true" />}
@@ -347,7 +348,7 @@ export function DataTransparencyPage() {
               ].map((t) => (
                 <div key={t.k} className="p-unit-5 rounded-md bg-light-surface-container-low border border-light-outline-variant">
                   <dt className="font-mono text-mono-sm text-light-on-surface-variant">{t.k}</dt>
-                  <dd className="font-headline text-headline-md tabular-nums">{t.v}</dd>
+                  <dd className="font-display text-[1.875rem] leading-none tabular-nums">{t.v}</dd>
                 </div>
               ))}
             </dl>
@@ -448,7 +449,7 @@ export function DataTransparencyPage() {
                     ].map((t) => (
                       <div key={t.k} className="p-unit-4 rounded bg-light-surface border border-light-outline-variant">
                         <dt className="font-mono text-mono-sm text-light-on-surface-variant">{t.k}</dt>
-                        <dd className="font-headline text-title-lg tabular-nums">{t.v}</dd>
+                        <dd className="font-display text-[1.5rem] leading-none tabular-nums">{t.v}</dd>
                         {t.note && <dd className="font-mono text-mono-sm text-light-on-surface-variant">{t.note}</dd>}
                       </div>
                     ))}

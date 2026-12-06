@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ConfirmDialog } from '../components/Drawer';
+import { PageHeader } from '../components/PageHeader';
 import { WorkspaceLayout } from '../components/WorkspaceLayout';
 import { toneClass } from '../lib/labels';
 import { useWorkspace } from '../state/workspaceContext';
@@ -17,7 +18,12 @@ export function SettingsPage() {
   return (
     <WorkspaceLayout breadcrumb="Workspace / Settings" stagePill="Privacy & runtime">
       <div className="max-w-3xl flex flex-col gap-unit-6">
-        <h1 className="font-headline text-headline-lg-mobile sm:text-headline-lg">Settings &amp; privacy</h1>
+        <PageHeader
+          eyebrow="Your data"
+          title="Settings &amp;"
+          accent="privacy"
+          description="Choose what this tab keeps, check what the ranking service is running, or erase the workspace."
+        />
 
         <section className="p-unit-6 rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-wrap justify-between items-start gap-unit-3">
           <div className="min-w-0">

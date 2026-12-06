@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ConfirmDialog } from '../components/Drawer';
+import { PageHeader } from '../components/PageHeader';
 import { WorkspaceLayout } from '../components/WorkspaceLayout';
 import { toneClass } from '../lib/labels';
 import { extractPdfLocally, extractProposalsFromPastedText } from '../services/pdfClient';
@@ -363,32 +364,36 @@ export function ProfilePage() {
   return (
     <WorkspaceLayout breadcrumb="Workspace / My profile" stagePill={`Step 1 · Profile · rev ${profileVersion}`}>
       <div className="flex flex-col gap-unit-6">
-        <div className="flex flex-wrap items-start justify-between gap-unit-4">
-          <div className="max-w-2xl">
-            <h1 className="font-headline text-headline-lg-mobile sm:text-headline-lg">Candidate profile</h1>
-            <p className="font-body text-body-md text-light-on-surface-variant mt-unit-1">
+        <PageHeader
+          eyebrow="Your facts"
+          title="Candidate"
+          accent="profile"
+          description={
+            <>
               {profileMode === 'sample' ? 'Sample profile (Aarav Mehta).' : 'Your own profile.'} Only facts you confirm here are used to
               rank startups and write drafts.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-unit-3">
-            {profileMode !== 'sample' && (
-              <button type="button" onClick={() => setConfirmingSample(true)} className={SECONDARY_BTN}>
-                Load sample profile
-              </button>
-            )}
-            <Link to="/discover" className="px-unit-5 py-unit-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-md">
-              Discover my matches →
-            </Link>
-          </div>
-        </div>
+            </>
+          }
+          actions={
+            <>
+              {profileMode !== 'sample' && (
+                <button type="button" onClick={() => setConfirmingSample(true)} className={SECONDARY_BTN}>
+                  Load sample profile
+                </button>
+              )}
+              <Link to="/discover" className="px-unit-5 py-unit-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-md">
+                Discover my matches →
+              </Link>
+            </>
+          }
+        />
 
         <section aria-labelledby="readiness-title" className="p-unit-5 rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-unit-3">
           <div className="flex flex-wrap items-baseline justify-between gap-unit-2">
             <h2 id="readiness-title" className="font-title text-title-md">
               Evidence readiness
             </h2>
-            <span className="font-headline text-headline-md tabular-nums text-light-primary">{readinessPct}%</span>
+            <span className="font-display text-[1.875rem] leading-none tabular-nums text-light-primary">{readinessPct}%</span>
           </div>
           <div
             className="h-2 rounded-full bg-light-surface-container overflow-hidden"

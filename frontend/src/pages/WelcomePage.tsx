@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ConfirmDialog } from '../components/Drawer';
+import { PageHeader } from '../components/PageHeader';
 import { WorkspaceLayout } from '../components/WorkspaceLayout';
 import { useWorkspace } from '../state/workspaceContext';
 
@@ -25,12 +26,12 @@ export function WelcomePage() {
   return (
     <WorkspaceLayout breadcrumb="Workspace / Overview" stagePill="Profile → Discover → Draft → Track">
       <div className="max-w-3xl flex flex-col gap-unit-8">
-        <div>
-          <h1 className="font-headline text-headline-lg-mobile sm:text-headline-lg mb-unit-2">Start with what&apos;s true about your work.</h1>
-          <p className="font-body text-body-lg text-light-on-surface-variant">
-            Try the sample candidate, or read your own CV inside this browser. Every match and draft traces back to facts you confirm.
-          </p>
-        </div>
+        <PageHeader
+          eyebrow="Start here"
+          title="Start with what's true about"
+          accent="your work."
+          description="Try the sample candidate, or read your own CV inside this browser. Every match and draft traces back to facts you confirm."
+        />
 
         {hasWork && (
           <div className="p-unit-5 rounded-md bg-light-surface-container-low border border-light-primary flex flex-wrap items-center justify-between gap-unit-3">
@@ -66,7 +67,7 @@ export function WelcomePage() {
             <span className="px-unit-2.5 py-unit-0.5 self-start rounded-full bg-success-container text-on-success-container font-label text-label-sm">
               Fastest path · about a minute
             </span>
-            <span className="font-headline text-headline-md">Use the sample candidate</span>
+            <span className="font-display text-[1.75rem] leading-tight">Use the sample candidate</span>
             <span className="font-body text-body-sm text-light-on-surface-variant">
               Aarav: Python, FastAPI and PostgreSQL projects with preferences, ready to rank against {health?.companyCount ?? 30} curated
               Indian startups.
@@ -81,7 +82,7 @@ export function WelcomePage() {
             <span className="px-unit-2.5 py-unit-0.5 self-start rounded-full bg-light-surface-container font-label text-label-sm">
               Browser-only extraction
             </span>
-            <span className="font-headline text-headline-md">Build my own profile</span>
+            <span className="font-display text-[1.75rem] leading-tight">Build my own profile</span>
             <span className="font-body text-body-sm text-light-on-surface-variant">
               Drop a PDF CV or paste text. Skills, past employers and projects are proposed for you to confirm; nothing is uploaded.
             </span>

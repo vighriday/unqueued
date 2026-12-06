@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { MimeViewer } from '../components/MimeViewer';
 import { TierChip } from '../components/TierChip';
+import { PageHeader } from '../components/PageHeader';
 import { WorkspaceLayout } from '../components/WorkspaceLayout';
 import { useCatalogCompanies } from '../hooks/useCatalogCompanies';
 import { copyText, downloadText, stripCitations } from '../lib/draftText';
@@ -194,11 +195,18 @@ export function DraftReviewPage() {
   return (
     <WorkspaceLayout breadcrumb="Workspace / Review & capture" stagePill={`Step 3 · rev ${draft.revision}`}>
       <div className="max-w-3xl flex flex-col gap-unit-6">
-        <div className="flex flex-col gap-unit-3">
-          <Link to={`/drafts/${draft.affiliationId}`} className="font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface">
-            ← Back to the studio
-          </Link>
-          <h1 className="font-headline text-headline-lg-mobile sm:text-headline-lg">Review &amp; capture</h1>
+        <div className="flex flex-col gap-unit-5">
+          <PageHeader
+            eyebrow="Before anything is captured"
+            title="Review &amp;"
+            accent="capture"
+            back={
+              <Link to={`/drafts/${draft.affiliationId}`} className="self-start font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface">
+                ← Back to the studio
+              </Link>
+            }
+            description="Every claim is checked before a test capture. Nothing is sent to the founder."
+          />
           <Stepper step={step} />
         </div>
 

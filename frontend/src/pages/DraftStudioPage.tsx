@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ConfirmDialog } from '../components/Drawer';
+import { PageHeader } from '../components/PageHeader';
 import { WorkspaceLayout } from '../components/WorkspaceLayout';
 import { copyText, countWords, stripCitations } from '../lib/draftText';
 import { formatDate, hostOf, PREDICATE_LABEL } from '../lib/labels';
@@ -131,45 +132,51 @@ export function DraftStudioPage() {
   return (
     <WorkspaceLayout breadcrumb="Workspace / Outreach studio" stagePill="Step 3 · Grounded draft">
       <div className="flex flex-col gap-unit-6">
-        <div className="flex flex-wrap items-end justify-between gap-unit-4">
-          <div className="min-w-0">
-            <Link to={`/people/${id}`} className="font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface">
+        <PageHeader
+          eyebrow="Draft with evidence"
+          title="Outreach"
+          accent="studio"
+          back={
+            <Link to={`/people/${id}`} className="self-start font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface">
               ← {dossier ? `${dossier.displayName}'s dossier` : 'Founder dossier'}
             </Link>
-            <h1 className="font-headline text-headline-lg-mobile sm:text-headline-lg mt-unit-1">Outreach studio</h1>
-            <p className="font-mono text-mono-sm text-light-on-surface-variant">
+          }
+          description={
+            <>
               {dossier ? `${dossier.displayName} · ${dossier.role} · ${dossier.company.name}` : 'Loading founder…'}
               {existing ? ` · rev ${existing.revision}` : ''}
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-unit-2">
-            <button
-              type="button"
-              disabled={!existing}
-              onClick={() => void onCopy()}
-              className="px-unit-4 py-unit-2.5 rounded border border-light-outline-variant font-label text-label-md hover:bg-light-surface-container disabled:opacity-50"
-            >
-              {copied ? 'Copied ✓' : 'Copy without citations'}
-            </button>
-            <button
-              type="button"
-              disabled={loading || !dossier}
-              onClick={() => requestAngle('regenerate')}
-              className="px-unit-4 py-unit-2.5 rounded border border-light-outline-variant font-label text-label-md hover:bg-light-surface-container disabled:opacity-50"
-            >
-              {loading ? 'Generating…' : 'Regenerate'}
-            </button>
-            <button
-              type="button"
-              disabled={!canReview}
-              onClick={goToReview}
-              title="Ctrl/⌘ + Enter"
-              className="px-unit-5 py-unit-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-md disabled:opacity-50"
-            >
-              Review &amp; verify →
-            </button>
-          </div>
-        </div>
+            </>
+          }
+          actions={
+            <>
+              <button
+                type="button"
+                disabled={!existing}
+                onClick={() => void onCopy()}
+                className="px-unit-4 py-unit-2.5 rounded border border-light-outline-variant font-label text-label-md hover:bg-light-surface-container disabled:opacity-50"
+              >
+                {copied ? 'Copied ✓' : 'Copy without citations'}
+              </button>
+              <button
+                type="button"
+                disabled={loading || !dossier}
+                onClick={() => requestAngle('regenerate')}
+                className="px-unit-4 py-unit-2.5 rounded border border-light-outline-variant font-label text-label-md hover:bg-light-surface-container disabled:opacity-50"
+              >
+                {loading ? 'Generating…' : 'Regenerate'}
+              </button>
+              <button
+                type="button"
+                disabled={!canReview}
+                onClick={goToReview}
+                title="Ctrl/⌘ + Enter"
+                className="px-unit-5 py-unit-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-md disabled:opacity-50"
+              >
+                Review &amp; verify →
+              </button>
+            </>
+          }
+        />
 
         <div className="flex flex-wrap gap-unit-2" role="radiogroup" aria-label="Outreach angle">
           {ANGLES.map((a) => {
@@ -265,7 +272,7 @@ export function DraftStudioPage() {
               )}
             </div>
 
-            <aside className="lg:col-span-5 flex flex-col gap-unit-4 self-start lg:sticky lg:top-unit-6">
+            <aside className="lg:col-span-5 flex flex-col gap-unit-4 self-start lg:sticky lg:top-unit-20">
               <section className="bg-light-surface-container-low border border-light-outline-variant rounded-md p-unit-5 flex flex-col gap-unit-3">
                 <h2 className="font-title text-title-md">Claim meter</h2>
                 <div className="flex flex-wrap gap-unit-2 font-mono text-mono-sm" aria-live="polite">

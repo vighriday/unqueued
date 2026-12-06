@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ConfirmDialog } from '../components/Drawer';
+import { PageHeader } from '../components/PageHeader';
 import { WorkspaceLayout } from '../components/WorkspaceLayout';
 import { useWorkspace } from '../state/workspaceContext';
 import type { WorkspaceDraftState } from '../types/api';
@@ -34,12 +35,12 @@ export function DraftsIndexPage() {
   return (
     <WorkspaceLayout breadcrumb="Workspace / Drafts" stagePill="Step 3 · Grounded drafts">
       <div className="flex flex-col gap-unit-6">
-        <div>
-          <h1 className="font-headline text-headline-lg-mobile sm:text-headline-lg">Drafts</h1>
-          <p className="font-body text-body-md text-light-on-surface-variant mt-unit-1 max-w-2xl">
-            One working draft per founder, stored in this tab only. Review verifies every claim before a test capture.
-          </p>
-        </div>
+        <PageHeader
+          eyebrow="Grounded notes"
+          title="Your"
+          accent="drafts"
+          description="One working draft per founder, stored in this tab only. Review verifies every claim before a test capture."
+        />
 
         {drafts.length === 0 ? (
           <div className="p-unit-8 rounded-md bg-light-surface-container-low border border-light-outline-variant text-center flex flex-col items-center gap-unit-3">
