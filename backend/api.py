@@ -10,7 +10,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.datastructures import MutableHeaders
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -218,6 +218,11 @@ def create_app(settings: Settings | None = None, spa_dist_dir: Path | None = Non
             message="An internal error occurred while processing the request.",
         )
         return JSONResponse(status_code=500, content=err_obj.to_payload(req_id))
+
+    @application.head("/api/v1/health", include_in_schema=False)
+    def head_health() -> Response:
+        # uptime monitors probe with HEAD by default; a 405 would read as "down"
+        return Response(status_code=200)
 
     @application.get("/api/v1/health", response_model=HealthResponse, tags=["system"])
     def get_health() -> HealthResponse:

@@ -22,6 +22,8 @@ def test_full_e2e_user_journey_against_real_semantic_catalog(
     assert health["semanticReady"] is True
     assert health["rankMode"] == "hybrid_semantic"
     assert health["companyCount"] >= 25
+    # uptime monitors default to HEAD
+    assert live_semantic_client.head("/api/v1/health").status_code == 200
     assert health["affiliationCount"] >= 35
     release = health["catalogRelease"]
 
