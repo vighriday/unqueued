@@ -20,8 +20,8 @@ export const OUTREACH_STATUS: Record<OutreachStatus, OutreachStatusMeta> = {
     tone: 'neutral',
   },
   self_test_sent: {
-    label: 'Self-test accepted',
-    description: 'Your own SMTP server accepted the self-test. Delivery is not yet confirmed.',
+    label: 'Self-test sent',
+    description: 'You sent yourself a test copy from your own email. Mark it received once it arrives.',
     stage: 'self_test',
     tone: 'info',
   },

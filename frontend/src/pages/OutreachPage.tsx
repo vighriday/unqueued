@@ -4,6 +4,7 @@ import { ConfirmDialog, Drawer } from '../components/Drawer';
 import { MimeViewer } from '../components/MimeViewer';
 import { WorkspaceLayout } from '../components/WorkspaceLayout';
 import { downloadText } from '../lib/draftText';
+import { EMAIL_RE, gmailComposeLink, mailtoLink, parseMime } from '../lib/mime';
 import { toneClass } from '../lib/labels';
 import { OUTREACH_STATUS, OUTREACH_STATUS_ORDER } from '../state/outreach';
 import { useWorkspace } from '../state/workspaceContext';
@@ -29,9 +30,78 @@ const STAGES: Array<{ id: 'test' | 'self_test' | 'outreach' | 'outcome'; label: 
   { id: 'outcome', label: 'Outcome' },
 ];
 
-function EventCard({ event, onInspect, onRemove }: { event: OutreachEvent; onInspect: () => void; onRemove: () => void }) {
+function SelfTestPanel({
+  event,
+  address,
+  onAddressChange,
+}: {
+  event: OutreachEvent;
+  address: string;
+  onAddressChange: (value: string) => void;
+}) {
+  const { setOutreachStatus } = useWorkspace();
+  const valid = EMAIL_RE.test(address.trim());
+  const subject = event.subject ?? '';
+  const body = parseMime(event.mime).body;
+  const markSent = () => {
+    if (event.status === 'captured') setOutreachStatus(event.captureId, 'self_test_sent');
+  };
+  const linkClass = 'px-unit-3 py-unit-1.5 rounded font-label text-label-sm';
+
+  return (
+    <div className="p-unit-3 rounded bg-light-surface border border-light-outline-variant flex flex-col gap-unit-2">
+      <label className="flex flex-col gap-unit-1">
+        <span className="font-label text-label-sm">Your own email address</span>
+        <input
+          type="email"
+          autoComplete="email"
+          value={address}
+          onChange={(e) => onAddressChange(e.target.value)}
+          placeholder="you@example.com"
+          className="rounded px-unit-2.5 py-unit-1.5 bg-light-surface-container-low border border-light-outline-variant text-body-sm"
+        />
+      </label>
+      <p className="font-body text-body-sm text-light-on-surface-variant">
+        Opens your own mail app with this exact note addressed to you. You press send; Unqueued never sends email and never sees your inbox.
+      </p>
+      {valid ? (
+        <div className="flex flex-wrap gap-unit-2">
+          <a href={mailtoLink(address.trim(), subject, body)} onClick={markSent} className={`${linkClass} bg-light-primary text-light-on-primary`}>
+            Open in my mail app
+          </a>
+          <a
+            href={gmailComposeLink(address.trim(), subject, body)}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={markSent}
+            className={`${linkClass} border border-light-outline-variant hover:bg-light-surface-container`}
+          >
+            Open in Gmail
+          </a>
+        </div>
+      ) : (
+        <p className="font-mono text-mono-sm text-light-on-surface-variant">Enter a valid address to continue.</p>
+      )}
+    </div>
+  );
+}
+
+function EventCard({
+  event,
+  onInspect,
+  onRemove,
+  selfAddress,
+  onSelfAddressChange,
+}: {
+  event: OutreachEvent;
+  onInspect: () => void;
+  onRemove: () => void;
+  selfAddress: string;
+  onSelfAddressChange: (value: string) => void;
+}) {
   const { setOutreachStatus, updateOutreachEvent } = useWorkspace();
   const [showHistory, setShowHistory] = useState(false);
+  const [showSelfTest, setShowSelfTest] = useState(false);
   const [note, setNote] = useState(event.note);
   const meta = OUTREACH_STATUS[event.status];
 
@@ -92,6 +162,14 @@ function EventCard({ event, onInspect, onRemove }: { event: OutreachEvent; onIns
           {showHistory ? 'Hide' : 'Show'} timeline ({event.history.length})
         </button>
         <div className="flex flex-wrap gap-unit-3 font-label text-label-sm">
+          <button
+            type="button"
+            onClick={() => setShowSelfTest((v) => !v)}
+            aria-expanded={showSelfTest}
+            className="text-light-primary hover:underline"
+          >
+            Send a test to myself
+          </button>
           <button type="button" onClick={onInspect} className="text-light-primary hover:underline">
             Inspect email
           </button>
@@ -103,6 +181,7 @@ function EventCard({ event, onInspect, onRemove }: { event: OutreachEvent; onIns
           </button>
         </div>
       </div>
+      {showSelfTest && <SelfTestPanel event={event} address={selfAddress} onAddressChange={onSelfAddressChange} />}
       {showHistory && (
         <ol className="border-l-2 border-light-outline-variant pl-unit-4 flex flex-col gap-unit-2">
           {event.history.map((h, i) => (
@@ -122,6 +201,8 @@ export function OutreachPage() {
   const { outreachEvents, draftsByAff, removeOutreachEvent, profileMode, persistPersonalSession, setPersistPersonalSession } = useWorkspace();
   const [inspecting, setInspecting] = useState<OutreachEvent | null>(null);
   const [removing, setRemoving] = useState<OutreachEvent | null>(null);
+  // Kept in memory only, never stored: the address is used to prefill the user's own mail app.
+  const [selfAddress, setSelfAddress] = useState('');
 
   const captured = new Set(outreachEvents.map((e) => e.draftId));
   const inProgress = Object.values(draftsByAff).filter((d) => !captured.has(d.draftId));
@@ -214,7 +295,14 @@ export function OutreachPage() {
         ) : (
           <ul className="flex flex-col gap-unit-4">
             {outreachEvents.map((ev) => (
-              <EventCard key={ev.captureId} event={ev} onInspect={() => setInspecting(ev)} onRemove={() => setRemoving(ev)} />
+              <EventCard
+                key={ev.captureId}
+                event={ev}
+                onInspect={() => setInspecting(ev)}
+                onRemove={() => setRemoving(ev)}
+                selfAddress={selfAddress}
+                onSelfAddressChange={setSelfAddress}
+              />
             ))}
           </ul>
         )}

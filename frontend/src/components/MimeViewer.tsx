@@ -1,3 +1,5 @@
+import { parseMime } from '../lib/mime';
+
 interface MimeViewerProps {
   mime: string;
   maxHeight?: string;
@@ -5,13 +7,10 @@ interface MimeViewerProps {
 
 const HIGHLIGHT = /^(From|To|Subject|Date|Message-ID|X-Unqueued-[\w-]+)$/i;
 
-/** Raw RFC 5322 message with its headers separated and the routing headers emphasised. */
+/** RFC 5322 message with its headers separated, routing headers emphasised and the body decoded for reading. */
 export function MimeViewer({ mime, maxHeight = 'max-h-80' }: MimeViewerProps) {
-  const normalized = mime.replace(/\r\n/g, '\n');
-  const split = normalized.indexOf('\n\n');
-  const headerBlock = split === -1 ? normalized : normalized.slice(0, split);
-  const body = split === -1 ? '' : normalized.slice(split + 2);
-  const headers = headerBlock.split('\n').map((line) => {
+  const { headerLines, body, encoding } = parseMime(mime);
+  const headers = headerLines.map((line) => {
     const idx = line.indexOf(':');
     return idx > 0 && !/^\s/.test(line) ? { name: line.slice(0, idx), value: line.slice(idx + 1) } : { name: '', value: line };
   });
@@ -33,6 +32,9 @@ export function MimeViewer({ mime, maxHeight = 'max-h-80' }: MimeViewerProps) {
         )}
       </dl>
       <pre className="p-unit-4 whitespace-pre-wrap break-words font-mono">{body}</pre>
+      {encoding !== '7bit' && encoding !== '8bit' && (
+        <p className="px-unit-4 pb-unit-3 text-dark-on-surface-variant">Body shown decoded from {encoding}; the .eml file keeps the exact bytes.</p>
+      )}
     </div>
   );
 }

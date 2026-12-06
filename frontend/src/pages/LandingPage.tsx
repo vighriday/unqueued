@@ -178,7 +178,7 @@ export function LandingPage() {
                   { k: 'Indian cities', v: cityCount || '—' },
                   { k: 'Founder emails sent', v: 0 },
                 ].map((item) => (
-                  <div key={item.k} className="flex flex-col gap-unit-0.5">
+                  <div key={item.k} className="flex flex-col justify-between gap-unit-0.5">
                     <dt className="font-mono text-mono-sm text-dark-on-surface-variant">{item.k}</dt>
                     <dd className="font-headline text-title-lg text-dark-on-surface tabular-nums">{item.v}</dd>
                   </div>
