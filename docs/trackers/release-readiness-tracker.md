@@ -16,7 +16,7 @@ Tracks implementation status and automated verification evidence across every co
 | CLI, Edge Cases & Hygiene Guards | `scripts/*`, `tests/unit/test_cli_and_edge_cases.py` | `VERIFIED` | `uv run pytest tests/unit/test_cli_and_edge_cases.py` (`9/9` passed) |
 | FastAPI `/api/v1` & Security Guards | `backend/api.py`, `docs/api/openapi.json` | `VERIFIED` | `uv run pytest tests/e2e/` (`20/20` passed, incl. SPA path containment and security headers) + cold-start `scripts/run.py --no-build` HTTP E2E probe |
 | Operator CLIs (`audit`, `eval`, `self_test`, `run`) | `scripts/{audit_contacts,eval_rank,self_test,run}.py` | `VERIFIED` | `tests/unit/test_self_test_smtp.py` (`1/1` local SMTP sink delivery test), CLI audits & live HTTP capture flow |
-| Frontend React + Vite + PDF.js SPA | `frontend/src/**`, `frontend/public/static-catalog.json` | `VERIFIED` | `npm test` (`29/29` Vitest/RTL tests), `npm run typecheck`, `npm run build`; Chromium end-to-end run (profile → PDF upload → Discover → draft → review → capture → tracker) and a 375 px sweep of all 12 routes with no horizontal overflow |
+| Frontend React + Vite + PDF.js SPA | `frontend/src/**`, `frontend/public/static-catalog.json` | `VERIFIED` | `npm test` (`35/35` Vitest/RTL tests), `npm run typecheck`, `npm run build`; Chromium end-to-end run (profile → PDF upload → Discover → draft → review → capture → tracker) and a 375 px sweep of all 12 routes with no horizontal overflow |
 
 ---
 

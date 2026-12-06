@@ -6,6 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- **Send a test to yourself** from the outreach tracker: the captured note opens in your own mail app (or Gmail's compose screen) addressed to you, with no server mail, credentials or API key. The address is kept in memory only.
+- CV extraction reads employers from "Company — Role" and "Role | Company" experience headers, skipping the CV's own name line.
+- README rebuilt for first-time readers: a captioned walkthrough, a screen gallery, an animated globe, the data-sourcing and founder-email method in plain language, costs, honest results and limits.
+
+### Fixed
+- The email inspector showed quoted-printable escapes (`=E2=80=99`, soft line breaks); bodies are now decoded for reading while the `.eml` keeps the exact bytes.
+- Landing-page stats now line up when a label wraps, and unknown routes get a "Page not found" title.
+
 ## [0.4.0] - 2026-12-06
 
 ### Security
