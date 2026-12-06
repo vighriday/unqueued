@@ -53,7 +53,7 @@ export const INTEREST_KEYWORDS = [
 
 /** Per-kind caps, so a skill-heavy CV never crowds out projects or employers. */
 const KIND_CAP: Record<PendingExtractionItem['kind'], number> = {
-  skill: 24,
+  skill: 40,
   employer: 6,
   institution: 4,
   project: 6,
@@ -92,6 +92,73 @@ const PROJECT_VERBS = 'built|engineered|developed|implemented|created|designed|a
 const PROJECT_VERB_REGEX = new RegExp(`\\b(?:${PROJECT_VERBS})\\b`, 'i');
 const TITLE_SEPARATOR = /\s*[:|–—]\s+|\s+-\s+/;
 const SECTION_LABEL_REGEX =/^(?:skills|technical skills|interests|education|experience|languages|tools)\s*:/i;
+
+// Skills are read from the CV's own skills section, so any skill is found, not just KNOWN_SKILLS.
+const SKILL_LABEL =
+  /^(?:(?:technical|core|key|other|soft)\s+)?(?:skills?(?:\s*(?:&|and)\s*\w+)?|skill\s*set|tech(?:nical|nology)?\s*stack|stack|technologies|tools(?:\s*(?:&|and)\s*\w+)?|(?:programming\s+)?languages|frameworks(?:\s*(?:&|and)\s*\w+)?|libraries|platforms|databases|cloud|devops|competencies|expertise|proficienc(?:y|ies))$/i;
+const SECTION_HEADING =
+  /^(?:education|(?:work\s+|professional\s+)?experience|employment|projects?|personal projects|internships?|achievements|awards|certifications?|publications|interests|hobbies|extra-?curricular\w*|positions? of responsibility|leadership|volunteer\w*|summary|profile|objective|about me|contact|references|activities|coursework|relevant coursework)$/i;
+const ITEM_SPLIT = /[,;|•·●▪◦()[\]]|\s+(?:and|&)\s+|\s{2,}|\s[–—-]\s/;
+// Proficiency words and spoken languages that "Skills"/"Languages" lists mix in.
+const NOT_A_SKILL = new Set(
+  'advanced intermediate beginner basic basics proficient familiar expert fluent native working knowledge etc others misc miscellaneous english hindi tamil telugu kannada marathi bengali gujarati malayalam punjabi urdu odia french german spanish japanese'.split(
+    ' ',
+  ),
+);
+// "Built X using Flutter, Firebase and Maps API": tech named after a cue word, inside prose.
+const USING_CUE = /\b(?:using|built with|powered by|stack\s*:|tech\s*:)\s+([^.;\n]{2,140})/gi;
+
+function cleanSkill(raw: string): string {
+  const item = raw.replace(/^[\s:*\-–—]+|[\s.:*]+$/g, '');
+  const words = item.split(/\s+/);
+  if (!item || item.length > 32 || words.length > 4 || !/[A-Za-z]/.test(item)) return '';
+  return NOT_A_SKILL.has(item.toLowerCase()) ? '' : item;
+}
+
+/** Labelled skill lists ("Skills: A, B", a SKILLS heading over item lines) and "using X, Y" phrases. */
+export function skillsFromText(text: string): Array<{ label: string; line: string }> {
+  const out: Array<{ label: string; line: string }> = [];
+  const take = (items: string, line: string) => {
+    for (const part of items.split(ITEM_SPLIT)) {
+      const label = cleanSkill(part);
+      if (label) out.push({ label, line });
+    }
+  };
+  let inSection = false;
+  for (const rawLine of text.split('\n')) {
+    const line = rawLine.replace(/\s+/g, ' ').trim();
+    const heading = line.replace(/[:\s]+$/, '');
+    if (!line) continue;
+    if (SKILL_LABEL.test(heading)) {
+      inSection = true;
+      continue;
+    }
+    const labelled = /^([A-Za-z][A-Za-z &/+-]{1,38}?)\s*[:–—|]\s*(.+)$/.exec(line);
+    if (labelled && SKILL_LABEL.test(labelled[1].trim())) {
+      inSection = true;
+      take(labelled[2], line);
+      continue;
+    }
+    if (SECTION_HEADING.test(labelled ? labelled[1].trim() : heading) || PROJECT_VERB_REGEX.test(line) || line.length > 200) {
+      inSection = false;
+    } else if (inSection) {
+      // Sub-labels inside the section ("Frameworks: React, Django") are dropped, their items kept.
+      take(labelled ? labelled[2] : line, line);
+      continue;
+    }
+    for (const m of line.matchAll(USING_CUE)) {
+      for (const part of m[1].split(/,|\s+(?:and|&)\s+/)) {
+        // Stop at the first plain-prose word ("using Kafka to cut latency" keeps only Kafka).
+        const [name, ...rest] = part.split(/\s+(?:to|for|in|on|with|at)\s+/);
+        const label = cleanSkill(name);
+        if (!label || !/^(?:[A-Z]|.*[.+#]|.*\d)/.test(label)) break;
+        out.push({ label, line });
+        if (rest.length) break;
+      }
+    }
+  }
+  return out;
+}
 
 function escapeRegex(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -156,6 +223,9 @@ export function extractProposalsFromPages(
   };
 
   for (const { page, text } of pages) {
+    for (const { label, line } of skillsFromText(text)) {
+      propose({ kind: 'skill', label, excerpt: `"${line.slice(0, 100)}${line.length > 100 ? '...' : ''}"`, page }, `skill:${label.toLowerCase()}`);
+    }
     for (const skill of KNOWN_SKILLS) {
       const idx = findTokenIndex(text, skill);
       if (idx !== -1) {

@@ -42,7 +42,7 @@ describe('fact extractor', () => {
     const text = `Skills: ${KNOWN_SKILLS.join(', ')}\nBuilt a voice agent pipeline with WebRTC streaming for clinics.`;
     const proposals = extract(text);
     expect(proposals.some((p) => p.kind === 'project')).toBe(true);
-    expect(proposals.filter((p) => p.kind === 'skill').length).toBeLessThanOrEqual(24);
+    expect(proposals.filter((p) => p.kind === 'skill').length).toBeLessThanOrEqual(40);
     expect(proposals.some((p) => p.kind === 'project' && p.label.startsWith('Skills'))).toBe(false);
   });
 
@@ -57,6 +57,30 @@ describe('fact extractor', () => {
       'Ledger Lens - Built a reconciliation API for engineers',
     ].join('\n');
     expect(labelsOf(text, 'employer')).toEqual(['Razorpay', 'Freshworks', 'Zoho']);
+  });
+
+  it('reads any skill from the CV skills section, not only known ones', () => {
+    const text = [
+      'TECHNICAL SKILLS',
+      'Languages: Kotlin, Swift, Dart (Advanced), English, Hindi',
+      'Frameworks | Flutter • Spring Boot • Jetpack Compose',
+      'Tools: Figma, Postman and Jira, CI/CD',
+      'Interests: fintech, climate',
+      'PROJECTS',
+      'Rider App: Built a ride-sharing app using Flutter, Firebase and Google Maps API to cut wait times.',
+      'Payments sync - Engineered a ledger with Kafka for 2M rows a day.',
+    ].join('\n');
+    const skills = labelsOf(text, 'skill');
+    expect(skills).toEqual(
+      expect.arrayContaining(['Kotlin', 'Swift', 'Dart', 'Flutter', 'Spring Boot', 'Jetpack Compose', 'Figma', 'Postman', 'Jira', 'CI/CD', 'Firebase', 'Google Maps API', 'Kafka']),
+    );
+    for (const noise of ['Advanced', 'English', 'Hindi', 'fintech', 'climate', 'PROJECTS', 'Rider App']) expect(skills).not.toContain(noise);
+    expect(skills.filter((s) => s.toLowerCase() === 'flutter')).toHaveLength(1);
+  });
+
+  it('stops "using" lists at the first plain-prose word', () => {
+    expect(labelsOf('Built a cache using Redis to cut latency for checkout.', 'skill')).toEqual(['Redis']);
+    expect(labelsOf('Designed dashboards using simple charts for ops.', 'skill')).toEqual([]);
   });
 
   it('reads only the leading capitalised words of an employer', () => {
