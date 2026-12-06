@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import re
 import sqlite3
 from dataclasses import dataclass
@@ -26,6 +27,7 @@ from backend.schemas import (
     CompanyListItem,
     CompanySummary,
     ContactAuditSummary,
+    ContactCategory,
     ContactReceipt,
     ContactTier,
     CostEstimateSummary,
@@ -40,6 +42,8 @@ from backend.schemas import (
     SanitizedContactInfo,
     SignalSummary,
 )
+
+logger = logging.getLogger("unqueued.catalog")
 
 
 def parse_iso_utc(value: str | None) -> datetime | None:
@@ -190,14 +194,32 @@ def _email_engine_summary(raw: Any) -> EmailEngineSummary | None:
     """Manifest ``email_engine_summary`` (snake_case) as the camelCase API model; None when absent."""
     if not isinstance(raw, dict) or not raw:
         return None
-    return EmailEngineSummary.model_validate(
-        {
-            **_camel(raw),
-            "mailbox": _camel(raw["mailbox"]),
-            "accuracy": _camel(raw["accuracy"]),
-            "accuracyWithColleagues": _camel(raw["accuracy_with_colleagues"]),
-        }
-    )
+    try:
+        return EmailEngineSummary.model_validate(
+            {
+                **_camel(raw),
+                "mailbox": _camel(raw["mailbox"]),
+                "accuracy": _camel(raw["accuracy"]),
+                "accuracyWithColleagues": _camel(raw["accuracy_with_colleagues"]),
+            }
+        )
+    except (KeyError, AttributeError, TypeError, ValueError):  # a partial or drifted manifest
+        logger.warning("email_engine_summary is malformed; serving stats without it", exc_info=True)
+        return None
+
+
+def _receipts(raw: Any) -> list[ContactReceipt]:
+    """The well-formed receipts of a known kind; anything else in the row is skipped, not a 500."""
+    out = []
+    for r in raw if isinstance(raw, list) else []:
+        if (
+            isinstance(r, dict)
+            and r.get("kind") in get_args(ReceiptKind)
+            and isinstance(r.get("label"), str)
+            and isinstance(r.get("observedAt"), str)
+        ):
+            out.append(ContactReceipt(kind=r["kind"], label=r["label"], observedAt=r["observedAt"]))
+    return out
 
 
 def _known(value: Any, literal: Any) -> Any:
@@ -520,7 +542,7 @@ class CatalogStore:
                 checked_at = None
                 c_stale = False
 
-            if cat not in CONTACT_GUIDANCE:
+            if cat not in get_args(ContactCategory):  # CONTACT_GUIDANCE also holds tier names
                 cat = "unresolved"
 
             tier = mailbox = None
@@ -528,11 +550,7 @@ class CatalogStore:
             if contact_meta:
                 tier = _known(cval.get("tier"), ContactTier)
                 mailbox = _known(cval.get("mailbox"), MailboxStatus)
-                receipts = [
-                    ContactReceipt(kind=r["kind"], label=r["label"], observedAt=r["observedAt"])
-                    for r in cval.get("receipts") or []
-                    if r.get("kind") in get_args(ReceiptKind)
-                ]
+                receipts = _receipts(cval.get("receipts"))
 
             contact_info = SanitizedContactInfo(
                 category=cat,  # type: ignore[arg-type]

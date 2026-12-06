@@ -223,8 +223,15 @@ def test_contact_tiers_receipts_and_engine_summary_over_http(engine_catalog: Eng
         "isMeasured", "attempted", "tiers", "found", "waterfall", "mailbox", "providers",
         "catchAllDomains", "blockedDomains", "accuracy", "accuracyWithColleagues",
         "calibration", "medianAutomatedSeconds", "manualMinutesTotal", "smtpSessions", "cashInr",
+        "baseline",
     }  # fmt: skip
     assert engine["mailbox"]["catchAll"] == 5 and engine["accuracy"]["founderTop1"] == 9
+    assert engine["baseline"] == {
+        "found": 2,
+        "attempted": 54,
+        "method": "manual check of official pages",
+        "date": "2026-12-05",
+    }
 
     verified = client.get(f"/api/v1/people/{engine_catalog.verified}").json()["contact"]
     assert (verified["tier"], verified["mailbox"]) == ("verified", "accepted")

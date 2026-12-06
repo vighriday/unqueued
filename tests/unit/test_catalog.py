@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import json
+import logging
 import shutil
 import sqlite3
 from datetime import UTC, datetime, timedelta
@@ -326,3 +327,105 @@ def test_no_public_contact_output_contains_an_address(engine_catalog: EngineCata
         assert "@" not in store.get_person_dossier(rec.affiliation_id).model_dump_json()
     assert "@" not in store.get_stats().model_dump_json()
     assert "@" not in store.list_companies().model_dump_json()
+
+
+# --- a drifted manifest or evidence row degrades to "unknown", never a 500 --------------------
+
+
+def _set_manifest_engine(settings: Settings, mutate) -> None:
+    manifest = json.loads(settings.catalog_manifest_path.read_text(encoding="utf-8"))
+    mutate(manifest["email_engine_summary"])
+    settings.catalog_manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+
+@pytest.mark.parametrize(
+    "mutate",
+    [
+        lambda e: e.pop("mailbox"),  # partial
+        lambda e: e.update(mailbox=None),
+        lambda e: e.update(accuracy="n/a"),
+        lambda e: e.update(tiers={"verified": 1}),  # a tier missing
+        lambda e: e.update(surprise=1),  # a key the contract does not know
+        lambda e: e.update(attempted="many"),
+        lambda e: e.update(baseline={"found": 2}),  # a half-written baseline
+    ],
+)
+def test_a_drifted_engine_summary_yields_none_and_a_log_line(
+    engine_catalog: EngineCatalog, mutate, caplog: pytest.LogCaptureFixture
+) -> None:
+    _set_manifest_engine(engine_catalog.settings, mutate)
+    with caplog.at_level(logging.WARNING):
+        stats = CatalogStore(engine_catalog.settings).get_stats()
+    assert stats.emailEngine is None
+    assert stats.contactAuditSummary.attempted > 0  # the rest of the stats still load
+    assert "email_engine_summary" in caplog.text
+
+
+def test_the_baseline_reaches_the_engine_summary(engine_catalog: EngineCatalog) -> None:
+    baseline = {
+        "found": 2,
+        "attempted": 54,
+        "method": "manual check of official pages",
+        "date": "2026-12-05",
+    }
+    _set_manifest_engine(engine_catalog.settings, lambda e: e.update(baseline=baseline))
+    engine = CatalogStore(engine_catalog.settings).get_stats().emailEngine
+    assert engine is not None and engine.baseline is not None
+    assert engine.baseline.model_dump() == baseline
+    _set_manifest_engine(engine_catalog.settings, lambda e: e.pop("baseline"))
+    engine = CatalogStore(engine_catalog.settings).get_stats().emailEngine
+    assert engine is not None and engine.baseline is None  # an older manifest has none
+
+
+def _set_contact_value(settings: Settings, affiliation_id: str, **changes: object) -> None:
+    con = sqlite3.connect(settings.catalog_db_path)
+    try:
+        sql = "SELECT value_json FROM evidence WHERE subject_id=? AND predicate='contact_category'"
+        value = json.loads(con.execute(sql, (affiliation_id,)).fetchone()[0])
+        value.update(changes)
+        con.execute(
+            "UPDATE evidence SET value_json=? WHERE subject_id=? AND predicate='contact_category'",
+            (json.dumps(value), affiliation_id),
+        )
+        con.commit()
+    finally:
+        con.close()
+
+
+def test_a_tier_name_is_not_a_category(engine_catalog: EngineCatalog) -> None:
+    _set_contact_value(engine_catalog.settings, engine_catalog.legacy, category="verified")
+    contact = (
+        CatalogStore(engine_catalog.settings).get_person_dossier(engine_catalog.legacy).contact
+    )
+    assert contact.category == "unresolved" and contact.tier is None
+    assert contact.guidance == CONTACT_GUIDANCE["unresolved"]  # not the tier's copy
+    for junk in ("stale", "nonsense", None, 7):
+        _set_contact_value(engine_catalog.settings, engine_catalog.legacy, category=junk)
+        dossier = CatalogStore(engine_catalog.settings).get_person_dossier(engine_catalog.legacy)
+        assert dossier.contact.category == "unresolved"
+
+
+def test_malformed_receipts_are_skipped_not_a_server_error(engine_catalog: EngineCatalog) -> None:
+    good = {
+        "kind": "format_prior",
+        "label": "Address pattern",
+        "observedAt": "2026-12-05T16:20:00Z",
+    }
+    receipts = [
+        {"kind": "site_page"},  # no label or date
+        "junk",
+        7,
+        {"kind": ["site_page"], "label": "x", "observedAt": "d"},
+        {"kind": "invented", "label": "x", "observedAt": "d"},
+        {"kind": "site_page", "label": None, "observedAt": "d"},
+        good,
+    ]
+    _set_contact_value(engine_catalog.settings, engine_catalog.verified, receipts=receipts)
+    contact = (
+        CatalogStore(engine_catalog.settings).get_person_dossier(engine_catalog.verified).contact
+    )
+    assert [r.model_dump() for r in contact.receipts] == [good]
+    for bad in ("oops", {"kind": "site_page"}, 3):
+        _set_contact_value(engine_catalog.settings, engine_catalog.verified, receipts=bad)
+        dossier = CatalogStore(engine_catalog.settings).get_person_dossier(engine_catalog.verified)
+        assert dossier.contact.receipts == []

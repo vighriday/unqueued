@@ -91,6 +91,7 @@ ENGINE_SUMMARY = {
     "manual_minutes_total": 36.5,
     "smtp_sessions": 25,
     "cash_inr": 0,
+    "baseline": {"found": 2, "attempted": 54, "method": "manual check of official pages", "date": "2026-12-05"},
 }  # fmt: skip
 _CHECKED = "2026-12-05T16:20:00Z"
 _VERIFIED_VALUE = {

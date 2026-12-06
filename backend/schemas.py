@@ -82,6 +82,7 @@ ReceiptKind = Literal[
     "soa",
     "researcher_note",
     "format_evidence",
+    "format_prior",
     "mailbox_accepted",
     "mailbox_rejected",
     "catch_all",
@@ -136,6 +137,15 @@ class EmailCalibration(StrictResponseModel):
     ambiguous: str
 
 
+class EmailBaseline(StrictResponseModel):
+    """The manual audit that preceded the engine, for comparison."""
+
+    found: int
+    attempted: int
+    method: str
+    date: str
+
+
 class EmailEngineSummary(StrictResponseModel):
     """Measured results of the founder email waterfall (aggregates only, no addresses)."""
 
@@ -155,6 +165,7 @@ class EmailEngineSummary(StrictResponseModel):
     manualMinutesTotal: float
     smtpSessions: int
     cashInr: int
+    baseline: EmailBaseline | None = None
 
 
 class CostEstimateSummary(StrictResponseModel):

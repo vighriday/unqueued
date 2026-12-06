@@ -763,6 +763,7 @@
               "soa",
               "researcher_note",
               "format_evidence",
+              "format_prior",
               "mailbox_accepted",
               "mailbox_rejected",
               "catch_all",
@@ -1189,6 +1190,36 @@
         "title": "EmailAccuracy",
         "type": "object"
       },
+      "EmailBaseline": {
+        "additionalProperties": false,
+        "description": "The manual audit that preceded the engine, for comparison.",
+        "properties": {
+          "attempted": {
+            "title": "Attempted",
+            "type": "integer"
+          },
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "found": {
+            "title": "Found",
+            "type": "integer"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          }
+        },
+        "required": [
+          "found",
+          "attempted",
+          "method",
+          "date"
+        ],
+        "title": "EmailBaseline",
+        "type": "object"
+      },
       "EmailCalibration": {
         "additionalProperties": false,
         "properties": {
@@ -1226,6 +1257,16 @@
           "attempted": {
             "title": "Attempted",
             "type": "integer"
+          },
+          "baseline": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EmailBaseline"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "blockedDomains": {
             "title": "Blockeddomains",
