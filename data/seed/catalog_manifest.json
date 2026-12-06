@@ -1,12 +1,12 @@
 {
-  "release_id": "rel_20261206_7747fa4b",
-  "generated_at": "2026-12-06T13:57:02Z",
+  "release_id": "rel_20261206_95b62561",
+  "generated_at": "2026-12-06T14:50:17Z",
   "importer_version": "0.3.0",
   "file_sha256": {
     "companies.csv": "e2c04d8015c461003c1a6578f877d5b7eb6a9911947a207a65572afbf012fc3c",
     "founders.csv": "6b4eb57f717ab81f65ae6eabf9293008ebf8a95fb74a7ac20cea6a59bbc4fa43",
     "affiliations.csv": "ab0b5d01e7e32d84df10516ac377d7fc9275966b2dcbfbdd178ceb47a8b16ae5",
-    "evidence.csv": "0cd4c6f88651fdc6407759fa2d67ca5c4c2bdb27a6beccc4b4e1ac9a89bb697a",
+    "evidence.csv": "87bf13437ceb8a2e3bc32372a6f9321b4e7479676a2e2601f17a2a758dce92a3",
     "signals.csv": "9fd0361928edcd703c816408bb1d45f28b27dc17502ece302d18fdf5815e6a34"
   },
   "counts": {
@@ -69,7 +69,7 @@
       },
       {
         "stage": "researcher_note",
-        "label": "Found by manual research",
+        "label": "Found by researching public pages",
         "resolved": 2
       },
       {
@@ -80,7 +80,12 @@
       {
         "stage": "format_likely",
         "label": "Format inferred from this company's addresses",
-        "resolved": 8
+        "resolved": 6
+      },
+      {
+        "stage": "avatar_likely",
+        "label": "Pattern guess backed by a public profile picture",
+        "resolved": 2
       },
       {
         "stage": "prior_guess",
@@ -134,6 +139,12 @@
     "median_automated_seconds": 3.81,
     "manual_minutes_total": 35.39,
     "smtp_sessions": 30,
-    "cash_inr": 0
+    "cash_inr": 0,
+    "baseline": {
+      "found": 2,
+      "attempted": 54,
+      "method": "manual check of official pages",
+      "date": "2026-12-05"
+    }
   }
 }

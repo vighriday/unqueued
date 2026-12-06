@@ -1,10 +1,10 @@
 {
   "static_replay": true,
-  "generated_at": "2026-12-06T13:57:02Z",
-  "catalogRelease": "rel_20261206_7747fa4b",
+  "generated_at": "2026-12-06T14:50:17Z",
+  "catalogRelease": "rel_20261206_95b62561",
   "stats": {
-    "catalogRelease": "rel_20261206_7747fa4b",
-    "generatedAt": "2026-12-06T13:57:02Z",
+    "catalogRelease": "rel_20261206_95b62561",
+    "generatedAt": "2026-12-06T14:50:17Z",
     "counts": {
       "companies": 30,
       "founders": 54,
@@ -97,7 +97,7 @@
         },
         {
           "stage": "researcher_note",
-          "label": "Found by manual research",
+          "label": "Found by researching public pages",
           "resolved": 2
         },
         {
@@ -108,7 +108,12 @@
         {
           "stage": "format_likely",
           "label": "Format inferred from this company's addresses",
-          "resolved": 8
+          "resolved": 6
+        },
+        {
+          "stage": "avatar_likely",
+          "label": "Pattern guess backed by a public profile picture",
+          "resolved": 2
         },
         {
           "stage": "prior_guess",
@@ -162,7 +167,13 @@
       "medianAutomatedSeconds": 3.81,
       "manualMinutesTotal": 35.39,
       "smtpSessions": 30,
-      "cashInr": 0
+      "cashInr": 0,
+      "baseline": {
+        "found": 2,
+        "attempted": 54,
+        "method": "manual check of official pages",
+        "date": "2026-12-05"
+      }
     },
     "costEstimates": {
       "isAssumption": true,
@@ -1955,6 +1966,11 @@
         "mailbox": "catch_all",
         "receipts": [
           {
+            "kind": "format_prior",
+            "label": "Address pattern common at other Indian startups",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
+          {
             "kind": "catch_all",
             "label": "This server accepts every address, so the mailbox can't be confirmed",
             "observedAt": "2026-12-06T13:42:43Z"
@@ -2097,6 +2113,11 @@
         "mailbox": "catch_all",
         "receipts": [
           {
+            "kind": "format_prior",
+            "label": "Address pattern common at other Indian startups",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
+          {
             "kind": "catch_all",
             "label": "This server accepts every address, so the mailbox can't be confirmed",
             "observedAt": "2026-12-06T13:42:43Z"
@@ -2237,6 +2258,11 @@
         "mailbox": "catch_all",
         "receipts": [
           {
+            "kind": "format_prior",
+            "label": "Address pattern common at other Indian startups",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
+          {
             "kind": "catch_all",
             "label": "This server accepts every address, so the mailbox can't be confirmed",
             "observedAt": "2026-12-06T13:42:43Z"
@@ -2364,6 +2390,11 @@
         "mailbox": "catch_all",
         "receipts": [
           {
+            "kind": "format_prior",
+            "label": "Address pattern common at other Indian startups",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
+          {
             "kind": "catch_all",
             "label": "This server accepts every address, so the mailbox can't be confirmed",
             "observedAt": "2026-12-06T13:42:43Z"
@@ -2489,6 +2520,11 @@
         "tier": "guess",
         "mailbox": "catch_all",
         "receipts": [
+          {
+            "kind": "format_prior",
+            "label": "Address pattern common at other Indian startups",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
           {
             "kind": "catch_all",
             "label": "This server accepts every address, so the mailbox can't be confirmed",
@@ -2631,6 +2667,11 @@
         "tier": "likely",
         "mailbox": "catch_all",
         "receipts": [
+          {
+            "kind": "format_prior",
+            "label": "Address pattern common at other Indian startups",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
           {
             "kind": "catch_all",
             "label": "This server accepts every address, so the mailbox can't be confirmed",
@@ -3068,6 +3109,11 @@
         "mailbox": "catch_all",
         "receipts": [
           {
+            "kind": "format_prior",
+            "label": "Address pattern common at other Indian startups",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
+          {
             "kind": "catch_all",
             "label": "This server accepts every address, so the mailbox can't be confirmed",
             "observedAt": "2026-12-06T13:42:43Z"
@@ -3194,6 +3240,11 @@
         "mailbox": "catch_all",
         "receipts": [
           {
+            "kind": "format_prior",
+            "label": "Address pattern common at other Indian startups",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
+          {
             "kind": "catch_all",
             "label": "This server accepts every address, so the mailbox can't be confirmed",
             "observedAt": "2026-12-06T13:42:43Z"
@@ -3319,8 +3370,13 @@
         "mailbox": "blocked",
         "receipts": [
           {
+            "kind": "format_prior",
+            "label": "Address pattern common at other Indian startups",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
+          {
             "kind": "blocked",
-            "label": "The mail server refused our check (home-network IP), so the mailbox is unconfirmed",
+            "label": "The mail server refused our check, so the mailbox is unconfirmed",
             "observedAt": "2026-12-06T13:42:43Z"
           }
         ]
@@ -3443,6 +3499,11 @@
         "tier": "guess",
         "mailbox": "catch_all",
         "receipts": [
+          {
+            "kind": "format_prior",
+            "label": "Address pattern common at other Indian startups",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
           {
             "kind": "catch_all",
             "label": "This server accepts every address, so the mailbox can't be confirmed",
@@ -3857,6 +3918,11 @@
         "mailbox": "catch_all",
         "receipts": [
           {
+            "kind": "format_prior",
+            "label": "Address pattern common at other Indian startups",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
+          {
             "kind": "catch_all",
             "label": "This server accepts every address, so the mailbox can't be confirmed",
             "observedAt": "2026-12-06T13:42:43Z"
@@ -3999,6 +4065,11 @@
         "tier": "guess",
         "mailbox": "catch_all",
         "receipts": [
+          {
+            "kind": "format_prior",
+            "label": "Address pattern common at other Indian startups",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
           {
             "kind": "catch_all",
             "label": "This server accepts every address, so the mailbox can't be confirmed",
@@ -4280,7 +4351,7 @@
         "receipts": [
           {
             "kind": "researcher_note",
-            "label": "Found by manual research from a public source",
+            "label": "Found by researching public pages",
             "observedAt": "2026-12-06T13:42:43Z"
           },
           {
@@ -4422,6 +4493,11 @@
         "mailbox": "accepted",
         "receipts": [
           {
+            "kind": "format_prior",
+            "label": "Address pattern common at other Indian startups",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
+          {
             "kind": "mailbox_accepted",
             "label": "The company's mail server confirmed this mailbox exists",
             "observedAt": "2026-12-06T13:42:43Z"
@@ -4547,6 +4623,11 @@
         "tier": "verified",
         "mailbox": "accepted",
         "receipts": [
+          {
+            "kind": "format_prior",
+            "label": "Address pattern common at other Indian startups",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
           {
             "kind": "mailbox_accepted",
             "label": "The company's mail server confirmed this mailbox exists",
@@ -4678,7 +4759,7 @@
           },
           {
             "kind": "researcher_note",
-            "label": "Found by manual research from a public source",
+            "label": "Found by researching public pages",
             "observedAt": "2026-12-06T13:42:43Z"
           },
           {
@@ -4824,8 +4905,13 @@
         "mailbox": "blocked",
         "receipts": [
           {
+            "kind": "format_prior",
+            "label": "Address pattern common at other Indian startups",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
+          {
             "kind": "blocked",
-            "label": "The mail server refused our check (home-network IP), so the mailbox is unconfirmed",
+            "label": "The mail server refused our check, so the mailbox is unconfirmed",
             "observedAt": "2026-12-06T13:42:43Z"
           }
         ]
@@ -4961,8 +5047,13 @@
         "mailbox": "blocked",
         "receipts": [
           {
+            "kind": "format_prior",
+            "label": "Address pattern common at other Indian startups",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
+          {
             "kind": "blocked",
-            "label": "The mail server refused our check (home-network IP), so the mailbox is unconfirmed",
+            "label": "The mail server refused our check, so the mailbox is unconfirmed",
             "observedAt": "2026-12-06T13:42:43Z"
           }
         ]
@@ -5096,6 +5187,11 @@
         "tier": "guess",
         "mailbox": "catch_all",
         "receipts": [
+          {
+            "kind": "format_prior",
+            "label": "Address pattern common at other Indian startups",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
           {
             "kind": "catch_all",
             "label": "This server accepts every address, so the mailbox can't be confirmed",
@@ -5232,6 +5328,11 @@
         "tier": "guess",
         "mailbox": "catch_all",
         "receipts": [
+          {
+            "kind": "format_prior",
+            "label": "Address pattern common at other Indian startups",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
           {
             "kind": "catch_all",
             "label": "This server accepts every address, so the mailbox can't be confirmed",
@@ -5518,7 +5619,7 @@
           },
           {
             "kind": "researcher_note",
-            "label": "Found by manual research from a public source",
+            "label": "Found by researching public pages",
             "observedAt": "2026-12-06T13:42:43Z"
           },
           {
@@ -5659,6 +5760,11 @@
         "mailbox": "accepted",
         "receipts": [
           {
+            "kind": "format_prior",
+            "label": "Address pattern common at other Indian startups",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
+          {
             "kind": "mailbox_accepted",
             "label": "The company's mail server confirmed this mailbox exists",
             "observedAt": "2026-12-06T13:42:43Z"
@@ -5796,6 +5902,11 @@
         "mailbox": "accepted",
         "receipts": [
           {
+            "kind": "format_prior",
+            "label": "Address pattern common at other Indian startups",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
+          {
             "kind": "mailbox_accepted",
             "label": "The company's mail server confirmed this mailbox exists",
             "observedAt": "2026-12-06T13:42:43Z"
@@ -5932,6 +6043,11 @@
         "mailbox": "accepted",
         "receipts": [
           {
+            "kind": "format_prior",
+            "label": "Address pattern common at other Indian startups",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
+          {
             "kind": "mailbox_accepted",
             "label": "The company's mail server confirmed this mailbox exists",
             "observedAt": "2026-12-06T13:42:43Z"
@@ -6054,7 +6170,13 @@
         "guidance": "Best guess from formats common at other startups; unconfirmed.",
         "tier": "guess",
         "mailbox": "not_tested",
-        "receipts": []
+        "receipts": [
+          {
+            "kind": "format_prior",
+            "label": "Address pattern common at other Indian startups",
+            "observedAt": "2026-12-06T13:42:43Z"
+          }
+        ]
       },
       "evidence": [
         {
@@ -6458,7 +6580,7 @@
           },
           {
             "kind": "blocked",
-            "label": "The mail server refused our check (home-network IP), so the mailbox is unconfirmed",
+            "label": "The mail server refused our check, so the mailbox is unconfirmed",
             "observedAt": "2026-12-06T13:42:43Z"
           }
         ]
@@ -6606,7 +6728,7 @@
           },
           {
             "kind": "blocked",
-            "label": "The mail server refused our check (home-network IP), so the mailbox is unconfirmed",
+            "label": "The mail server refused our check, so the mailbox is unconfirmed",
             "observedAt": "2026-12-06T13:42:43Z"
           }
         ]
@@ -6743,6 +6865,11 @@
         "mailbox": "catch_all",
         "receipts": [
           {
+            "kind": "format_prior",
+            "label": "Address pattern common at other Indian startups",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
+          {
             "kind": "catch_all",
             "label": "This server accepts every address, so the mailbox can't be confirmed",
             "observedAt": "2026-12-06T13:42:43Z"
@@ -6867,6 +6994,11 @@
         "tier": "guess",
         "mailbox": "catch_all",
         "receipts": [
+          {
+            "kind": "format_prior",
+            "label": "Address pattern common at other Indian startups",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
           {
             "kind": "catch_all",
             "label": "This server accepts every address, so the mailbox can't be confirmed",
@@ -6998,7 +7130,7 @@
           },
           {
             "kind": "blocked",
-            "label": "The mail server refused our check (home-network IP), so the mailbox is unconfirmed",
+            "label": "The mail server refused our check, so the mailbox is unconfirmed",
             "observedAt": "2026-12-06T13:42:43Z"
           }
         ]
@@ -7145,7 +7277,7 @@
           },
           {
             "kind": "blocked",
-            "label": "The mail server refused our check (home-network IP), so the mailbox is unconfirmed",
+            "label": "The mail server refused our check, so the mailbox is unconfirmed",
             "observedAt": "2026-12-06T13:42:43Z"
           }
         ]
@@ -7283,6 +7415,11 @@
         "mailbox": "accepted",
         "receipts": [
           {
+            "kind": "format_prior",
+            "label": "Address pattern common at other Indian startups",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
+          {
             "kind": "mailbox_accepted",
             "label": "The company's mail server confirmed this mailbox exists",
             "observedAt": "2026-12-06T13:42:43Z"
@@ -7410,6 +7547,11 @@
         "mailbox": "accepted",
         "receipts": [
           {
+            "kind": "format_prior",
+            "label": "Address pattern common at other Indian startups",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
+          {
             "kind": "mailbox_accepted",
             "label": "The company's mail server confirmed this mailbox exists",
             "observedAt": "2026-12-06T13:42:43Z"
@@ -7533,6 +7675,11 @@
         "tier": "verified",
         "mailbox": "accepted",
         "receipts": [
+          {
+            "kind": "format_prior",
+            "label": "Address pattern common at other Indian startups",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
           {
             "kind": "mailbox_accepted",
             "label": "The company's mail server confirmed this mailbox exists",
@@ -7673,7 +7820,7 @@
         "receipts": [
           {
             "kind": "researcher_note",
-            "label": "Found by manual research from a public source",
+            "label": "Found by researching public pages",
             "observedAt": "2026-12-06T13:42:43Z"
           },
           {
@@ -7815,6 +7962,11 @@
         "mailbox": "accepted",
         "receipts": [
           {
+            "kind": "format_prior",
+            "label": "Address pattern common at other Indian startups",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
+          {
             "kind": "mailbox_accepted",
             "label": "The company's mail server confirmed this mailbox exists",
             "observedAt": "2026-12-06T13:42:43Z"
@@ -7939,6 +8091,11 @@
         "tier": "verified",
         "mailbox": "accepted",
         "receipts": [
+          {
+            "kind": "format_prior",
+            "label": "Address pattern common at other Indian startups",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
           {
             "kind": "mailbox_accepted",
             "label": "The company's mail server confirmed this mailbox exists",
@@ -8322,6 +8479,11 @@
         "mailbox": "catch_all",
         "receipts": [
           {
+            "kind": "format_prior",
+            "label": "Address pattern common at other Indian startups",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
+          {
             "kind": "catch_all",
             "label": "This server accepts every address, so the mailbox can't be confirmed",
             "observedAt": "2026-12-06T13:42:43Z"
@@ -8446,6 +8608,11 @@
         "tier": "guess",
         "mailbox": "catch_all",
         "receipts": [
+          {
+            "kind": "format_prior",
+            "label": "Address pattern common at other Indian startups",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
           {
             "kind": "catch_all",
             "label": "This server accepts every address, so the mailbox can't be confirmed",
@@ -8575,6 +8742,11 @@
         "mailbox": "accepted",
         "receipts": [
           {
+            "kind": "format_prior",
+            "label": "Address pattern common at other Indian startups",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
+          {
             "kind": "mailbox_accepted",
             "label": "The company's mail server confirmed this mailbox exists",
             "observedAt": "2026-12-06T13:42:43Z"
@@ -8698,6 +8870,11 @@
         "tier": "verified",
         "mailbox": "accepted",
         "receipts": [
+          {
+            "kind": "format_prior",
+            "label": "Address pattern common at other Indian startups",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
           {
             "kind": "mailbox_accepted",
             "label": "The company's mail server confirmed this mailbox exists",
@@ -8827,6 +9004,11 @@
         "tier": "verified",
         "mailbox": "accepted",
         "receipts": [
+          {
+            "kind": "format_prior",
+            "label": "Address pattern common at other Indian startups",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
           {
             "kind": "mailbox_accepted",
             "label": "The company's mail server confirmed this mailbox exists",
@@ -8970,6 +9152,11 @@
         "mailbox": "accepted",
         "receipts": [
           {
+            "kind": "format_prior",
+            "label": "Address pattern common at other Indian startups",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
+          {
             "kind": "mailbox_accepted",
             "label": "The company's mail server confirmed this mailbox exists",
             "observedAt": "2026-12-06T13:42:43Z"
@@ -9110,8 +9297,13 @@
         "mailbox": "blocked",
         "receipts": [
           {
+            "kind": "format_prior",
+            "label": "Address pattern common at other Indian startups",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
+          {
             "kind": "blocked",
-            "label": "The mail server refused our check (home-network IP), so the mailbox is unconfirmed",
+            "label": "The mail server refused our check, so the mailbox is unconfirmed",
             "observedAt": "2026-12-06T13:42:43Z"
           }
         ]
