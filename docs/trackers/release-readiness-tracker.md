@@ -6,17 +6,17 @@ Tracks implementation status and automated verification evidence across every co
 
 | Subsystem | Module / Deliverable | Status | Verification Method |
 |---|---|---|---|
-| Repository Hygiene & CI | `.gitignore`, `.gitattributes`, `scripts/check_repo_hygiene.py`, `.github/workflows/ci.yml` | `VERIFIED` | `uv run python scripts/check_repo_hygiene.py` |
+| Repository Hygiene & CI | `.gitignore`, `.gitattributes`, `scripts/check_repo_hygiene.py`, `.github/workflows/ci.yml` | `VERIFIED` | `uv run python scripts/check_repo_hygiene.py`; CI also runs `ruff check`, `ruff format --check`, `export_openapi.py --check` and `eval_rank.py --fail-on-regression` on every pull request |
 | Python Toolchain & Manifests | `.python-version`, `pyproject.toml`, `uv.lock`, `requirements.txt`, `model_manifest.json` | `VERIFIED` | `uv sync --dev` (`Python 3.12.9`, `fastembed==0.9.1`) |
 | Curated Seed Catalog | `data/seed/*.csv`, `data/seed/catalog_manifest.json` | `VERIFIED` | `uv run python scripts/import_catalog.py --build-vectors --strict` (`30` companies, `54` affiliations, `0` rejected) |
-| Read-Only Catalog Engine | `backend/catalog.py`, `scripts/import_catalog.py` | `VERIFIED` | `uv run pytest tests/unit/test_catalog.py` (`6/6` passed) |
-| Hybrid Semantic & Lexical Ranker | `backend/embeddings.py`, `backend/ranker.py` | `VERIFIED` | `uv run pytest tests/unit/test_ranker.py` (`11/11` passed) + `scripts/eval_rank.py` |
-| Grounded Draft & Claim Diff Engine | `backend/drafts.py` | `VERIFIED` | `uv run pytest tests/unit/test_drafts.py` (`7/7` passed across `486` affiliation × angle drafts) |
-| HMAC Approval & `.eml` Capture | `backend/capture.py` | `VERIFIED` | `uv run pytest tests/unit/test_capture.py` (`9/9` passed) |
+| Read-Only Catalog Engine | `backend/catalog.py`, `scripts/import_catalog.py` | `VERIFIED` | `uv run pytest tests/unit/test_catalog.py` (`17/17` passed, incl. source-family/host matrix and CRLF/LF release stability) |
+| Hybrid Semantic & Lexical Ranker | `backend/embeddings.py`, `backend/ranker.py` | `VERIFIED` | `uv run pytest tests/unit/test_ranker.py` (`17/17` passed) + `tests/unit/test_eval_harness.py` (`7/7`) + `scripts/eval_rank.py --fail-on-regression` |
+| Grounded Draft & Claim Diff Engine | `backend/drafts.py` | `VERIFIED` | `uv run pytest tests/unit/test_drafts.py` (`16/16` passed across `1,296` generated drafts: 54 founders × 3 angles × 8 profiles) |
+| HMAC Approval & `.eml` Capture | `backend/capture.py` | `VERIFIED` | `uv run pytest tests/unit/test_capture.py` (`12/12` passed, incl. citation-free MIME body) |
 | CLI, Edge Cases & Hygiene Guards | `scripts/*`, `tests/unit/test_cli_and_edge_cases.py` | `VERIFIED` | `uv run pytest tests/unit/test_cli_and_edge_cases.py` (`9/9` passed) |
-| FastAPI `/api/v1` & Security Guards | `backend/api.py`, `docs/api/openapi.json` | `VERIFIED` | `uv run pytest tests/e2e/` (`8/8` passed) + cold-start `scripts/run.py --no-build` HTTP E2E probe |
+| FastAPI `/api/v1` & Security Guards | `backend/api.py`, `docs/api/openapi.json` | `VERIFIED` | `uv run pytest tests/e2e/` (`20/20` passed, incl. SPA path containment and security headers) + cold-start `scripts/run.py --no-build` HTTP E2E probe |
 | Operator CLIs (`audit`, `eval`, `self_test`, `run`) | `scripts/{audit_contacts,eval_rank,self_test,run}.py` | `VERIFIED` | `tests/unit/test_self_test_smtp.py` (`1/1` local SMTP sink delivery test), CLI audits & live HTTP capture flow |
-| Frontend React + Vite + PDF.js SPA | `frontend/src/**`, `frontend/public/static-catalog.json` | `VERIFIED` | `npm test` (`5/5` Vitest/RTL tests), `npm run typecheck`, and `npm run build` (`dist/` served via FastAPI); interactive Chromium/Render check recommended prior to release |
+| Frontend React + Vite + PDF.js SPA | `frontend/src/**`, `frontend/public/static-catalog.json` | `VERIFIED` | `npm test` (`29/29` Vitest/RTL tests), `npm run typecheck`, `npm run build`; Chromium end-to-end run (profile → PDF upload → Discover → draft → review → capture → tracker) and a 375 px sweep of all 12 routes with no horizontal overflow |
 
 ---
 

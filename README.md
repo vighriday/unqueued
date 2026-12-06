@@ -16,6 +16,35 @@ Unqueued helps a candidate turn confirmed experience and projects into a ranked 
 
 ---
 
+## What You Can Do
+
+| Step | Page | What happens |
+|---|---|---|
+| 1. Profile | `/profile` | Drop a PDF CV or paste text. Skills, past employers, colleges, interests and projects are **proposed** with the line they came from; nothing counts until you confirm it. An evidence-readiness bar mirrors the ranking weights you control. |
+| 2. Discover | `/discover` | 30 curated startups ranked for you, grouped by company, filterable by metro hub (Delhi NCR covers New Delhi, Gurugram and Noida) and theme. Every card shows a fit **range**, evidence coverage, why-fit / why-now reasons and common ground. |
+| 3. Draft | `/drafts/:id` | A 70–130 word note in three angles. Each sentence is traced to its source: `[1]` founder evidence, `[2]` your confirmed facts, `[1][2]` both. |
+| 4. Review & capture | `/drafts/:id/review` | Edited claims are re-checked against the server's clause bank; the exact text is approved with an expiring HMAC token and captured as a `.eml` addressed to `capture-sink@example.invalid`. Nothing is sent. |
+| 5. Track | `/outreach` | Test captures and real outcomes stay separate: a founder counts as contacted only when you mark a note *Sent by me*. Timeline, notes, `.eml` download and formula-safe CSV export. |
+| Audit | `/data` | Release stats, the founder-contact pilot (`A + S + U + I = N` reconciliation) and an interactive cost-per-1,000 model. |
+
+The landing page's India map and globe are drawn from Natural Earth boundaries (India point-of-view edition), with hubs at true city-centre coordinates and live per-hub catalog counts.
+
+---
+
+## Measured Results
+
+All numbers are produced by commands in this repository and checked in CI.
+
+| Measure | Result | Source |
+|---|---|---|
+| Ranking, company-level (5 profiles, independent labels) | Precision@5 **0.68**, nDCG@5 **0.736** (semantic); target P@5 ≥ 0.8 is **not yet met** | `scripts/eval_rank.py`, [eval report](docs/eval/ranking-and-draft-eval.md) |
+| Ranking latency (warm, 54 affiliations) | median **17 ms**, p95 **21 ms** semantic; ~100 ms median at 1,000 synthetic rows | `docs/eval/latest-report.json` |
+| Draft grounding | **1,296** generated drafts (54 founders × 3 angles × 8 candidate profiles) stay within 70–130 words; in the 810-draft copy audit every `[1]` clause cites evidence and every `[2]` clause a confirmed fact | `tests/unit/test_drafts.py` |
+| Founder contact pilot | 2 named routes in 54 attempts (**3.7%** yield), 15 shared routes, 37 forms-only; failures counted, not dropped | [data & audit tracker](docs/trackers/data-and-audit-tracker.md) |
+| Tests | **99** `pytest` (unit, invariant, API safety, SPA serving) and **29** Vitest | CI on every pull request |
+
+---
+
 ## Quick Start (Local)
 
 ### Prerequisites
@@ -59,6 +88,14 @@ uv run python scripts/audit_contacts.py --help
 
 # Operator-only local own-mailbox self-test CLI (explicit confirmation required)
 uv run python scripts/self_test.py --help
+
+# Lint, formatting and API contract drift
+uv run ruff check backend scripts tests
+uv run ruff format --check backend scripts tests
+uv run python scripts/export_openapi.py --check
+
+# Frontend: unit/UI tests, type check and production build
+cd frontend && npm ci && npm test && npm run typecheck && npm run build
 ```
 
 ---
@@ -73,6 +110,7 @@ Browser (React + Vite + TypeScript)
          ▼
 FastAPI Stateless API (Python 3.12, Pydantic v2 extra="forbid", 1 worker)
   ├─ /api/v1/health & /api/v1/catalog/stats   -> Catalog metadata & model readiness
+  ├─ /api/v1/catalog/companies                -> Company list for the hub map & catalog table
   ├─ /api/v1/people/{id}                      -> Affiliation dossier, evidence & signals
   ├─ /api/v1/matches                          -> Hybrid FastEmbed + structured ranker
   ├─ /api/v1/drafts                           -> Grounded 3-angle planner & claim diff
