@@ -14,8 +14,8 @@ from scripts.email_engine.names import (
 
 
 def test_name_parts_three_tokens():
-    p = name_parts("Satya Prakash Buddhavarapu")
-    assert (p.first, p.last, p.middle) == ("satya", "buddhavarapu", ("prakash",))
+    p = name_parts("Arjun Dev Malhotra")
+    assert (p.first, p.last, p.middle) == ("arjun", "malhotra", ("dev",))
 
 
 def test_name_parts_initial_is_dot_stripped():
@@ -24,7 +24,7 @@ def test_name_parts_initial_is_dot_stripped():
 
 
 def test_name_parts_single_token_has_no_last():
-    assert name_parts("Vaibhav") == NameParts(first="vaibhav", last="", middle=())
+    assert name_parts("Tanvi") == NameParts(first="tanvi", last="", middle=())
 
 
 def test_name_parts_folds_accents_and_case():
@@ -49,8 +49,8 @@ def test_render_initial_templates():
 
 
 def test_render_missing_last_is_none():
-    assert render("{first}.{last}", name_parts("Vaibhav")) is None
-    assert render("{first}", name_parts("Vaibhav")) == "vaibhav"
+    assert render("{first}.{last}", name_parts("Tanvi")) is None
+    assert render("{first}", name_parts("Tanvi")) == "tanvi"
 
 
 def test_every_template_renders_for_full_name():

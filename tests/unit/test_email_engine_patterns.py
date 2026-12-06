@@ -98,14 +98,14 @@ def test_candidates_dedupe_initial_first_name_and_still_fill_k():
 
 
 def test_candidates_single_token_name_skips_unrenderable_templates():
-    out = candidates(name_parts("Vaibhav"), "x.ai", Counter({"{first}.{last}": 2}), priors({}))
-    assert [c.address for c in out] == ["vaibhav@x.ai"]
+    out = candidates(name_parts("Tanvi"), "x.ai", Counter({"{first}.{last}": 2}), priors({}))
+    assert [c.address for c in out] == ["tanvi@x.ai"]
 
 
 def test_candidates_three_token_name_uses_first_and_last():
-    out = candidates(name_parts("Satya Prakash Buddhavarapu"), "x.ai", Counter(), priors({}))
-    assert out[0].address == "satya@x.ai"
-    assert "satya.buddhavarapu@x.ai" in {c.address for c in out}
+    out = candidates(name_parts("Arjun Dev Malhotra"), "x.ai", Counter(), priors({}))
+    assert out[0].address == "arjun@x.ai"
+    assert "arjun.malhotra@x.ai" in {c.address for c in out}
 
 
 def test_candidates_empty_name_yields_nothing():
