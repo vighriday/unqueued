@@ -174,6 +174,7 @@ class Net:
         self.rcpts: list[str] = []
         self.by_host: dict[str, list[str]] = {}
         self.events: list[tuple] = []  # ("connect", host) and ("sleep", seconds), in order
+        self.mx_asked: list[str] = []
 
     def fetch(self, url: str):
         self.fetched.append(url)
@@ -187,6 +188,7 @@ class Net:
         return DNS.get((name, rtype), [])
 
     def mx_lookup(self, domain: str) -> list[str]:
+        self.mx_asked.append(domain)
         return [MX[domain]] if domain in MX else []
 
     def smtp_factory(self, host: str):
@@ -721,3 +723,197 @@ def test_unmapped_single_words_are_not_format_evidence_through_run_engine(tmp_pa
     assert data["affiliations"]["aff_p1"]["tier"] == "guess"
     assert data["affiliations"]["aff_p2"]["tier"] == "likely"
     assert "quokka@solo.io" in data["unmapped_person_shapes"]  # still listed for review
+
+
+# --- alternate mail domain --------------------------------------------------------------------
+
+ZETA_PAGE = (
+    '<p>Press <a href="mailto:pr@zetatech.in">pr</a>, our CTO lee.park@zetatech.in. '
+    "Ping zeta.team@gmail.com or o9@o1.ingest.sentry.io</p>"
+)
+
+
+@pytest.fixture
+def alt(tmp_path, monkeypatch):
+    """zeta.ai (website) publishes mail on zetatech.in; plain.io is an ordinary company."""
+    seed, priv = tmp_path / "seed", tmp_path / "private"
+    domain_of = {"mina": "zeta.ai", "raj": "plain.io"}
+    _write_seed(seed, priv, [("mina", "Mina Das"), ("raj", "Raj Soni")], domain_of, "")
+    monkeypatch.setitem(PAGES, "https://zeta.ai/contact", ZETA_PAGE)
+    for domain, host in (
+        ("zeta.ai", "zeta.l.google.com"),
+        ("zetatech.in", "zetatech.l.google.com"),
+        ("plain.io", "plain.l.google.com"),
+    ):
+        monkeypatch.setitem(MX, domain, host)
+    monkeypatch.setitem(ACCEPTS, "zeta.l.google.com", set())
+    monkeypatch.setitem(ACCEPTS, "zetatech.l.google.com", {"mina.das@zetatech.in"})
+    monkeypatch.setitem(ACCEPTS, "plain.l.google.com", set())
+    return seed, priv
+
+
+def _findings(priv: Path) -> dict:
+    return json.loads((priv / "email_findings.json").read_text(encoding="utf-8"))
+
+
+def test_alternate_mail_domain_is_found_checked_and_decides_the_tier(alt):
+    s, net = _run(alt, update_seed=True)
+    data = _findings(alt[1])
+    assert data["domains"]["zeta.ai"]["alternates"] == [
+        {"domain": "zetatech.in", "source_url": "https://zeta.ai/contact"}
+    ]
+    assert data["domains"]["plain.io"]["alternates"] == []
+    mina = data["affiliations"]["aff_mina"]
+    assert (mina["tier"], mina["best_address"]) == ("verified", "mina.das@zetatech.in")
+    cands = [c["address"] for c in mina["candidates"]]
+    assert [a.rpartition("@")[2] for a in cands] == ["zeta.ai"] * 4 + ["zetatech.in"] * 4
+    assert cands[4] == "mina.das@zetatech.in"  # learned from lee.park@: first.last
+    assert mina["candidates"][4]["basis"] == "domain_format"
+    assert s.tiers["verified"] == 1 and s.smtp_sessions == 3  # website, alternate, plain.io
+    # one session per mail domain, each asked only about its own addresses
+    assert sorted(net.connected) == [
+        "plain.l.google.com",
+        "zeta.l.google.com",
+        "zetatech.l.google.com",
+    ]
+    assert all(a.endswith("@zeta.ai") for a in net.by_host["zeta.l.google.com"])
+    assert all(a.endswith("@zetatech.in") for a in net.by_host["zetatech.l.google.com"])
+    assert "pr@zetatech.in" not in net.rcpts  # a role address is never a candidate
+    assert {"gmail.com", "o1.ingest.sentry.io"}.isdisjoint(net.mx_asked)  # never even looked up
+
+
+def test_alternate_domain_receipt_is_public_without_a_domain_name(alt):
+    _run(alt, update_seed=True)
+    mina, raj = _contact(alt[0], "mina"), _contact(alt[0], "raj")
+    assert [r["kind"] for r in mina["receipts"]] == [
+        "mail_domain",
+        "format_evidence",
+        "mailbox_accepted",
+    ]
+    assert mina["receipts"][0]["label"] == (
+        "The company's own pages publish email on a different domain from its website"
+    )
+    assert "mail_domain" not in {r["kind"] for r in raj["receipts"]}
+    public = (alt[0] / "evidence.csv").read_text(encoding="utf-8")
+    manifest = (alt[0] / "catalog_manifest.json").read_text(encoding="utf-8")
+    assert "@" not in public + manifest and "zetatech" not in public + manifest
+
+
+def test_mail_domain_receipt_marks_every_founder_of_a_company_with_an_alternate(alt, monkeypatch):
+    # the best address is at the website domain, yet the company still has an alternate
+    monkeypatch.setitem(ACCEPTS, "zeta.l.google.com", {"mina.das@zeta.ai"})
+    monkeypatch.setitem(ACCEPTS, "zetatech.l.google.com", set())
+    _run(alt, update_seed=True)
+    mina = _contact(alt[0], "mina")
+    assert mina["tier"] == "verified"
+    assert [r["kind"] for r in mina["receipts"]][0] == "mail_domain"
+    assert _findings(alt[1])["affiliations"]["aff_mina"]["best_address"] == "mina.das@zeta.ai"
+
+
+def test_every_session_keeps_the_gap_and_the_alternate_is_asked_after_the_website(alt):
+    _, net = _run(alt)
+    assert [e[0] for e in net.events] == ["connect", "sleep", "connect", "sleep", "connect"]
+    hosts = [e[1] for e in net.events if e[0] == "connect"]
+    assert hosts.index("zeta.l.google.com") < hosts.index("zetatech.l.google.com")
+
+
+def test_at_most_two_alternates_mx_required_first_seen(alt, monkeypatch):
+    page = "x@nomx.example a@alta.io b@altb.io c@altc.io hi@plain.io"
+    monkeypatch.setitem(PAGES, "https://zeta.ai/contact", page)
+    for d in ("alta.io", "altb.io", "altc.io"):
+        monkeypatch.setitem(MX, d, f"{d}.l.google.com")
+    _, net = _run(alt)
+    found = _findings(alt[1])["domains"]["zeta.ai"]["alternates"]
+    assert [a["domain"] for a in found] == ["alta.io", "altb.io"]
+    assert "altc.io" not in net.mx_asked  # the cap stops the lookups too
+    assert net.mx_asked.count("nomx.example") == 1
+    assert "plain.io" not in [
+        a["domain"] for a in found
+    ]  # another catalog company, its own session
+
+
+def test_free_mail_and_vendors_never_make_an_alternate(alt, monkeypatch):
+    monkeypatch.setitem(PAGES, "https://zeta.ai/contact", "a@gmail.com b@o1.ingest.sentry.io")
+    _, net = _run(alt, update_seed=True)
+    assert _findings(alt[1])["domains"]["zeta.ai"]["alternates"] == []
+    assert {"gmail.com", "o1.ingest.sentry.io"}.isdisjoint(net.mx_asked)
+    assert "mail_domain" not in {r["kind"] for r in _contact(alt[0], "mina")["receipts"]}
+
+
+def test_two_companies_never_share_an_alternate_session(alt, monkeypatch):
+    # both pages name zetatech.in: the first company in domain order keeps it, one session in all
+    monkeypatch.setitem(PAGES, "https://plain.io/contact", "mail us: sam.roy@zetatech.in")
+    _, net = _run(alt)
+    doms = _findings(alt[1])["domains"]
+    assert [a["domain"] for a in doms["plain.io"]["alternates"]] == ["zetatech.in"]
+    assert doms["zeta.ai"]["alternates"] == []
+    assert net.connected.count("zetatech.l.google.com") == 1
+
+
+def test_suppressed_alternate_domain_is_never_touched(alt):
+    (alt[1] / "suppress.txt").write_text("zetatech.in\n")
+    _, net = _run(alt, update_seed=True)
+    assert "zetatech.in" not in net.mx_asked and "zetatech.l.google.com" not in net.connected
+    assert _findings(alt[1])["domains"]["zeta.ai"]["alternates"] == []
+    assert "mail_domain" not in {r["kind"] for r in _contact(alt[0], "mina")["receipts"]}
+
+
+def test_suppressed_address_at_the_alternate_teaches_nothing_and_is_forgotten(alt):
+    (alt[1] / "suppress.txt").write_text("lee.park@zetatech.in\n")
+    _, net = _run(alt)
+    text = (alt[1] / "email_findings.json").read_text(encoding="utf-8")
+    assert "lee.park@zetatech.in" not in text and "lee.park@zetatech.in" not in net.rcpts
+    mina = _findings(alt[1])["affiliations"]["aff_mina"]
+    assert {c["basis"] for c in mina["candidates"] if c["address"].endswith("@zetatech.in")} == {
+        "prior"
+    }  # no format was learned from the suppressed address
+    assert (mina["tier"], mina["best_address"]) == ("verified", "mina.das@zetatech.in")  # by prior
+
+
+def test_a_suppressed_founder_loses_the_alternate_address_too(alt):
+    (alt[1] / "suppress.txt").write_text("mina.das@zetatech.in\n")
+    _run(alt, update_seed=True)
+    assert _contact(alt[0], "mina")["tier"] == "none"
+    assert "mina.das" not in (alt[1] / "email_findings.json").read_text(encoding="utf-8")
+
+
+def test_a_founder_suppressed_at_the_website_loses_her_off_site_address_as_well(alt, monkeypatch):
+    page = ZETA_PAGE + " Mina: mina.das@zetatech.in"
+    monkeypatch.setitem(PAGES, "https://zeta.ai/contact", page)
+    (alt[1] / "suppress.txt").write_text("mina.das@zeta.ai\n")
+    _, net = _run(alt, update_seed=True)
+    assert _contact(alt[0], "mina")["tier"] == "none"
+    assert "mina.das" not in (alt[1] / "email_findings.json").read_text(encoding="utf-8")
+    assert not any(a.startswith("mina") for a in net.rcpts)
+
+
+def test_no_smtp_finds_the_alternate_but_opens_no_session(alt):
+    s, net = _run(alt, smtp=False)
+    assert net.connected == [] and s.smtp_sessions == 0
+    data = _findings(alt[1])
+    assert [a["domain"] for a in data["domains"]["zeta.ai"]["alternates"]] == ["zetatech.in"]
+    assert data["affiliations"]["aff_mina"]["tier"] == "likely"  # format evidence, untested
+
+
+def test_offline_restores_the_alternates_and_their_sessions(alt):
+    online, _ = _run(alt, update_seed=True)
+    saved = (alt[0] / "evidence.csv").read_bytes()
+    net = Net()
+    off, _ = _run(alt, net, offline=True, update_seed=True, now="2027-01-01T00:00:00Z")
+    assert (net.fetched, net.connected, net.mx_asked) == ([], [], [])
+    assert off == online and (alt[0] / "evidence.csv").read_bytes() == saved
+    assert _findings(alt[1])["domains"]["zeta.ai"]["alt_checks"]["zetatech.in"]["results"]
+
+
+def test_findings_written_before_alternates_existed_still_load(alt):
+    _run(alt)
+    path = alt[1] / "email_findings.json"
+    data = _findings(alt[1])
+    for run in data["domains"].values():
+        for key in ("offsite", "alternates", "alt_checks"):
+            del run[key]
+    path.write_text(json.dumps(data), encoding="utf-8")
+    net = Net()
+    _run(alt, net, offline=True, update_seed=True)
+    assert "mail_domain" not in {r["kind"] for r in _contact(alt[0], "mina")["receipts"]}
+    assert net.connected == []

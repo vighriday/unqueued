@@ -58,6 +58,7 @@ from scripts.email_engine.verify import (  # noqa: E402
     MIN_GAP_S,
     DomainCheck,
     _classify,
+    _mx_lookup,
     check_domain,
 )
 
@@ -66,6 +67,7 @@ METHOD = "engine_v1"
 TTL = timedelta(days=30)
 TIERS = ("verified", "published", "likely", "guess", "shared", "none", "stale")
 MAILBOX = ("accepted", "rejected", "catch_all", "blocked", "not_tested")
+MAX_ALTERNATES = 2  # other mail domains tried per company (spec 9)
 STAGES = (  # first stage that produced the final tier's evidence
     ("published_site", "Published on the company's website"),
     ("published_dns", "Listed in the company's DNS records"),
@@ -143,6 +145,20 @@ class EngineSummary:
 
 
 @dataclass
+class Alternate:
+    """A mail domain other than the website's, seen on the company's own pages (private)."""
+
+    domain: str
+    source_url: str
+
+
+def _check_from_json(d: dict[str, Any] | None) -> DomainCheck | None:
+    if not d:
+        return None
+    return DomainCheck(**{**d, "transcript": [tuple(t) for t in d["transcript"]]})
+
+
+@dataclass
 class DomainRun:
     """Everything observed about one domain this run (or restored from the last findings)."""
 
@@ -153,16 +169,27 @@ class DomainRun:
     check: DomainCheck | None = None
     avatar: dict[str, bool | None] = field(default_factory=dict)
     seconds: dict[str, float] = field(default_factory=dict)
+    offsite: list[Found] = field(default_factory=list)  # other-domain addresses on its own pages
+    alternates: list[Alternate] = field(default_factory=list)
+    alt_checks: dict[str, DomainCheck] = field(default_factory=dict)  # one session per alternate
 
     @classmethod
     def from_json(cls, d: dict[str, Any]) -> DomainRun:
-        check = d.get("check")
-        if check:
-            check = DomainCheck(**{**check, "transcript": [tuple(t) for t in check["transcript"]]})
-        finds = [Found(**f) for f in d["finds"]]
         return cls(
-            d["checked_at"], d["dns_status"], finds, d["urls"], check, d["avatar"], d["seconds"]
+            d["checked_at"],
+            d["dns_status"],
+            [Found(**f) for f in d["finds"]],
+            d["urls"],
+            _check_from_json(d.get("check")),
+            d["avatar"],
+            d["seconds"],
+            [Found(**f) for f in d.get("offsite", [])],  # findings from before alternates: absent
+            [Alternate(**a) for a in d.get("alternates", [])],
+            {m: c for m, v in d.get("alt_checks", {}).items() if (c := _check_from_json(v))},
         )
+
+    def checks(self) -> list[DomainCheck]:
+        return [c for c in (self.check, *self.alt_checks.values()) if c]
 
 
 @dataclass
@@ -236,16 +263,17 @@ def _assign(
     return Roster(published, shared, evidence, known, sorted(unmapped))
 
 
-def _suppress(roster: Roster, domain: str, addrs: set[str]) -> tuple[set[str], set[str]]:
+def _suppress(roster: Roster, mail_domains: set[str], addrs: set[str]) -> tuple[set[str], set[str]]:
     """Drop suppressed addresses; a founder with one suppressed is out entirely.
 
-    Returns (suppressed affiliation ids, every address removed).
+    ``mail_domains``: the website domain and the company's alternates, where a name maps to a
+    founder. Returns (suppressed affiliation ids, every address removed).
     """
     people = {aff: roster.known[aff] for aff in roster.published}
     out = {aff for aff, fs in roster.published.items() if any(f.address in addrs for f in fs)}
     for a in addrs:
         kind, key, _ = classify_local(a.rpartition("@")[0], people)
-        if a.endswith("@" + domain) and kind == "person_known":
+        if a.rpartition("@")[2] in mail_domains and kind == "person_known":
             out.add(key)
     gone = addrs | {f.address for aff in out for f in roster.published[aff]}
     for aff in roster.published:
@@ -259,16 +287,45 @@ def _suppress(roster: Roster, domain: str, addrs: set[str]) -> tuple[set[str], s
 
 
 def _scrub(run: DomainRun, gone: set[str]) -> None:
-    """Suppressed addresses leave the stored observations too (cached finds, SMTP receipts)."""
+    """Suppressed addresses leave the stored observations too (cached finds, SMTP receipts).
+
+    An alternate domain only stands while an address at it survives, and so does its session.
+    """
     run.finds = [f for f in run.finds if f.address not in gone]
+    run.offsite = [f for f in run.offsite if f.address not in gone]
+    run.alternates = [
+        a for a in run.alternates if any(f.address.endswith("@" + a.domain) for f in run.offsite)
+    ]
+    run.alt_checks = {
+        a.domain: run.alt_checks[a.domain] for a in run.alternates if a.domain in run.alt_checks
+    }
     run.avatar = {a: v for a, v in run.avatar.items() if a not in gone}
-    if run.check:
-        run.check.results = {a: r for a, r in run.check.results.items() if a not in gone}
-        run.check.transcript = [
-            t
-            for t in run.check.transcript
-            if not any(a in " ".join(map(str, t)).lower() for a in gone)
+    for check in run.checks():
+        check.results = {a: r for a, r in check.results.items() if a not in gone}
+        check.transcript = [
+            t for t in check.transcript if not any(a in " ".join(map(str, t)).lower() for a in gone)
         ]
+
+
+def _alternates(
+    offsite: list[Found], mx_lookup: Callable[[str], list[str]], skip: set[str]
+) -> list[Alternate]:
+    """The first MAX_ALTERNATES domains (page order) of off-site addresses that have MX records.
+
+    ``skip``: suppressed domains, catalog companies (their own session) and ones another company
+    already claimed this run. Each domain is looked up at most once.
+    """
+    out: list[Alternate] = []
+    tried = set(skip)
+    for f in offsite:
+        host = f.address.rpartition("@")[2]
+        if host not in tried:
+            tried.add(host)
+            if mx_lookup(host):
+                out.append(Alternate(host, f.source_url))
+        if len(out) == MAX_ALTERNATES:
+            break
+    return out
 
 
 # --- planning ---------------------------------------------------------------------------------
@@ -336,7 +393,8 @@ class _Clock:
         try:
             yield
         finally:
-            seconds[name] = max(0.0, perf_counter() - start - (self.slept - slept))
+            spent = max(0.0, perf_counter() - start - (self.slept - slept))
+            seconds[name] = seconds.get(name, 0.0) + spent  # one company, several mail domains
 
 
 def _calibration(
@@ -502,6 +560,17 @@ def run_engine(
         except (OSError, ValueError):
             cached = {}
 
+    def live(d: str) -> bool:  # a suppressed domain is never touched
+        return not offline and d not in sup_domains
+
+    mx = mx_lookup or _mx_lookup
+    # alternates another company already holds (cached, not rechecked) may not get a second session
+    taken = {
+        a["domain"]
+        for d in domains
+        if not live(d)
+        for a in cached.get("domains", {}).get(d, {}).get("alternates", [])
+    }
     # -- pass 1: discovery (a suppressed domain is never touched, not even by DNS)
     dns_cache: dict[str, str] = {}
     seed_dns = {
@@ -513,17 +582,20 @@ def run_engine(
     for d in domains:
         if d in sup_domains:
             runs[d] = DomainRun(now)
-        elif offline and d in cached.get("domains", {}):
+        elif not live(d) and d in cached.get("domains", {}):
             runs[d] = DomainRun.from_json(cached["domains"][d])
-        elif offline:
+        elif not live(d):
             runs[d] = DomainRun(now, seed_dns.get(d, "not_checked"))
         else:
             run = runs[d] = DomainRun(now)
             with clock.stage(run.seconds, "crawl"):
-                run.finds, run.urls, _ = crawl(d, fetch)
+                run.finds, run.urls, run.offsite = crawl(d, fetch)
             with clock.stage(run.seconds, "dns"):
                 run.finds += dns_finds(d, resolve)
                 run.dns_status = dns_check(d, dns_cache)
+                run.offsite = [f for f in run.offsite if f.address not in sup_addrs]
+                run.alternates = _alternates(run.offsite, mx, taken | set(domains) | sup_domains)
+                taken |= {a.domain for a in run.alternates}
 
     rosters: dict[str, Roster] = {}
     suppressed: set[str] = set()
@@ -533,7 +605,13 @@ def run_engine(
             suppressed |= set(people[d])
             continue
         rosters[d] = _assign(d, people[d], runs[d].finds, notes.get(d, []))
-        out, gone = _suppress(rosters[d], d, sup_addrs)
+        out, gone = _suppress(rosters[d], {d, *(a.domain for a in runs[d].alternates)}, sup_addrs)
+        owners = {aff: rosters[d].known[aff] for aff in out}  # their alternate-domain addresses too
+        gone |= {
+            f.address
+            for f in runs[d].offsite
+            if classify_local(f.address.rpartition("@")[0], owners)[0] == "person_known"
+        }
         suppressed |= out
         _scrub(runs[d], gone)
 
@@ -545,47 +623,57 @@ def run_engine(
     gap = False  # a session was already asked for: keep MIN_GAP_S between domains
     for d in domains:
         run, roster = runs[d], rosters[d]
-        live = not offline and d not in sup_domains
         prior = priors(formats, exclude=d)
-        cands = {
-            aff: [c for c in candidates(p, d, formats[d], prior) if c.address not in sup_addrs]
-            for aff, p in people[d].items()
-            if aff not in suppressed
+        mail = {d: formats[d]}  # mail domain -> learned formats; the website domain goes first
+        for a in run.alternates:
+            seen = [f for f in run.offsite if f.address.endswith("@" + a.domain)]
+            mail[a.domain] = domain_formats(seen, roster.known)
+        cands_at = {
+            m: {
+                aff: [c for c in candidates(p, m, counts, prior) if c.address not in sup_addrs]
+                for aff, p in people[d].items()
+                if aff not in suppressed
+            }
+            for m, counts in mail.items()
         }
-        if live:
-            ordered = _ordered(roster, cands)
+        for m in mail if live(d) else ():
+            routes = roster if m == d else Roster({}, [], [], {})  # published routes: website only
+            ordered = _ordered(routes, cands_at[m])
             ask = smtp and bool(ordered)
             with clock.stage(run.seconds, "smtp"):
                 if ask and gap:
                     clock.sleep(MIN_GAP_S)  # between sessions; stage seconds leave it out
                 gap = gap or ask
-                run.check = check_domain(
-                    d, ordered, smtp_factory, mx_lookup, max_rcpt=10 if ask else 0
-                )
+                check = check_domain(m, ordered, smtp_factory, mx_lookup, max_rcpt=10 if ask else 0)
+            if m == d:
+                run.check = check
+            else:
+                run.alt_checks[m] = check
             with clock.stage(run.seconds, "avatar"):
                 # corroboration only, and only for the best guess where no mailbox can be confirmed
-                for aff, cs in cands.items():
+                for aff, cs in cands_at[m].items():
                     top = cs[0].address if cs else ""
                     if (
                         top
                         and not roster.published[aff]
-                        and run.check.results.get(top) in ("catch_all", "blocked")
+                        and check.results.get(top) in ("catch_all", "blocked")
                     ):
                         run.avatar[top] = avatar_exists(top, fetch)
-        chk = run.check
+        answers = {m: c for m, c in ((d, run.check), *run.alt_checks.items()) if c}
         for aff in people[d]:
-            cands_by_aff[aff] = cands.get(aff, [])
+            cands_by_aff[aff] = [c for m in mail for c in cands_at[m].get(aff, [])]
             decisions[aff] = (
                 Decision("none", None, "unresolved", "not_tested", [])
                 if aff in suppressed
                 else decide(
                     roster.published[aff],
                     roster.shared,
-                    cands[aff],
-                    chk.results if chk else {},
-                    chk.catch_all if chk else None,
+                    cands_by_aff[aff],
+                    {a: r for c in answers.values() for a, r in c.results.items()},
+                    {m: c.catch_all for m, c in answers.items()},
                     run.checked_at,
                     run.avatar,
+                    mail_domain=bool(run.alternates),
                 )
             )
 
@@ -686,7 +774,7 @@ def run_engine(
 
     # -- aggregates
     metrics = compute_waterfall_metrics(audit_rows)
-    checks = [c for d in domains if (c := runs[d].check)]
+    checks = [c for d in domains for c in runs[d].checks()]
     stage_counts = Counter(rec["stage"] for rec in records.values())
     tiers = {t: metrics.get("tiers", {}).get(t, 0) for t in TIERS}
     opened = sum(1 for c in checks if c.transcript and c.transcript[0][0] != "connect")
