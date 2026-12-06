@@ -52,9 +52,9 @@ text{font-family:ui-sans-serif,-apple-system,"Segoe UI",Inter,Roboto,sans-serif;
 <rect x="372" y="128" width="128" height="6" rx="3" fill="#DCDDD3" />
 <rect class="g d3" x="372" y="128" width="19.0" height="6" rx="3" fill="#6FAE92"/>
 <text x="372" y="172" class="n" style="fill:#111614">8</text>
-<text x="372" y="196" class="l" style="fill:#111614">Format learned</text>
-<text x="372" y="213" class="m" style="fill:#566059">Fits the company's own</text>
-<text x="372" y="228" class="m" style="fill:#566059">pattern; marked likely</text>
+<text x="372" y="196" class="l" style="fill:#111614">Marked likely</text>
+<text x="372" y="213" class="m" style="fill:#566059">Company's own pattern or</text>
+<text x="372" y="228" class="m" style="fill:#566059">a public profile picture</text>
 <text x="538" y="118" class="st" style="fill:#566059">04</text>
 <rect x="538" y="128" width="128" height="6" rx="3" fill="#DCDDD3" />
 <rect class="g d4" x="538" y="128" width="42.7" height="6" rx="3" fill="#194B3B"/>

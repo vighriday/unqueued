@@ -155,8 +155,9 @@ def engine(variant):
         (
             "03",
             T["likely"],
-            "Format learned",
-            ["Fits the company's own", "pattern; marked likely"],
+            "Marked likely",
+            # true for every likely row: its own format evidence or a registered profile picture
+            ["Company's own pattern or", "a public profile picture"],
             tt["likely"],
         ),
         (
