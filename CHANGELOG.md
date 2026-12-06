@@ -4,6 +4,32 @@ All notable changes to **Unqueued** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- **Founder email engine** (`scripts/find_emails.py`, `scripts/email_engine/`): an operator-only waterfall that reads each company's own pages (robots.txt obeyed, Cloudflare-encoded addresses decoded, grievance officer contacts) and its DMARC and SOA records, learns the company's address format, and asks the company's mail server whether a mailbox exists over SMTP `RCPT` (random catch-all probe first, one session per mail domain, at most 10 `RCPT`, `MAIL FROM:<>`, never `DATA`). Each founder gets a tier (`verified`, `published`, `likely`, `guess`, `shared`, `none`, `stale`) with fixed-wording receipts; public output refuses any value containing `@`, and full addresses stay in gitignored `data/private/`. See [the engine notes](docs/architecture/email-engine.md).
+- **Alternate mail domains**: an address at another domain on a company's own pages (free mail, email vendors, helpdesks and asset-like names excluded) marks up to 2 more mail domains per company, each checked in its own session with its own catch-all answer, and a `mail_domain` receipt says so.
+- `find_emails.py --recheck DOMAIN[,DOMAIN...]` runs the network stages only for the listed companies; every other company keeps its cached rows exactly. Also `--offline`, `--no-smtp`, `--update-seed` and a private suppression list.
+- API: `tier`, `mailbox` and `receipts` on the dossier's `contact`, `contactTier` on company founder rows, and `emailEngine` on `GET /api/v1/catalog/stats` (tiers, waterfall, mailbox mix, providers, leave-one-out accuracy, calibration, timing, sessions, cash spent and the pre-engine baseline). No address in any of them.
+- UI: the dossier shows how each founder contact was found and checked; the data page reports the engine's results with a cost-per-1,000 calculator; the landing page explains how a founder's email is found.
+- README graphics generated from the manifest by `scripts/build_readme_graphics.py`.
+- `check_repo_hygiene.py` fails on any address at a catalog company's domain in a tracked file.
+
+### Changed
+- **Design upgrade**: an Instrument Serif display face for headlines and figures, film grain, glows, glass and one card material; a frosted pill nav on the landing page, a frosted top bar and sidebar in the workspace, one page header across the app pages, a compact one-row top bar on phones and a brand focus ring. Only the wordmark weight of Plus Jakarta Sans is loaded.
+- **CV skills come from the CV itself**: from its own skills section and from "using X, Y" phrases, so any skill is proposed (up to 40), not only those on a fixed list.
+- Contact evidence republished from the engine (`method = engine_v1`) as release `rel_20261206_45a85d22`.
+- Deployment docs: deploy with the Render Blueprint (`render.yaml`); the live instance runs at https://unqueued.onrender.com, kept awake by an uptime monitor on `/api/v1/health`.
+
+### Fixed
+- An open tab reloads once when a redeploy removes the page chunk it asks for, instead of failing to load the page.
+- `HEAD /api/v1/health` answers `200` (it was `405`), so uptime monitors using their default method see the service as up.
+
+### Measured
+- Founder emails: 25 of 54 founders with a confirmed (18) or published (7) address, up from 2 of 54 before the engine; 8 likely, 20 best guess, 1 shared inbox only. 32 mail-server sessions, 0 emails sent, ₹0 in paid APIs. First format guess right for 6 of 8 known addresses (top 3: 7 of 8).
+- Ranking unchanged: Precision@5 0.68, nDCG@5 0.736.
+- Tests: 392 `pytest` and 64 Vitest.
+
 ## [0.4.1] - 2026-12-06
 
 ### Added
