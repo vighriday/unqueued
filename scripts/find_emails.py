@@ -307,10 +307,18 @@ def _scrub(run: DomainRun, gone: set[str]) -> None:
         ]
 
 
+def _shares_name(host: str, domain: str) -> bool:
+    """navana.ai -> navanatech.in shares the company's name; a law firm or data-protection
+    representative named on its privacy page does not, and is never asked about founders."""
+    a, b = (h.split(".")[0].replace("-", "") for h in (host, domain))
+    return len(min(a, b, key=len)) >= 3 and (a in b or b in a)
+
+
 def _alternates(
-    offsite: list[Found], mx_lookup: Callable[[str], list[str]], skip: set[str]
+    offsite: list[Found], mx_lookup: Callable[[str], list[str]], skip: set[str], domain: str
 ) -> list[Alternate]:
-    """The first MAX_ALTERNATES domains (page order) of off-site addresses that have MX records.
+    """The first MAX_ALTERNATES domains (page order) of off-site addresses that carry the
+    company's name and have MX records.
 
     ``skip``: suppressed domains, catalog companies (their own session) and ones another company
     already claimed this run. Each domain is looked up at most once.
@@ -319,7 +327,7 @@ def _alternates(
     tried = set(skip)
     for f in offsite:
         host = f.address.rpartition("@")[2]
-        if host not in tried:
+        if host not in tried and _shares_name(host, domain):
             tried.add(host)
             if mx_lookup(host):
                 out.append(Alternate(host, f.source_url))
@@ -604,7 +612,7 @@ def run_engine(
                 run.finds += dns_finds(d, resolve)
                 run.dns_status = dns_check(d, dns_cache)
                 run.offsite = [f for f in run.offsite if f.address not in sup_addrs]
-                run.alternates = _alternates(run.offsite, mx, taken | set(domains) | sup_domains)
+                run.alternates = _alternates(run.offsite, mx, taken | set(domains) | sup_domains, d)
                 taken |= {a.domain for a in run.alternates}
 
     rosters: dict[str, Roster] = {}

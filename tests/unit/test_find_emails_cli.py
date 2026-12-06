@@ -728,7 +728,9 @@ def test_unmapped_single_words_are_not_format_evidence_through_run_engine(tmp_pa
 # --- alternate mail domain --------------------------------------------------------------------
 
 ZETA_PAGE = (
-    '<p>Press <a href="mailto:pr@zetatech.in">pr</a>, our CTO lee.park@zetatech.in. '
+    # an outside firm (EU representative) listed first: it has MX but is not zeta's mail
+    "<p>EU representative: privacy@lexrep.law. "
+    'Press <a href="mailto:pr@zetatech.in">pr</a>, our CTO lee.park@zetatech.in. '
     "Ping zeta.team@gmail.com or o9@o1.ingest.sentry.io</p>"
 )
 
@@ -743,6 +745,7 @@ def alt(tmp_path, monkeypatch):
     for domain, host in (
         ("zeta.ai", "zeta.l.google.com"),
         ("zetatech.in", "zetatech.l.google.com"),
+        ("lexrep.law", "lexrep.mail.protection.outlook.com"),
         ("plain.io", "plain.l.google.com"),
     ):
         monkeypatch.setitem(MX, domain, host)
@@ -818,15 +821,15 @@ def test_every_session_keeps_the_gap_and_the_alternate_is_asked_after_the_websit
 
 
 def test_at_most_two_alternates_mx_required_first_seen(alt, monkeypatch):
-    page = "x@nomx.example a@alta.io b@altb.io c@altc.io hi@plain.io"
+    page = "x@zetanomx.example a@zetaa.io b@zetab.io c@zetac.io hi@plain.io"
     monkeypatch.setitem(PAGES, "https://zeta.ai/contact", page)
-    for d in ("alta.io", "altb.io", "altc.io"):
+    for d in ("zetaa.io", "zetab.io", "zetac.io"):
         monkeypatch.setitem(MX, d, f"{d}.l.google.com")
     _, net = _run(alt)
     found = _findings(alt[1])["domains"]["zeta.ai"]["alternates"]
-    assert [a["domain"] for a in found] == ["alta.io", "altb.io"]
-    assert "altc.io" not in net.mx_asked  # the cap stops the lookups too
-    assert net.mx_asked.count("nomx.example") == 1
+    assert [a["domain"] for a in found] == ["zetaa.io", "zetab.io"]
+    assert "zetac.io" not in net.mx_asked  # the cap stops the lookups too
+    assert net.mx_asked.count("zetanomx.example") == 1
     assert "plain.io" not in [
         a["domain"] for a in found
     ]  # another catalog company, its own session
@@ -843,13 +846,17 @@ def test_free_mail_and_vendors_never_make_an_alternate(alt, monkeypatch):
 
 
 def test_two_companies_never_share_an_alternate_session(alt, monkeypatch):
-    # both pages name zetatech.in: the first company in domain order keeps it, one session in all
-    monkeypatch.setitem(PAGES, "https://plain.io/contact", "mail us: sam.roy@zetatech.in")
+    # both pages name plainzeta.in (it carries both names): the first company in domain order
+    # keeps it, one session in all
+    monkeypatch.setitem(PAGES, "https://plain.io/contact", "mail us: sam.roy@plainzeta.in")
+    monkeypatch.setitem(PAGES, "https://zeta.ai/contact", ZETA_PAGE + " ops: kai.lim@plainzeta.in")
+    monkeypatch.setitem(MX, "plainzeta.in", "plainzeta.l.google.com")
+    monkeypatch.setitem(ACCEPTS, "plainzeta.l.google.com", set())
     _, net = _run(alt)
     doms = _findings(alt[1])["domains"]
-    assert [a["domain"] for a in doms["plain.io"]["alternates"]] == ["zetatech.in"]
-    assert doms["zeta.ai"]["alternates"] == []
-    assert net.connected.count("zetatech.l.google.com") == 1
+    assert [a["domain"] for a in doms["plain.io"]["alternates"]] == ["plainzeta.in"]
+    assert [a["domain"] for a in doms["zeta.ai"]["alternates"]] == ["zetatech.in"]
+    assert net.connected.count("plainzeta.l.google.com") == 1
 
 
 def test_suppressed_alternate_domain_is_never_touched(alt):
