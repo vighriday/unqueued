@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { costModel } from '../pages/DataTransparencyPage';
 import { DraftsIndexPage } from '../pages/DraftsIndexPage';
+import { OutreachPage } from '../pages/OutreachPage';
 import { ProfilePage } from '../pages/ProfilePage';
 import { WelcomePage } from '../pages/WelcomePage';
 import { migrateOutreachEvent } from '../state/outreach';
@@ -128,6 +129,57 @@ describe('WelcomePage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
     expect(screen.getByText('Continue where you left off')).toBeInTheDocument();
+  });
+});
+
+describe('OutreachPage self-test', () => {
+  it('opens the user own mail app with the decoded note and marks the self-test sent', () => {
+    const mime = [
+      'To: capture-sink@example.invalid',
+      'Subject: Reconciliation work for Bluecopa',
+      'Content-Transfer-Encoding: quoted-printable',
+      '',
+      'Hi Satya,',
+      '',
+      'It=E2=80=99s a reconciliation ser=',
+      'vice.',
+      '',
+    ].join('\r\n');
+    seedWorkspace({
+      outreachEvents: [
+        {
+          captureId: 'cap_1',
+          draftId: 'drf_1',
+          affiliationId: 'aff_bluecopa_satya',
+          founderName: 'Satya Prakash Buddhavarapu',
+          companyName: 'Bluecopa',
+          subject: 'Reconciliation work for Bluecopa',
+          revision: 1,
+          state: 'TEST_CAPTURED',
+          capturedAt: '2026-12-06T08:00:00Z',
+          fixedCaptureSink: 'capture-sink@example.invalid',
+          emlFilename: 'cap_1.eml',
+          mime,
+          status: 'captured',
+          history: [{ at: '2026-12-06T08:00:00Z', status: 'captured' }],
+          note: '',
+        },
+      ],
+    });
+    renderAt('/outreach', [['/outreach', <OutreachPage />]]);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Send a test to myself' }));
+    expect(screen.queryByRole('link', { name: 'Open in my mail app' })).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Your own email address'), { target: { value: 'me@example.com' } });
+
+    const link = screen.getByRole('link', { name: 'Open in my mail app' });
+    const href = link.getAttribute('href')!;
+    expect(href.startsWith('mailto:me%40example.com?subject=Reconciliation%20work%20for%20Bluecopa')).toBe(true);
+    expect(decodeURIComponent(href.split('body=')[1])).toBe('Hi Satya,\r\n\r\nIt’s a reconciliation service.');
+
+    link.addEventListener('click', (e) => e.preventDefault());
+    fireEvent.click(link);
+    expect(screen.getByText('Self-test sent', { selector: 'span' })).toBeInTheDocument();
   });
 });
 
