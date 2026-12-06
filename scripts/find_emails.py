@@ -490,6 +490,7 @@ def run_engine(
     sleep: Callable[[float], None] = time.sleep,
     now: str | None = None,
     offline: bool = False,
+    recheck: set[str] | None = None,
     smtp: bool = True,
     update_seed: bool = False,
     dns_check: Callable[[str, dict[str, str]], str] = check_domain_dns,
@@ -522,6 +523,9 @@ def run_engine(
         }
         people.setdefault(domain, {})[r["id"]] = name_parts(founders[r["founder_id"]])
     domains = sorted(people)
+    for d in sorted((recheck or set()) - set(domains)):
+        warnings.append(f"--recheck: {d!r} is not a catalog company domain, ignored")
+        print("warning:", warnings[-1], file=sys.stderr)
 
     notes: dict[str, list[tuple[str, Found]]] = {}
     minutes: dict[str, float] = {}
@@ -554,14 +558,14 @@ def run_engine(
     sup_addrs = entries - sup_domains
 
     cached: dict[str, Any] = {}
-    if offline:
+    if offline or recheck is not None:
         try:
             cached = json.loads((private_dir / "email_findings.json").read_text(encoding="utf-8"))
         except (OSError, ValueError):
             cached = {}
 
-    def live(d: str) -> bool:  # a suppressed domain is never touched
-        return not offline and d not in sup_domains
+    def live(d: str) -> bool:  # network only for these: --recheck leaves every other company cached
+        return not offline and (recheck is None or d in recheck) and d not in sup_domains
 
     mx = mx_lookup or _mx_lookup
     # alternates another company already holds (cached, not rechecked) may not get a second session
@@ -853,6 +857,12 @@ def main(argv: list[str] | None = None) -> int:
         "--offline", action="store_true", help="no network: reuse the last findings"
     )
     parser.add_argument(
+        "--recheck",
+        metavar="DOMAIN[,DOMAIN...]",
+        help="network only for these company domains; every other company reuses the last "
+        "findings, as with --offline (ignored together with --offline)",
+    )
+    parser.add_argument(
         "--no-smtp", action="store_true", help="crawl and DNS only, no mailbox checks"
     )
     parser.add_argument(
@@ -861,10 +871,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--seed-dir", type=Path, default=ROOT / "data" / "seed")
     parser.add_argument("--private-dir", type=Path, default=ROOT / "data" / "private")
     args = parser.parse_args(argv)
+    recheck = None
+    if args.recheck is not None:
+        recheck = {d.strip().lower() for d in args.recheck.split(",") if d.strip()}
+        if not recheck:
+            parser.error("--recheck needs at least one domain")
     summary = run_engine(
         args.seed_dir,
         args.private_dir,
         offline=args.offline,
+        recheck=recheck,
         smtp=not args.no_smtp,
         update_seed=args.update_seed,
     )

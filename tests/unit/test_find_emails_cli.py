@@ -917,3 +917,148 @@ def test_findings_written_before_alternates_existed_still_load(alt):
     _run(alt, net, offline=True, update_seed=True)
     assert "mail_domain" not in {r["kind"] for r in _contact(alt[0], "mina")["receipts"]}
     assert net.connected == []
+
+
+# --- --recheck --------------------------------------------------------------------------------
+
+T2 = "2026-12-07T09:00:00Z"
+
+
+class _Stop(Exception):
+    pass
+
+
+def _lines(path: Path, *skip: str) -> list[str]:
+    """The file's lines, minus those mentioning any of ``skip`` (the rechecked rows)."""
+    return [
+        line
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if not any(s in line for s in skip)
+    ]
+
+
+def _recording(net: Net) -> dict[str, list[str]]:
+    """Every seam a run can reach, noting which domain each call was about."""
+    seen: dict[str, list[str]] = {"resolve": [], "dns_check": []}
+
+    def resolve(name, rtype):
+        seen["resolve"].append(name)
+        return net.resolve(name, rtype)
+
+    def dns_check(domain, cache):
+        seen["dns_check"].append(domain)
+        return "valid_mx"
+
+    return {"resolve": resolve, "dns_check": dns_check, "seen": seen}  # type: ignore[dict-item]
+
+
+def test_recheck_touches_only_the_listed_domain_and_leaves_every_other_row_identical(dirs):
+    seed, priv = dirs
+    first, _ = _run(dirs, update_seed=True)
+    evidence = _lines(seed / "evidence.csv", "aff_asha", "aff_dev", "aff_ishan")
+    audit = _lines(priv / "contact_audit.csv", "aff_asha", "aff_dev", "aff_ishan")
+    before = _findings(priv)
+
+    net = Net()
+    rec = _recording(net)
+    seen = rec.pop("seen")
+    again, _ = _run(dirs, net, recheck={"acme.in"}, update_seed=True, now=T2, **rec)
+
+    # network only for acme.in: no page, DNS name, MX lookup, mail session or RCPT elsewhere
+    assert {u.split("/")[2] for u in net.fetched} == {"acme.in"}
+    assert all(n.endswith("acme.in") for n in seen["resolve"]) and seen["dns_check"] == ["acme.in"]
+    assert set(net.mx_asked) == {"acme.in"}
+    assert net.connected == ["acme.l.google.com"]
+    assert net.rcpts and all(a.endswith("@acme.in") for a in net.rcpts)
+    # every other company's rows are byte-identical, and so is the combined summary
+    assert _lines(seed / "evidence.csv", "aff_asha", "aff_dev", "aff_ishan") == evidence
+    assert _lines(priv / "contact_audit.csv", "aff_asha", "aff_dev", "aff_ishan") == audit
+    assert again == first
+    after = _findings(priv)
+    assert set(after) == set(before) and set(after["domains"]) == set(before["domains"])
+    for d, run in after["domains"].items():
+        assert run["checked_at"] == (T2 if d == "acme.in" else T)  # others keep their real date
+        if d != "acme.in":
+            assert run == before["domains"][d]
+    assert _contact(seed, "asha")["checked_at"] == T2
+    assert _contact(seed, "meera")["checked_at"] == T
+
+
+def test_recheck_of_a_domain_never_touches_the_others_even_without_smtp(dirs):
+    _run(dirs)
+    net = Net()
+    _run(dirs, net, recheck={"catchy.ai"}, smtp=False)
+    assert {u.split("/")[2] for u in net.fetched} == {"catchy.ai"}  # no gravatar without a session
+    assert net.connected == [] and set(net.mx_asked) == {"catchy.ai"}
+
+
+def test_recheck_of_an_alternate_company_leaves_a_cached_company_with_its_alternate(alt):
+    _run(alt, update_seed=True)
+    mina = _lines(alt[0] / "evidence.csv", "aff_raj")
+    before = _findings(alt[1])["domains"]["zeta.ai"]
+    net = Net()
+    _run(alt, net, recheck={"plain.io"}, update_seed=True, now=T2)
+    assert net.connected == ["plain.l.google.com"]
+    assert _lines(alt[0] / "evidence.csv", "aff_raj") == mina  # mina: alternate and receipt kept
+    assert "mail_domain" in {r["kind"] for r in _contact(alt[0], "mina")["receipts"]}
+    assert _findings(alt[1])["domains"]["zeta.ai"] == before
+
+
+def test_recheck_of_the_alternate_company_asks_the_website_then_the_alternate(alt):
+    _run(alt, update_seed=True)
+    net = Net()
+    _run(alt, net, recheck={"zeta.ai"}, update_seed=True, now=T2)
+    assert net.connected == ["zeta.l.google.com", "zetatech.l.google.com"]
+    assert _contact(alt[0], "raj")["checked_at"] == T
+
+
+def test_a_cached_alternate_is_not_claimed_again_by_a_rechecked_company(alt, monkeypatch):
+    _run(alt)  # zeta.ai holds zetatech.in
+    monkeypatch.setitem(PAGES, "https://plain.io/contact", "mail us: sam.roy@zetatech.in")
+    net = Net()
+    _run(alt, net, recheck={"plain.io"})
+    assert _findings(alt[1])["domains"]["plain.io"]["alternates"] == []
+    assert net.connected == ["plain.l.google.com"]  # never a second session to zetatech.in
+
+
+def test_recheck_without_saved_findings_treats_the_rest_like_offline(dirs):
+    net = Net()
+    s, _ = _run(dirs, net, recheck={"acme.in"})
+    assert {u.split("/")[2] for u in net.fetched} == {"acme.in"}
+    assert s.attempted == 8 and sum(s.tiers.values()) == 8  # still one row per founder
+
+
+def test_recheck_of_an_unknown_or_suppressed_domain_does_nothing_and_says_so(dirs, capsys):
+    (dirs[1] / "suppress.txt").write_text("hush.co\n")
+    net = Net()
+    _run(dirs, net, recheck={"nope.io", "hush.co"})
+    assert net.fetched == [] and net.connected == [] and net.mx_asked == []
+    data = _findings(dirs[1])
+    assert len(data["warnings"]) == 1 and "nope.io" in data["warnings"][0]
+    assert "nope.io" in capsys.readouterr().err
+
+
+def test_offline_wins_over_recheck(dirs):
+    _run(dirs)
+    net = Net()
+    _run(dirs, net, offline=True, recheck={"acme.in"})
+    assert (net.fetched, net.connected, net.mx_asked) == ([], [], [])
+
+
+def test_main_parses_recheck_into_a_set_of_domains(dirs, monkeypatch):
+    seen: dict = {}
+
+    def fake(*args, **kw):
+        seen.update(kw)
+        raise _Stop
+
+    monkeypatch.setattr(find_emails, "run_engine", fake)
+    base = ["--seed-dir", str(dirs[0]), "--private-dir", str(dirs[1])]
+    with pytest.raises(_Stop):
+        main(["--recheck", " Acme.in, hush.co ,", *base])
+    assert seen["recheck"] == {"acme.in", "hush.co"} and seen["offline"] is False
+    with pytest.raises(_Stop):
+        main(base)
+    assert seen["recheck"] is None  # no flag: every company goes to the network, as before
+    with pytest.raises(SystemExit):
+        main(["--recheck", " , ", *base])  # nothing listed is an error, not a silent no-op
