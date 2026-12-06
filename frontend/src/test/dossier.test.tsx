@@ -140,6 +140,26 @@ describe('PersonDossierPage contact card', () => {
     expect(document.body.textContent).not.toContain('@');
   });
 
+  it('lists the different-mail-domain step in the trail with the muted marker and no domain name', async () => {
+    const mailDomain = {
+      ...dossier.contact,
+      tier: 'verified',
+      mailbox: 'accepted',
+      receipts: [
+        { kind: 'mail_domain', label: "The company's own pages publish email on a different domain from its website", observedAt: '2026-12-06T13:42:43Z' },
+        { kind: 'mailbox_accepted', label: "The company's mail server confirmed this mailbox exists", observedAt: '2026-12-06T13:42:43Z' },
+      ],
+    };
+    mockApi({ '/api/v1/people/aff_acme_riya_rao': { ...dossier, contact: mailDomain } });
+    renderAt('/people/aff_acme_riya_rao', [['/people/:id', <PersonDossierPage />]]);
+
+    const steps = within(await screen.findByRole('list', { name: 'How this route was found and checked' })).getAllByRole('listitem');
+    expect(steps[0]).toHaveTextContent("The company's own pages publish email on a different domain from its website");
+    expect(steps[0].querySelector('span')).toHaveClass('bg-light-outline'); // context, confirms nothing
+    expect(steps[1].querySelector('span')).toHaveClass('bg-light-primary');
+    expect(document.body.textContent).not.toContain('@');
+  });
+
   it('still shows the older contact label when the API sends no tier', async () => {
     const { tier: _tier, mailbox: _mailbox, receipts: _receipts, ...legacyContact } = dossier.contact;
     mockApi({ '/api/v1/people/aff_acme_riya_rao': { ...dossier, contact: legacyContact } });

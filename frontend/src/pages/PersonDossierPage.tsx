@@ -18,8 +18,8 @@ import { api } from '../services/api';
 import { useWorkspace } from '../state/workspaceContext';
 import type { PersonDossierResponse } from '../types/api';
 
-/** Steps that confirm nothing (a guessed pattern, a mailbox left unconfirmed) get a muted marker instead of the primary one. */
-const UNCONFIRMED_RECEIPTS = new Set(['format_prior', 'catch_all', 'blocked', 'mailbox_rejected']);
+/** Steps that confirm nothing (a guessed pattern, a mailbox left unconfirmed, company-level context) get a muted marker instead of the primary one. */
+const UNCONFIRMED_RECEIPTS = new Set(['format_prior', 'catch_all', 'blocked', 'mailbox_rejected', 'mail_domain']);
 
 function Chips({ items, empty }: { items: string[]; empty: string }) {
   if (items.length === 0) return <span className="font-body text-body-sm text-light-on-surface-variant">{empty}</span>;

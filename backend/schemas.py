@@ -88,6 +88,7 @@ ReceiptKind = Literal[
     "catch_all",
     "blocked",
     "avatar",
+    "mail_domain",
 ]
 
 

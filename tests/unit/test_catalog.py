@@ -449,6 +449,19 @@ def test_a_tier_name_is_not_a_category(engine_catalog: EngineCatalog) -> None:
         assert dossier.contact.category == "unresolved"
 
 
+def test_a_mail_domain_receipt_is_a_known_kind(engine_catalog: EngineCatalog) -> None:
+    mail_domain = {
+        "kind": "mail_domain",
+        "label": "The company's own pages publish email on a different domain from its website",
+        "observedAt": "2026-12-05T16:20:00Z",
+    }
+    _set_contact_value(engine_catalog.settings, engine_catalog.verified, receipts=[mail_domain])
+    contact = (
+        CatalogStore(engine_catalog.settings).get_person_dossier(engine_catalog.verified).contact
+    )
+    assert [r.model_dump() for r in contact.receipts] == [mail_domain]
+
+
 def test_malformed_receipts_are_skipped_not_a_server_error(engine_catalog: EngineCatalog) -> None:
     good = {
         "kind": "format_prior",

@@ -21,7 +21,8 @@ export type ContactReceiptKind =
   | 'mailbox_rejected'
   | 'catch_all'
   | 'blocked'
-  | 'avatar';
+  | 'avatar'
+  | 'mail_domain';
 export type DnsStatus =
   | 'valid_mx'
   | 'a_fallback'

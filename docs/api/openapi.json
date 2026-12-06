@@ -768,7 +768,8 @@
               "mailbox_rejected",
               "catch_all",
               "blocked",
-              "avatar"
+              "avatar",
+              "mail_domain"
             ],
             "title": "Kind",
             "type": "string"
