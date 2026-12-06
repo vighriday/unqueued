@@ -52,6 +52,12 @@ MAIL_EXCLUDED: frozenset[str] = frozenset(
         "live.com",
         "yahoo.com",
         "yahoo.co.in",
+        "yahoo.in",
+        "ymail.com",
+        "aol.com",
+        "msn.com",
+        "outlook.in",
+        "live.in",
         "icloud.com",
         "proton.me",
         "protonmail.com",
@@ -70,10 +76,23 @@ MAIL_EXCLUDED: frozenset[str] = frozenset(
         "amazonses.com",
         "postmarkapp.com",
         "mailgun.org",
+        "mcsv.net",
+        "zendesk.com",
+        "freshdesk.com",
+        "freshservice.com",
+        "hubspot.com",
+        "hs-inbox.com",
+        "intercom.io",
+        "intercom-mail.com",
+        "helpscoutapp.com",
+        "zohodesk.com",
+        "zohodesk.in",
         "sentry.io",
         "example.com",
     }
 )
+
+_ASSET_EXTENSIONS = (".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".css", ".js")  # logo@2x.png
 
 USER_AGENT = "unqueued-research/0.5 (+https://github.com/vighriday/unqueued)"
 _ROBOTS_TOKEN = "unqueued-research"
@@ -145,9 +164,13 @@ def _extract(html: str, url: str, domain: str) -> tuple[list[Found], list[Found]
     offsite: list[Found] = []
     for m in _EMAIL_RE.finditer(text):
         address = m.group().lower()
-        host = address.rsplit("@", 1)[1]
+        local, _, host = address.rpartition("@")
         mine = _at_domain(host, domain)
-        if not mine and any(_at_domain(host, d) for d in MAIL_EXCLUDED):
+        if not mine and (
+            local.endswith(_ASSET_EXTENSIONS)
+            or host.endswith(_ASSET_EXTENSIONS)
+            or any(_at_domain(host, d) for d in MAIL_EXCLUDED)
+        ):
             continue
         kind: FoundKind = "site_page"
         name: str | None = None

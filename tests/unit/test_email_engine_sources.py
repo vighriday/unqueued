@@ -98,6 +98,51 @@ def test_offsite_free_mail_and_vendor_domains_are_excluded_with_subdomains():
     assert {"yahoo.com", "icloud.com", "proton.me", "zoho.com", "rediffmail.com"} <= MAIL_EXCLUDED
 
 
+@pytest.mark.parametrize(
+    "domain",
+    [
+        "yahoo.in",
+        "ymail.com",
+        "aol.com",
+        "msn.com",
+        "outlook.in",
+        "live.in",
+        "zendesk.com",
+        "freshdesk.com",
+        "freshservice.com",
+        "hubspot.com",
+        "hs-inbox.com",
+        "intercom.io",
+        "intercom-mail.com",
+        "helpscoutapp.com",
+        "zohodesk.com",
+        "zohodesk.in",
+        "sendgrid.net",
+        "mailgun.org",
+        "amazonses.com",
+        "mailchimp.com",
+        "mcsv.net",
+    ],
+)
+def test_offsite_more_free_mail_and_vendor_domains_are_excluded_with_subdomains(domain):
+    assert domain in MAIL_EXCLUDED
+    html = f"a@{domain} b@mail.{domain} keep@xtech.in"
+    assert _addresses(extract_offsite(html, "https://acme.in/", "acme.in")) == ["keep@xtech.in"]
+    assert extract_from_html(html, "https://acme.in/", "acme.in") == []  # never a company find
+
+
+def test_offsite_asset_names_are_not_addresses():
+    html = (
+        "logo@2x.png hero@3x.JPG a@b.jpeg c@d.gif e@f.svg g@h.webp i@j.css k@l.js "
+        "sprite.png@cdn.xtech.in icon.svg@xtech.in real@xtech.in"
+    )
+    assert _addresses(extract_offsite(html, "https://acme.in/", "acme.in")) == ["real@xtech.in"]
+    # a company-domain address is judged as before: only the off-site list is filtered
+    assert _addresses(extract_from_html("hi@acme.in", "https://acme.in/", "acme.in")) == [
+        "hi@acme.in"
+    ]
+
+
 def test_offsite_grievance_officer_keeps_its_kind_and_name():
     html = "<p>Grievance Officer: Mina Das, email: mina.das@xtech.in</p>"
     off = extract_offsite(html, "https://acme.in/privacy", "acme.in")
