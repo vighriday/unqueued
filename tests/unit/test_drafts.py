@@ -442,6 +442,10 @@ def test_citations_map_to_the_right_kind_of_source(isolated_settings: Settings) 
                 assert clause.evidenceIds, context
             if "[2]" in clause.text:
                 assert clause.candidateFactIds, context
+            if clause.clauseId in {"cl_stack", "cl_common"}:
+                # Both sentences mix the founder's evidence with the candidate's own facts.
+                assert clause.citation == "[1][2]", context
+                assert clause.text.endswith("[1][2]."), context
             if clause.clauseId == "cl_stack":
                 listed = clause.text.split("I also work with ", 1)[1].split(", which")[0]
                 named = {part.strip().lower() for part in listed.replace(" and ", ", ").split(",")}

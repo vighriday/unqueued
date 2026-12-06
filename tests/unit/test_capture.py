@@ -304,6 +304,7 @@ def test_captured_email_omits_citation_markers_but_digest_binds_reviewed_text(
     assert email_body_text("Hiring for roles [1]. I built it [2].\n\nBest,\nA") == (
         "Hiring for roles. I built it.\n\nBest,\nA"
     )
+    assert email_body_text("It overlaps with your stack [1][2].") == "It overlaps with your stack."
     svc = ApprovalCaptureService(isolated_settings)
     rev_req = _sample_review_req("rel_cite").model_copy(
         update={"body": "Hi Satya,\n\nBluecopa is hiring for engineering roles [1].\n\nBest,\nAarav"}

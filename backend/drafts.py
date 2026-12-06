@@ -322,7 +322,8 @@ def generate_grounded_draft(
     """Render a deterministic, citation-linked outreach draft strictly from approved facts.
 
     Citations: ``[1]`` marks claims backed by reviewed catalog evidence, ``[2]`` marks claims
-    taken verbatim from the candidate's confirmed facts. Optional sentences (stack overlap,
+    taken verbatim from the candidate's confirmed facts, and ``[1][2]`` marks sentences that join
+    both (shared stack, common ground). Optional sentences (stack overlap,
     common ground, the dated signal) are dropped in that order if the body exceeds the
     70-130 word target; nothing is ever invented to pad a short draft.
     """
@@ -405,7 +406,7 @@ def generate_grounded_draft(
         warnings.append("No confirmed projects or skills; add facts to your profile for a stronger note.")
 
     stack_text = (
-        f"I also work with {_join_list(shared_skills[:3])}, which overlaps with your team's stack [1]."
+        f"I also work with {_join_list(shared_skills[:3])}, which overlaps with your team's stack [1][2]."
         if top_project and shared_skills
         else None
     )
@@ -458,8 +459,8 @@ def generate_grounded_draft(
             clauses.append(
                 ClaimClause(
                     clauseId="cl_common",
-                    citation="[1]",
-                    text=f"{common_text} [1].",
+                    citation="[1][2]",
+                    text=f"{common_text} [1][2].",
                     status="source_supported",
                     evidenceIds=[founder_ev] if founder_ev else [],
                     candidateFactIds=["profile:common_ground"],
@@ -479,7 +480,7 @@ def generate_grounded_draft(
             clauses.append(
                 ClaimClause(
                     clauseId="cl_stack",
-                    citation="[1]",
+                    citation="[1][2]",
                     text=stack_text,
                     status="source_supported",
                     evidenceIds=[company_ev] if company_ev else [],
