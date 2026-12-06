@@ -22,14 +22,18 @@ function RuntimeStatus() {
         title={`Catalog ${health.catalogRelease} · ${health.modelVersion}`}
       >
         <span className="w-1.5 h-1.5 rounded-full bg-current" aria-hidden="true" />
-        Live · {rankModeLabel(health.rankMode).toLowerCase()}
+        <span>
+          Live<span className="sr-only sm:not-sr-only"> · {rankModeLabel(health.rankMode).toLowerCase()}</span>
+        </span>
       </span>
     );
   }
   if (healthStatus === 'offline') {
     return (
       <span className={`${base} bg-warning-container text-on-warning-container`}>
-        API offline · snapshot mode
+        <span>
+          API offline<span className="sr-only sm:not-sr-only"> · snapshot mode</span>
+        </span>
         <button type="button" onClick={refreshHealth} className="underline underline-offset-2">
           Retry
         </button>
@@ -39,7 +43,13 @@ function RuntimeStatus() {
   return (
     <span className={`${base} bg-light-surface-container text-light-on-surface-variant`} role="status">
       <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" aria-hidden="true" />
-      {healthStatus === 'waking' ? 'Waking server (cold start)…' : 'Connecting…'}
+      {healthStatus === 'waking' ? (
+        <span>
+          Waking server<span className="sr-only sm:not-sr-only"> (cold start)</span>…
+        </span>
+      ) : (
+        'Connecting…'
+      )}
     </span>
   );
 }
@@ -75,7 +85,7 @@ export function WorkspaceLayout({ breadcrumb, stagePill, children }: WorkspaceLa
       </a>
       <aside className="material-glass-light w-full lg:w-[248px] shrink-0 border-b lg:border-b-0 lg:border-r border-light-outline-variant flex flex-col justify-between lg:sticky lg:top-0 lg:h-screen">
         <div>
-          <div className="px-unit-5 py-unit-4 border-b border-light-outline-variant flex items-center justify-between">
+          <div className="px-unit-4 py-unit-2.5 lg:px-unit-5 lg:py-unit-4 border-b border-light-outline-variant flex items-center justify-between">
             <BrandMark variant="light" to="/" />
             <button
               type="button"
@@ -154,21 +164,21 @@ export function WorkspaceLayout({ breadcrumb, stagePill, children }: WorkspaceLa
       </aside>
 
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="material-glass-light lg:sticky lg:top-0 z-30 border-b border-light-outline-variant px-unit-4 sm:px-unit-8 py-unit-3 flex flex-wrap items-center justify-between gap-unit-3">
-          <div className="flex flex-wrap items-center gap-unit-3 min-w-0">
-            <span className="font-mono text-mono-sm text-light-on-surface-variant">{breadcrumb}</span>
-            <span className="px-unit-2.5 py-unit-0.5 rounded-full bg-light-surface-container border border-light-outline-variant font-mono text-mono-sm text-light-primary">
+        <header className="material-glass-light lg:sticky lg:top-0 z-30 border-b border-light-outline-variant px-unit-4 sm:px-unit-8 py-unit-2 sm:py-unit-3 flex items-center justify-between gap-unit-3">
+          <div className="flex items-center gap-unit-3 min-w-0">
+            <span className="font-mono text-mono-sm text-light-on-surface-variant truncate">{breadcrumb}</span>
+            <span className="hidden sm:inline-flex shrink-0 px-unit-2.5 py-unit-0.5 rounded-full bg-light-surface-container border border-light-outline-variant font-mono text-mono-sm text-light-primary">
               {stagePill}
             </span>
           </div>
-          <div className="flex items-center gap-unit-3">
+          <div className="flex items-center gap-unit-3 shrink-0">
             <RuntimeStatus />
             <Link to="/profile" className="hidden sm:inline font-label text-label-md text-light-on-surface hover:text-light-primary">
               {displayName}
             </Link>
             <span
               aria-hidden="true"
-              className="w-8 h-8 rounded-full bg-light-primary text-light-on-primary inline-flex items-center justify-center font-mono text-mono-sm"
+              className="hidden sm:inline-flex w-8 h-8 rounded-full bg-light-primary text-light-on-primary items-center justify-center font-mono text-mono-sm"
             >
               {initials}
             </span>
