@@ -14,6 +14,7 @@ from backend.errors import AppError
 from backend.ranker import RankerService
 from backend.schemas import ConfirmedFacts, MatchesRequest, MatchFilters
 from fastapi.testclient import TestClient
+from scripts import check_repo_hygiene
 from scripts.check_repo_hygiene import EMAIL_REGEX, FORBIDDEN_TEXT_PATTERNS
 from scripts.eval_rank import run_evaluation
 from scripts.import_catalog import main as import_catalog_main
@@ -143,6 +144,58 @@ def test_hygiene_patterns_catch_forbidden_strings_and_emails() -> None:
         matched = [lbl for lbl, pat in FORBIDDEN_TEXT_PATTERNS if pat.search(line)]
         assert label in matched
     assert EMAIL_REGEX.search("founder@startup.in") is not None
+
+
+def _run_hygiene_in_temp_repo(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, files: dict[str, str]
+) -> list[str]:
+    monkeypatch.setattr(check_repo_hygiene, "ROOT", tmp_path)
+    (tmp_path / "data" / "seed").mkdir(parents=True)
+    (tmp_path / "data" / "seed" / "companies.csv").write_text(
+        "id,name,canonical_domain\ncmp_acme,Acme,acme.in\n", encoding="utf-8"
+    )
+    for rel, body in files.items():
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_text(body, encoding="utf-8")
+    return check_repo_hygiene.run_checks()
+
+
+def test_hygiene_flags_catalog_domain_email_in_tracked_text(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    errors = _run_hygiene_in_temp_repo(
+        tmp_path, monkeypatch, {"README.md": "Contact dev@acme.in for access.\n"}
+    )
+    joined = "\n".join(errors)
+    assert "FOUNDER_EMAIL_LEAK" in joined
+    assert "dev@acme.in" not in joined
+
+
+def test_hygiene_flags_subdomain_of_catalog_domain(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    errors = _run_hygiene_in_temp_repo(
+        tmp_path, monkeypatch, {"notes.txt": "ops: lead@mail.acme.in\n"}
+    )
+    assert any("FOUNDER_EMAIL_LEAK" in err for err in errors)
+
+
+def test_hygiene_allows_sink_domain_and_lookalike_domain(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    errors = _run_hygiene_in_temp_repo(
+        tmp_path,
+        monkeypatch,
+        {
+            "README.md": "Sink: capture-sink@example.invalid\n",
+            "docs/other.md": "Lookalike: someone@notacme.in\n",
+        },
+    )
+    assert not [err for err in errors if "FOUNDER_EMAIL_LEAK" in err]
+
+
+def test_catalog_domains_missing_file_returns_empty_set(tmp_path: Path) -> None:
+    assert check_repo_hygiene.catalog_domains(tmp_path) == set()
 
 
 def test_startup_app_factory_with_missing_db_returns_503(tmp_path: Path) -> None:
