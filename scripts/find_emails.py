@@ -53,7 +53,7 @@ from scripts.email_engine.sources import (  # noqa: E402
     dns_finds,
     http_get,
 )
-from scripts.email_engine.tiers import Decision, decide, public_value  # noqa: E402
+from scripts.email_engine.tiers import Decision, Receipt, decide, public_value  # noqa: E402
 from scripts.email_engine.verify import (  # noqa: E402
     MIN_GAP_S,
     DomainCheck,
@@ -326,6 +326,12 @@ def _alternates(
         if len(out) == MAX_ALTERNATES:
             break
     return out
+
+
+def _record_addresses(rec: dict[str, Any]) -> set[str]:
+    """Every address a cached affiliation record names."""
+    named = (rec["best_address"], *rec["published"], *rec["shared"])
+    return {a for a in (*named, *(c["address"] for c in rec["candidates"])) if a}
 
 
 # --- planning ---------------------------------------------------------------------------------
@@ -614,7 +620,8 @@ def run_engine(
         gone |= {
             f.address
             for f in runs[d].offsite
-            if classify_local(f.address.rpartition("@")[0], owners)[0] == "person_known"
+            if f.address.rpartition("@")[2] in sup_domains
+            or classify_local(f.address.rpartition("@")[0], owners)[0] == "person_known"
         }
         suppressed |= out
         _scrub(runs[d], gone)
@@ -624,9 +631,36 @@ def run_engine(
     # -- pass 2: candidates, one mailbox session per domain, avatar corroboration, tiers
     decisions: dict[str, Decision] = {}
     cands_by_aff: dict[str, list[Candidate]] = {}
+    kept: dict[str, dict[str, Any]] = {}  # --recheck: affiliation id -> its cached row, as it was
     gap = False  # a session was already asked for: keep MIN_GAP_S between domains
     for d in domains:
         run, roster = runs[d], rosters[d]
+        recs = [cached.get("affiliations", {}).get(aff) for aff in people[d]]
+        touched = any(  # suppression since the last run: recompute (and drop) rather than reuse
+            a in sup_addrs or a.rpartition("@")[2] in sup_domains
+            for rec in recs
+            if rec
+            for a in _record_addresses(rec)
+        )
+        if (
+            recheck is not None
+            and not offline
+            and d not in recheck
+            and d not in sup_domains
+            and all(recs)
+            and not touched
+            and not set(people[d]) & suppressed
+        ):  # a company outside the list keeps every cached row: fresh priors must not move it
+            for aff, rec in zip(people[d], recs, strict=True):
+                kept[aff] = rec
+                cands_by_aff[aff] = [Candidate(**c) for c in rec["candidates"]]
+                receipts = [
+                    Receipt(x["kind"], x["label"], x["observedAt"]) for x in rec["receipts"]
+                ]
+                decisions[aff] = Decision(
+                    rec["tier"], rec["best_address"], rec["category"], rec["mailbox"], receipts
+                )
+            continue
         prior = priors(formats, exclude=d)
         mail = {d: formats[d]}  # mail domain -> learned formats; the website domain goes first
         for a in run.alternates:
@@ -725,16 +759,24 @@ def run_engine(
             public_value(decision, run.dns_status, run.checked_at, METHOD),
             run.checked_at,
         )
-        seconds = round(sum(run.seconds.values()) / len(people[m["domain"]]), 2)
         old = old_audit.get(aff, {})
-        manual = round(minutes[aff], 2) if aff in minutes else float(old.get("minutes") or 1.2)
         observed = ""
-        if decision.category == "published_named":
-            observed = roster.published[aff][0].address
-        elif decision.category == "published_shared":
-            observed = next(
-                f.address for f in roster.shared if mailbox.get(f.address) != "rejected"
-            )
+        if rec := kept.get(aff):
+            seconds, manual = rec["automated_seconds"], rec["minutes"]
+            routes = {
+                "published_named": rec["published"],
+                "published_shared": [a for a in rec["shared"] if mailbox.get(a) != "rejected"],
+            }
+            observed = next(iter(routes.get(decision.category, [])), "")
+        else:
+            seconds = round(sum(run.seconds.values()) / len(people[m["domain"]]), 2)
+            manual = round(minutes[aff], 2) if aff in minutes else float(old.get("minutes") or 1.2)
+            if decision.category == "published_named":
+                observed = roster.published[aff][0].address
+            elif decision.category == "published_shared":
+                observed = next(
+                    f.address for f in roster.shared if mailbox.get(f.address) != "rejected"
+                )
         audit_rows.append(
             {
                 "affiliation_id": aff,
@@ -757,7 +799,7 @@ def run_engine(
                 "automated_seconds": seconds,
             }
         )
-        records[aff] = {
+        records[aff] = rec or {
             "founder": m["founder"],
             "domain": m["domain"],
             "tier": decision.tier,

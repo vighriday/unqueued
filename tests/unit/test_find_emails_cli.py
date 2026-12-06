@@ -833,10 +833,12 @@ def test_at_most_two_alternates_mx_required_first_seen(alt, monkeypatch):
 
 
 def test_free_mail_and_vendors_never_make_an_alternate(alt, monkeypatch):
-    monkeypatch.setitem(PAGES, "https://zeta.ai/contact", "a@gmail.com b@o1.ingest.sentry.io")
+    page = "a@gmail.com b@o1.ingest.sentry.io c@2x.png d@mail.zendesk.com sprite.svg@xtech.in"
+    monkeypatch.setitem(PAGES, "https://zeta.ai/contact", page)
     _, net = _run(alt, update_seed=True)
     assert _findings(alt[1])["domains"]["zeta.ai"]["alternates"] == []
-    assert {"gmail.com", "o1.ingest.sentry.io"}.isdisjoint(net.mx_asked)
+    gone = {"gmail.com", "o1.ingest.sentry.io", "2x.png", "mail.zendesk.com", "xtech.in"}
+    assert gone.isdisjoint(net.mx_asked)  # never even looked up
     assert "mail_domain" not in {r["kind"] for r in _contact(alt[0], "mina")["receipts"]}
 
 
@@ -1062,3 +1064,84 @@ def test_main_parses_recheck_into_a_set_of_domains(dirs, monkeypatch):
     assert seen["recheck"] is None  # no flag: every company goes to the network, as before
     with pytest.raises(SystemExit):
         main(["--recheck", " , ", *base])  # nothing listed is an error, not a silent no-op
+
+
+@pytest.fixture
+def prior_world(tmp_path, monkeypatch):
+    """xeno.ai teaches nothing yet; yank.io's founder is verified through a prior-only 4th guess."""
+    seed, priv = tmp_path / "seed", tmp_path / "private"
+    domain_of = {"lena": "xeno.ai", "raj": "yank.io"}
+    _write_seed(seed, priv, [("lena", "Lena Park"), ("raj", "Raj Soni")], domain_of, "")
+    for domain, accepts in (("xeno.ai", set()), ("yank.io", {"rsoni@yank.io"})):
+        host = f"{domain.split('.')[0]}.l.google.com"
+        monkeypatch.setitem(MX, domain, host)
+        monkeypatch.setitem(ACCEPTS, host, accepts)
+    return seed, priv
+
+
+def test_recheck_never_moves_a_company_outside_the_list_even_when_priors_would(
+    prior_world, monkeypatch
+):
+    seed, priv = prior_world
+    _run(prior_world, update_seed=True)
+    raj = _findings(priv)["affiliations"]["aff_raj"]
+    assert (raj["tier"], raj["best_address"]) == ("verified", "rsoni@yank.io")
+    assert [c["basis"] for c in raj["candidates"]] == ["prior"] * 4  # the 4th: {f}{last}
+    evidence, audit = (
+        _lines(seed / "evidence.csv", "aff_lena"),
+        _lines(priv / "contact_audit.csv", "aff_lena"),
+    )
+    domains = _findings(priv)["domains"]["yank.io"]
+
+    # xeno.ai now publishes a template no fallback covers: the shared priors would push {f}{last} out
+    monkeypatch.setitem(PAGES, "https://xeno.ai/contact", "<p>Write to lena_park@xeno.ai</p>")
+    net = Net()
+    _run(prior_world, net, recheck={"xeno.ai"}, update_seed=True, now=T2)
+
+    assert net.connected == ["xeno.l.google.com"]  # yank.io opens nothing
+    assert all(a.endswith("@xeno.ai") for a in net.rcpts)
+    after = _findings(priv)
+    assert (
+        after["affiliations"]["aff_raj"] == raj
+    )  # tier, best, receipts, candidates, minutes, seconds
+    assert after["domains"]["yank.io"] == domains  # and its checked_at, session and DNS status
+    assert _lines(seed / "evidence.csv", "aff_lena") == evidence
+    assert _lines(priv / "contact_audit.csv", "aff_lena") == audit
+    assert _contact(seed, "raj")["checked_at"] == T
+    # the rechecked company did move, on the same run
+    assert after["affiliations"]["aff_lena"]["candidates"][0]["address"] == "lena_park@xeno.ai"
+    assert _contact(seed, "lena")["checked_at"] == T2
+
+
+def test_recheck_recomputes_a_cached_company_that_suppression_now_touches(prior_world):
+    _run(prior_world, update_seed=True)
+    (prior_world[1] / "suppress.txt").write_text("rsoni@yank.io\n")
+    net = Net()
+    _run(prior_world, net, recheck={"xeno.ai"}, update_seed=True, now=T2)
+    assert _contact(prior_world[0], "raj")["tier"] == "none"  # not the cached verified row
+    assert "rsoni@yank.io" not in (prior_world[1] / "email_findings.json").read_text(
+        encoding="utf-8"
+    )
+    assert net.connected == ["xeno.l.google.com"]
+
+
+def test_a_cached_alternate_at_a_newly_suppressed_domain_is_dropped_on_offline_runs(alt):
+    _run(alt)
+    (alt[1] / "suppress.txt").write_text("zetatech.in\n")
+    net = Net()
+    _run(alt, net, offline=True, update_seed=True)
+    data = _findings(alt[1])
+    assert data["domains"]["zeta.ai"]["alternates"] == [] and net.connected == []
+    assert "zetatech.in" not in json.dumps(data["affiliations"])
+    assert "mail_domain" not in {r["kind"] for r in _contact(alt[0], "mina")["receipts"]}
+
+
+def test_recheck_recomputes_a_cached_company_whose_alternate_domain_is_now_suppressed(alt):
+    _run(alt, update_seed=True)
+    (alt[1] / "suppress.txt").write_text("zetatech.in\n")
+    net = Net()
+    _run(alt, net, recheck={"plain.io"}, update_seed=True, now=T2)
+    mina = _contact(alt[0], "mina")
+    assert "mail_domain" not in {r["kind"] for r in mina["receipts"]} and mina["tier"] != "verified"
+    assert "zetatech.in" not in json.dumps(_findings(alt[1])["affiliations"]["aff_mina"])
+    assert net.connected == ["plain.l.google.com"]  # recomputed from the cache, still no session
