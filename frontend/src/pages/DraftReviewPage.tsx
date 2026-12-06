@@ -26,7 +26,8 @@ function Stepper({ step }: { step: Step }) {
     { id: 'approved', label: 'Approve exact text' },
     { id: 'captured', label: 'Capture test email' },
   ];
-  const current = steps.findIndex((s) => s.id === step);
+  // `step` is the state reached; once approved, the capture step is the one in progress.
+  const current = { verify: 0, approved: 2, captured: 3 }[step];
   return (
     <ol className="flex flex-wrap items-center gap-unit-2 font-label text-label-md" aria-label="Review progress">
       {steps.map((s, i) => {
@@ -45,7 +46,7 @@ function Stepper({ step }: { step: Step }) {
               {state === 'done' ? '✓' : i + 1}
             </span>
             <span className={state === 'todo' ? 'text-light-on-surface-variant' : ''}>{s.label}</span>
-            {i < steps.length - 1 && <span className="w-6 h-px bg-light-outline-variant mx-unit-1" aria-hidden="true" />}
+            {i < steps.length - 1 && <span className="hidden sm:inline-block w-6 h-px bg-light-outline-variant mx-unit-1" aria-hidden="true" />}
           </li>
         );
       })}
