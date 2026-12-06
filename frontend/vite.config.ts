@@ -17,9 +17,9 @@ export default defineConfig({
     emptyOutDir: true,
     rollupOptions: {
       output: {
+        // pdfjs-dist is imported only by the extraction worker, which Vite bundles separately.
         manualChunks: {
           three: ['three'],
-          pdfjs: ['pdfjs-dist'],
         },
       },
     },

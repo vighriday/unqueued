@@ -114,7 +114,7 @@ export function DraftReviewPage() {
 
   useEffect(() => {
     if (draft && !draft.approval && !existingCapture) void runReview();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // Review once per draft revision, not on every approval update.
   }, [draft?.draftId, draft?.revision]);
 
   const removeClause = (text: string) => {
@@ -240,7 +240,7 @@ export function DraftReviewPage() {
                       type="checkbox"
                       checked={Boolean(checked[cl.text])}
                       onChange={(e) => setChecked((prev) => ({ ...prev, [cl.text]: e.target.checked }))}
-                      className="mt-1 rounded border-light-outline text-light-primary"
+                      className="mt-1 rounded-[4px] border-light-outline text-light-primary"
                     />
                     <span className="font-body text-body-sm">
                       <span className="sr-only">I confirm this is true: </span>

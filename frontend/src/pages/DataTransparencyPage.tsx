@@ -196,7 +196,7 @@ export function DataTransparencyPage() {
                     <span className="font-mono text-mono-sm text-light-on-surface-variant">assumption</span>
                   </label>
                   <label className="flex items-start gap-unit-2 pt-unit-5 font-label text-label-sm cursor-pointer">
-                    <input type="checkbox" checked={countShared} onChange={(e) => setCountShared(e.target.checked)} className="mt-0.5 rounded border-light-outline text-light-primary" />
+                    <input type="checkbox" checked={countShared} onChange={(e) => setCountShared(e.target.checked)} className="mt-0.5 rounded-[4px] border-light-outline text-light-primary" />
                     <span>Count shared routes as results</span>
                   </label>
                 </div>

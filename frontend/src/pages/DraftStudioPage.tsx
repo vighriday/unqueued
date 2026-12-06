@@ -85,7 +85,7 @@ export function DraftStudioPage() {
         if (!draftsByAff[id]) void generateDraft(id, 'builder_proof_of_work', d);
       })
       .catch((err) => setError(err instanceof Error ? err.message : 'Founder not found.'));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // Refetch per founder; drafting reads the latest workspace state itself.
   }, [id]);
 
   const diff = useMemo(
