@@ -30,7 +30,10 @@ FORBIDDEN_TEXT_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("internal_doc_path", re.compile(r"docs[/\\]internal", re.IGNORECASE)),
     ("internal_prd_ref", re.compile(r"Unqueued_(?:Final_)?PRD", re.IGNORECASE)),
     ("internal_version_ref", re.compile(r"\bv2\.1\b|\bv3\.0\b", re.IGNORECASE)),
-    ("assignment_brief_ref", re.compile(r"Tech Internship Assignment Brief|tally\.so/r/", re.IGNORECASE)),
+    (
+        "assignment_brief_ref",
+        re.compile(r"Tech Internship Assignment Brief|tally\.so/r/", re.IGNORECASE),
+    ),
     ("reference_tool_leak", re.compile(r"\bmpped\.com\b", re.IGNORECASE)),
 )
 
@@ -79,7 +82,16 @@ def _list_candidate_files() -> list[Path]:
         dirnames[:] = [
             d
             for d in dirnames
-            if d not in {".git", ".venv", "venv", "node_modules", "__pycache__", ".pytest_cache", ".ruff_cache"}
+            if d
+            not in {
+                ".git",
+                ".venv",
+                "venv",
+                "node_modules",
+                "__pycache__",
+                ".pytest_cache",
+                ".ruff_cache",
+            }
             and f"{rel_dir}/{d}".lstrip("./") not in {"docs/internal", "data/private"}
         ]
         if rel_dir.startswith(("docs/internal", "data/private")):
@@ -102,7 +114,10 @@ def run_checks() -> list[str]:
             continue
         rel = path.relative_to(ROOT).as_posix()
 
-        if any(rel.startswith(prefix) for prefix in FORBIDDEN_TRACKED_PREFIXES) or rel in FORBIDDEN_TRACKED_EXACT:
+        if (
+            any(rel.startswith(prefix) for prefix in FORBIDDEN_TRACKED_PREFIXES)
+            or rel in FORBIDDEN_TRACKED_EXACT
+        ):
             errors.append(f"[FORBIDDEN_PATH] Internal or runtime-only path exposed in repo: {rel}")
             continue
 
@@ -122,14 +137,18 @@ def run_checks() -> list[str]:
             for line_no, line in enumerate(text.splitlines(), start=1):
                 for match in EMAIL_REGEX.findall(line):
                     if not match.lower().endswith(ALLOW_EMAIL_DOMAIN_SUFFIXES):
-                        errors.append(f"[PUBLIC_EMAIL_LEAK] {rel}:{line_no}: email-like string '{match}' forbidden in public seed")
+                        errors.append(
+                            f"[PUBLIC_EMAIL_LEAK] {rel}:{line_no}: email-like string '{match}' forbidden in public seed"
+                        )
 
         # Ensure .env.example never contains real credentials.
         if rel == ".env.example":
             for line_no, line in enumerate(text.splitlines(), start=1):
                 stripped = line.strip()
                 if stripped and not stripped.startswith("#") and "PASSWORD=" in stripped:
-                    errors.append(f"[ENV_SECRET] {rel}:{line_no}: uncommented password line in .env.example")
+                    errors.append(
+                        f"[ENV_SECRET] {rel}:{line_no}: uncommented password line in .env.example"
+                    )
 
     return errors
 

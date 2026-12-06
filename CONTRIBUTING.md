@@ -23,4 +23,5 @@ python scripts/import_catalog.py --check-only
 python scripts/export_openapi.py --check
 pytest -v
 ruff check backend scripts tests
+ruff format --check backend scripts tests
 ```

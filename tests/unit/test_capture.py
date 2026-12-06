@@ -176,7 +176,9 @@ def test_capture_forbids_recipient_cc_bcc_attachments() -> None:
             CaptureRequest(**payload)
 
 
-def test_self_test_cli_rewrites_only_to_own_mailbox(isolated_settings: Settings, tmp_path: Path) -> None:
+def test_self_test_cli_rewrites_only_to_own_mailbox(
+    isolated_settings: Settings, tmp_path: Path
+) -> None:
     svc = ApprovalCaptureService(isolated_settings)
     rev_req = _sample_review_req("rel_1")
     approval = svc.issue_approval(
@@ -241,12 +243,17 @@ def test_canonical_digest_binds_claim_manifest_and_approval_window(
     summary = ClaimSummaryCounts(sourceSupported=1, userConfirmed=0, unresolved=0)
     base = svc.issue_approval(rev_req, rev_req.generatedClaimMap, summary, now=now)
 
-    relabeled = [c.model_copy(update={"status": "user_confirmed"}) for c in rev_req.generatedClaimMap]
+    relabeled = [
+        c.model_copy(update={"status": "user_confirmed"}) for c in rev_req.generatedClaimMap
+    ]
     other_manifest = svc.issue_approval(rev_req, relabeled, summary, now=now)
     later_window = svc.issue_approval(
         rev_req, rev_req.generatedClaimMap, summary, now=now + timedelta(seconds=1)
     )
-    assert len({base.canonicalDigest, other_manifest.canonicalDigest, later_window.canonicalDigest}) == 3
+    assert (
+        len({base.canonicalDigest, other_manifest.canonicalDigest, later_window.canonicalDigest})
+        == 3
+    )
 
     # Each approval still captures, and replaying one approval stays idempotent.
     def capture(approval):
@@ -307,7 +314,9 @@ def test_captured_email_omits_citation_markers_but_digest_binds_reviewed_text(
     assert email_body_text("It overlaps with your stack [1][2].") == "It overlaps with your stack."
     svc = ApprovalCaptureService(isolated_settings)
     rev_req = _sample_review_req("rel_cite").model_copy(
-        update={"body": "Hi Satya,\n\nBluecopa is hiring for engineering roles [1].\n\nBest,\nAarav"}
+        update={
+            "body": "Hi Satya,\n\nBluecopa is hiring for engineering roles [1].\n\nBest,\nAarav"
+        }
     )
     approval = svc.issue_approval(
         rev_req, [], ClaimSummaryCounts(sourceSupported=1, userConfirmed=0, unresolved=0)

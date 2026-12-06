@@ -21,7 +21,9 @@ from backend.schemas import (
 
 SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+|\n+")
 CITATION_TAG_RE = re.compile(r"\[\d+\]")
-GREETING_RE = re.compile(r"^(hi|hello|hey|dear)\s+[^\s,.!?:;]+(\s+[^\s,.!?:;]+){0,2},$", re.IGNORECASE)
+GREETING_RE = re.compile(
+    r"^(hi|hello|hey|dear)\s+[^\s,.!?:;]+(\s+[^\s,.!?:;]+){0,2},$", re.IGNORECASE
+)
 SIGNOFF_LINES = frozenset(
     {
         "best,",
@@ -133,8 +135,20 @@ TEAM_NOISE_WORDS = frozenset({"team", "teams", "growth"})
 WORD_EXPANSIONS = {"eng": "engineering", "ops": "ops"}
 PROPER_WORDS = frozenset(
     {
-        "bengaluru", "chennai", "delhi", "gurugram", "hyderabad", "mumbai", "ncr", "noida",
-        "pune", "india", "flo", "mcp", "gtm", "saas",
+        "bengaluru",
+        "chennai",
+        "delhi",
+        "gurugram",
+        "hyderabad",
+        "mumbai",
+        "ncr",
+        "noida",
+        "pune",
+        "india",
+        "flo",
+        "mcp",
+        "gtm",
+        "saas",
     }
 )
 
@@ -185,7 +199,11 @@ def _natural_word(word: str) -> str:
     bare = word.strip(".,").lower()
     if bare in WORD_EXPANSIONS:
         return WORD_EXPANSIONS[bare]
-    if bare in PROPER_WORDS or any(ch.isupper() for ch in word[1:]) or any(ch.isdigit() for ch in word):
+    if (
+        bare in PROPER_WORDS
+        or any(ch.isupper() for ch in word[1:])
+        or any(ch.isdigit() for ch in word)
+    ):
         return word
     return word.lower()
 
@@ -227,7 +245,11 @@ def signal_sentence(sig, rec: AffiliationRecord) -> str:
         return f"{company} is hiring for {' '.join(words)} roles"
     if sig.kind == "hiring_signal":
         words = _signal_words(sig.title, company, TEAM_NOISE_WORDS | TITLE_NOISE_WORDS)
-        return f"{company} is growing its {' '.join(words)} team" if words else f"{company} is growing its team"
+        return (
+            f"{company} is growing its {' '.join(words)} team"
+            if words
+            else f"{company} is growing its team"
+        )
     if sig.kind == "product_launch":
         title = sig.title.strip()
         if title.lower().startswith(company.lower() + " "):
@@ -343,7 +365,9 @@ def generate_grounded_draft(
     common_text = _pick_common_ground(facts, rec)
     warnings: list[str] = []
     if not common_text:
-        warnings.append("No verified shared school, employer or interest; the opening uses company context only.")
+        warnings.append(
+            "No verified shared school, employer or interest; the opening uses company context only."
+        )
     if signal is None:
         warnings.append("No fresh dated signal for this company; the draft is an exploratory note.")
 
@@ -374,7 +398,9 @@ def generate_grounded_draft(
                 f"{_company_phrase(rec)} [1] is exactly the kind of work I want to contribute to.",
                 ev_ids,
             )
-        lead = "I've been following" if req.angle == "builder_proof_of_work" else "I've been studying"
+        lead = (
+            "I've been following" if req.angle == "builder_proof_of_work" else "I've been studying"
+        )
         text = f"{lead} {_company_phrase(rec)} [1]."
         if use_signal:
             if req.angle == "product_insight" and signal.kind == "product_launch":
@@ -387,23 +413,33 @@ def generate_grounded_draft(
     if top_project:
         sentence, shortened = _first_sentence(top_project.summary)
         if shortened:
-            warnings.append("Project summary shortened to its first sentence to keep the note concise.")
+            warnings.append(
+                "Project summary shortened to its first sentence to keep the note concise."
+            )
         proof_text = f"{_project_sentence(top_project.title, sentence)} [2]."
         proof_facts = [top_project.id]
     elif shared_skills:
-        proof_text = f"Most of my recent hands-on work has been in {_join_list(shared_skills[:3])} [2]."
+        proof_text = (
+            f"Most of my recent hands-on work has been in {_join_list(shared_skills[:3])} [2]."
+        )
         proof_facts = [f"skill:{c}" for c in shared_canonical[:3]]
     elif facts.skills:
-        proof_text = f"I'm an early-career engineer working with {_join_list(facts.skills[:3])} [2]."
+        proof_text = (
+            f"I'm an early-career engineer working with {_join_list(facts.skills[:3])} [2]."
+        )
         proof_facts = [f"skill:{s.strip().lower()}" for s in facts.skills[:3]]
-        warnings.append("No confirmed project or overlapping skill; the proof sentence stays general.")
+        warnings.append(
+            "No confirmed project or overlapping skill; the proof sentence stays general."
+        )
     else:
         proof_text = (
             "I'm an early-career engineer looking for a team where I can learn quickly "
             "and ship real work."
         )
         proof_facts = []
-        warnings.append("No confirmed projects or skills; add facts to your profile for a stronger note.")
+        warnings.append(
+            "No confirmed projects or skills; add facts to your profile for a stronger note."
+        )
 
     stack_text = (
         f"I also work with {_join_list(shared_skills[:3])}, which overlaps with your team's stack [1][2]."
@@ -519,7 +555,12 @@ def generate_grounded_draft(
         return clauses, body
 
     # Drop optional sentences in priority order until the body fits the word budget.
-    variants = [(True, True, True), (False, True, True), (False, False, True), (False, False, False)]
+    variants = [
+        (True, True, True),
+        (False, True, True),
+        (False, False, True),
+        (False, False, False),
+    ]
     clauses, body = assemble(*variants[0])
     for variant in variants[1:]:
         if len(body.split()) <= TARGET_MAX_WORDS:
@@ -531,9 +572,13 @@ def generate_grounded_draft(
     if word_count < TARGET_MIN_WORDS:
         warnings.append(f"Draft is {word_count} words; add a project or skills for a fuller note.")
 
-    subject = validate_safe_subject(_smart_truncate(_subject_for(req, rec, signal), SUBJECT_MAX_CHARS))
+    subject = validate_safe_subject(
+        _smart_truncate(_subject_for(req, rec, signal), SUBJECT_MAX_CHARS)
+    )
     body_digest = hashlib.sha256(f"{subject}\n{body}".encode()).hexdigest()[:10]
-    draft_seed = f"{rec.affiliation_id}:{req.profileVersion}:{catalog_release}:{req.angle}:{body_digest}"
+    draft_seed = (
+        f"{rec.affiliation_id}:{req.profileVersion}:{catalog_release}:{req.angle}:{body_digest}"
+    )
     draft_id = "drf_" + hashlib.sha256(draft_seed.encode("utf-8")).hexdigest()[:12]
 
     return DraftResponse(

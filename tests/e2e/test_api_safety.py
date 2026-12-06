@@ -53,9 +53,7 @@ def test_extra_forbid_blocks_unknown_fields_and_recipient_override(api_client: T
     assert resp.json()["code"] == "SCHEMA_VALIDATION_ERROR"
 
 
-def test_logs_omit_candidate_projects_and_draft_text(
-    api_client: TestClient, caplog
-) -> None:
+def test_logs_omit_candidate_projects_and_draft_text(api_client: TestClient, caplog) -> None:
     caplog.set_level(logging.INFO, logger="unqueued.api")
     secret_marker = "SECRET_UNIQUE_CANDIDATE_PROJECT_STRING_9981"
     resp = api_client.post(
@@ -64,9 +62,7 @@ def test_logs_omit_candidate_projects_and_draft_text(
             "profileVersion": 1,
             "confirmedFacts": {
                 "skills": ["Python"],
-                "projects": [
-                    {"id": "p1", "title": "Private", "summary": secret_marker}
-                ],
+                "projects": [{"id": "p1", "title": "Private", "summary": secret_marker}],
             },
         },
     )

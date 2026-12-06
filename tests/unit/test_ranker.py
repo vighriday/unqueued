@@ -62,8 +62,7 @@ def test_10000_randomized_interval_invariants() -> None:
     weights = [W_SKILLS, W_PROJECT, W_TIMING, W_PREFS, W_COMMON]
     for _ in range(10_000):
         comps = [
-            (w, None if rng.random() < 0.35 else round(rng.uniform(0.0, 1.0), 6))
-            for w in weights
+            (w, None if rng.random() < 0.35 else round(rng.uniform(0.0, 1.0), 6)) for w in weights
         ]
         floor, upper, coverage = compute_interval_bounds(comps)
         assert math.isfinite(floor) and math.isfinite(upper) and math.isfinite(coverage)
@@ -120,7 +119,9 @@ def test_prestige_neutral_and_contact_neutral_ordering(isolated_settings: Settin
         if "local state college" not in [str(x).lower() for x in new_bg.get("institutions", [])]:
             new_bg["institutions"] = ["Stanford University", "MIT"]
         new_contact = rec.contact.model_copy(
-            update={"category": "published_named" if rec.contact.category == "unresolved" else "invalid"}
+            update={
+                "category": "published_named" if rec.contact.category == "unresolved" else "invalid"
+            }
         )
         modified.append(replace(rec, background=new_bg, contact=new_contact))
 
@@ -247,7 +248,9 @@ def test_model_failure_degrades_to_labeled_lexical_mode(isolated_settings: Setti
     store = CatalogStore(isolated_settings)
     ranker = RankerService(_ExplodingEmbeddings(RuntimeError("onnx session crashed")))  # type: ignore[arg-type]
     resp = ranker.rank(
-        _project_request(), store.list_active_affiliations(), catalog_release=store.catalog_release()
+        _project_request(),
+        store.list_active_affiliations(),
+        catalog_release=store.catalog_release(),
     )
     assert resp.mode == "lexical"
     assert resp.modeReason and "RuntimeError" in resp.modeReason
@@ -292,7 +295,9 @@ def test_hub_filter_groups_delhi_ncr_cities(isolated_settings: Settings) -> None
         confirmedFacts=ConfirmedFacts(skills=["Python"]),
         filters=MatchFilters(hub="Delhi NCR", limit=100),
     )
-    resp = ranker.rank(req, store.list_active_affiliations(), catalog_release=store.catalog_release())
+    resp = ranker.rank(
+        req, store.list_active_affiliations(), catalog_release=store.catalog_release()
+    )
     cities = {r.city for r in resp.results}
     assert cities and cities <= {"New Delhi", "Gurugram", "Noida"}
     assert len(cities) >= 2

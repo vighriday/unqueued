@@ -61,7 +61,9 @@ def _ensure_frontend_build(no_build: bool) -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Start Unqueued web service.")
     parser.add_argument("--no-build", action="store_true", help="Skip frontend build step.")
-    parser.add_argument("--lexical", action="store_true", help="Force lexical fallback ranking mode.")
+    parser.add_argument(
+        "--lexical", action="store_true", help="Force lexical fallback ranking mode."
+    )
     args = parser.parse_args(argv)
 
     if args.lexical:

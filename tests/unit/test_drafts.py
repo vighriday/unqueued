@@ -19,9 +19,7 @@ from backend.schemas import (
 
 
 @pytest.mark.parametrize("angle", ["builder_proof_of_work", "product_insight", "direct_role_ask"])
-def test_all_three_angles_render_grounded_clauses(
-    isolated_settings: Settings, angle: str
-) -> None:
+def test_all_three_angles_render_grounded_clauses(isolated_settings: Settings, angle: str) -> None:
     store = CatalogStore(isolated_settings)
     rec = store.list_active_affiliations()[0]
     release = store.catalog_release()
@@ -168,7 +166,9 @@ def test_revoked_evidence_blocks_review(isolated_settings: Settings) -> None:
     conn = sqlite3.connect(str(isolated_settings.catalog_db_path))
     try:
         with conn:
-            conn.execute("UPDATE evidence SET review_status = 'revoked' WHERE id = ?", (cited_ids[0],))
+            conn.execute(
+                "UPDATE evidence SET review_status = 'revoked' WHERE id = ?", (cited_ids[0],)
+            )
     finally:
         conn.close()
 
@@ -432,7 +432,9 @@ def test_citations_map_to_the_right_kind_of_source(isolated_settings: Settings) 
     store = CatalogStore(isolated_settings)
     for name, facts, rec, draft in _all_drafts(store):
         excluded = {
-            ev.id for ev in rec.evidence if ev.predicate in {"contact_category", "discovery_listing"}
+            ev.id
+            for ev in rec.evidence
+            if ev.predicate in {"contact_category", "discovery_listing"}
         }
         skills = {s.lower() for s in facts.skills}
         for clause in draft.claimMap:

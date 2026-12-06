@@ -85,7 +85,9 @@ class Settings:
             catalog_manifest_path=_resolve_path(
                 "UNQUEUED_CATALOG_MANIFEST", ROOT_DIR / "data" / "seed" / "catalog_manifest.json"
             ),
-            vectors_path=_resolve_path("UNQUEUED_VECTORS_PATH", ROOT_DIR / "data" / "catalog_vectors.npz"),
+            vectors_path=_resolve_path(
+                "UNQUEUED_VECTORS_PATH", ROOT_DIR / "data" / "catalog_vectors.npz"
+            ),
             model_cache_dir=_resolve_path("UNQUEUED_MODEL_CACHE_DIR", ROOT_DIR / ".models_cache"),
             rank_mode=rank_mode,
             allowed_origins=tuple(origins),

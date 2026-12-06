@@ -30,7 +30,9 @@ DEFAULT_OUTPUT = ROOT / "frontend" / "src" / "data" / "geo.generated.ts"
 Ring = list[tuple[float, float]]
 
 
-def _perpendicular_distance(pt: tuple[float, float], a: tuple[float, float], b: tuple[float, float]) -> float:
+def _perpendicular_distance(
+    pt: tuple[float, float], a: tuple[float, float], b: tuple[float, float]
+) -> float:
     (x, y), (x1, y1), (x2, y2) = pt, a, b
     dx, dy = x2 - x1, y2 - y1
     if dx == 0 and dy == 0:
@@ -142,11 +144,17 @@ export const LAND_MASK = {{
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     parser.add_argument("--source", type=Path, required=True)
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
-    parser.add_argument("--epsilon", type=float, default=0.06, help="Simplification tolerance (deg).")
-    parser.add_argument("--min-island-area", type=float, default=0.02, help="Smallest ring kept (deg²).")
+    parser.add_argument(
+        "--epsilon", type=float, default=0.06, help="Simplification tolerance (deg)."
+    )
+    parser.add_argument(
+        "--min-island-area", type=float, default=0.02, help="Smallest ring kept (deg²)."
+    )
     parser.add_argument("--step", type=float, default=1.0, help="Land mask resolution (deg).")
     args = parser.parse_args(argv)
 

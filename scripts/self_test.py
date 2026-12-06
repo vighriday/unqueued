@@ -28,7 +28,9 @@ def prepare_self_test_message(eml_path: Path, operator_mailbox: str):
     msg = BytesParser(policy=policy.default).parsebytes(raw)
     _, addr = parseaddr(operator_mailbox)
     if not addr or "@" not in addr or addr.endswith(".invalid"):
-        raise ValueError(f"Operator mailbox must be a valid owned address, got '{operator_mailbox}'.")
+        raise ValueError(
+            f"Operator mailbox must be a valid owned address, got '{operator_mailbox}'."
+        )
     if CR_LF_RE.search(addr):
         raise ValueError("Invalid characters in operator mailbox.")
 
@@ -102,7 +104,10 @@ def main(argv: list[str] | None = None) -> int:
     smtp_user = os.getenv("UNQUEUED_SELFTEST_SMTP_USER", addr).strip()
     smtp_pass = os.getenv("UNQUEUED_SELFTEST_SMTP_PASSWORD", "").strip()
     if not smtp_host or not smtp_pass:
-        print("Missing UNQUEUED_SELFTEST_SMTP_HOST or UNQUEUED_SELFTEST_SMTP_PASSWORD.", file=sys.stderr)
+        print(
+            "Missing UNQUEUED_SELFTEST_SMTP_HOST or UNQUEUED_SELFTEST_SMTP_PASSWORD.",
+            file=sys.stderr,
+        )
         return 1
 
     with smtplib.SMTP(smtp_host, smtp_port, timeout=15) as smtp:

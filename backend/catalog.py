@@ -138,7 +138,13 @@ class AffiliationRecord:
 
 # Metro groupings used for hub-level maps and filters; other cities are their own hub.
 HUB_BY_CITY = {"New Delhi": "Delhi NCR", "Gurugram": "Delhi NCR", "Noida": "Delhi NCR"}
-SIGNAL_PRIORITY = ("open_role", "hiring_signal", "product_launch", "funding_context", "no_open_roles")
+SIGNAL_PRIORITY = (
+    "open_role",
+    "hiring_signal",
+    "product_launch",
+    "funding_context",
+    "no_open_roles",
+)
 
 
 def hub_for_city(city: str) -> str:
@@ -199,8 +205,12 @@ class CatalogStore:
         try:
             conn = open_readonly_connection(self._settings.catalog_db_path)
             try:
-                c_row = conn.execute("SELECT COUNT(*) FROM companies WHERE active_status = 'active'").fetchone()
-                a_row = conn.execute("SELECT COUNT(*) FROM affiliations WHERE status = 'current'").fetchone()
+                c_row = conn.execute(
+                    "SELECT COUNT(*) FROM companies WHERE active_status = 'active'"
+                ).fetchone()
+                a_row = conn.execute(
+                    "SELECT COUNT(*) FROM affiliations WHERE status = 'current'"
+                ).fetchone()
                 return int(c_row[0]), int(a_row[0])
             finally:
                 conn.close()
@@ -216,7 +226,9 @@ class CatalogStore:
             ).fetchall()
             founders_cnt = int(conn.execute("SELECT COUNT(*) FROM founders").fetchone()[0])
             aff_cnt = int(
-                conn.execute("SELECT COUNT(*) FROM affiliations WHERE status = 'current'").fetchone()[0]
+                conn.execute(
+                    "SELECT COUNT(*) FROM affiliations WHERE status = 'current'"
+                ).fetchone()[0]
             )
             ev_rows = conn.execute(
                 "SELECT subject_type, subject_id, source_family, review_status FROM evidence"
@@ -533,7 +545,9 @@ class CatalogStore:
         for company_id, recs in by_company.items():
             head = recs[0]
             fresh = [s for s in head.signals if not s.isStale]
-            fresh.sort(key=lambda s: SIGNAL_PRIORITY.index(s.kind) if s.kind in SIGNAL_PRIORITY else 99)
+            fresh.sort(
+                key=lambda s: SIGNAL_PRIORITY.index(s.kind) if s.kind in SIGNAL_PRIORITY else 99
+            )
             families = sorted({fam for rec in recs for fam in rec.source_families})
             items.append(
                 CompanyListItem(
@@ -564,7 +578,9 @@ class CatalogStore:
         items.sort(key=lambda c: c.name.lower())
         return CatalogCompaniesResponse(catalogRelease=self.catalog_release(), companies=items)
 
-    def get_affiliation(self, affiliation_id: str, now: datetime | None = None) -> AffiliationRecord:
+    def get_affiliation(
+        self, affiliation_id: str, now: datetime | None = None
+    ) -> AffiliationRecord:
         for rec in self.list_active_affiliations(now=now):
             if rec.affiliation_id == affiliation_id:
                 return rec
