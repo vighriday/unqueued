@@ -17,7 +17,7 @@ export function FitMeter({ floor, upper, coverage, compact = false }: FitMeterPr
   return (
     <div className={`flex flex-col ${compact ? 'gap-unit-1' : 'gap-unit-1.5'}`} title={label}>
       <div className="flex items-baseline gap-unit-1.5">
-        <span className={`font-headline ${compact ? 'text-title-lg' : 'text-headline-md'} text-light-primary tabular-nums`}>{lo}</span>
+        <span className={`font-display ${compact ? 'text-[1.5rem]' : 'text-[1.875rem]'} leading-none text-light-primary tabular-nums`}>{lo}</span>
         <span className="font-mono text-mono-sm text-light-on-surface-variant">supported fit</span>
       </div>
       <div className="relative h-1.5 w-full min-w-[120px] rounded-full bg-light-surface-container overflow-hidden" role="img" aria-label={label}>
