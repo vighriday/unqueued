@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ConfirmDialog } from '../components/Drawer';
 import { PageHeader } from '../components/PageHeader';
 import { WorkspaceLayout } from '../components/WorkspaceLayout';
-import { toneClass } from '../lib/labels';
+import { rankModeLabel, toneClass } from '../lib/labels';
 import { useWorkspace } from '../state/workspaceContext';
 
 export function SettingsPage() {
@@ -25,12 +25,12 @@ export function SettingsPage() {
           description="Choose what this tab keeps, check what the ranking service is running, or erase the workspace."
         />
 
-        <section className="p-unit-6 rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-wrap justify-between items-start gap-unit-3">
+        <section className="p-unit-5 sm:p-unit-6 card-light rounded-md flex flex-wrap justify-between items-start gap-unit-3">
           <div className="min-w-0">
             <h2 className="font-title text-title-md">Ranking runtime</h2>
             <p className="font-body text-body-sm text-light-on-surface-variant break-words">
               {health
-                ? `Mode ${health.rankMode} · model ${health.modelVersion} · catalog ${health.catalogRelease}`
+                ? `Ranking ${rankModeLabel(health.rankMode).toLowerCase()} · model ${health.modelVersion} · catalog ${health.catalogRelease}`
                 : 'Checking the API…'}
             </p>
             {health && !health.semanticReady && (
@@ -44,7 +44,7 @@ export function SettingsPage() {
           </span>
         </section>
 
-        <section className="p-unit-6 rounded-md bg-light-surface-container-low border border-light-outline-variant flex items-start justify-between gap-unit-4">
+        <section className="p-unit-5 sm:p-unit-6 card-light rounded-md flex items-start justify-between gap-unit-4">
           <div>
             <label htmlFor={storageId} className="font-title text-title-md block cursor-pointer">
               Keep my own profile when this tab reloads
@@ -67,7 +67,7 @@ export function SettingsPage() {
           />
         </section>
 
-        <section className="p-unit-6 rounded-md bg-light-surface-container-low border border-error/40 flex flex-wrap items-center justify-between gap-unit-4">
+        <section className="p-unit-5 sm:p-unit-6 card-light rounded-md border-error/40 flex flex-wrap items-center justify-between gap-unit-4">
           <div className="min-w-0">
             <h2 className="font-title text-title-md">Reset this workspace</h2>
             <p className="font-body text-body-sm text-light-on-surface-variant">

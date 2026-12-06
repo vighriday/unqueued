@@ -107,7 +107,7 @@ function EventCard({
   const meta = OUTREACH_STATUS[event.status];
 
   return (
-    <li className="p-unit-5 rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-unit-3">
+    <li className="p-unit-5 card-light rounded-md flex flex-col gap-unit-3">
       <div className="flex flex-wrap items-start justify-between gap-unit-3">
         <div className="min-w-0">
           <h3 className="font-title text-title-md">
@@ -158,26 +158,26 @@ function EventCard({
           type="button"
           onClick={() => setShowHistory((v) => !v)}
           aria-expanded={showHistory}
-          className="font-label text-label-sm text-light-on-surface-variant hover:text-light-primary"
+          className="py-unit-1.5 font-label text-label-sm text-light-on-surface-variant hover:text-light-primary"
         >
           {showHistory ? 'Hide' : 'Show'} timeline ({event.history.length})
         </button>
-        <div className="flex flex-wrap gap-unit-3 font-label text-label-sm">
+        <div className="flex flex-wrap gap-x-unit-4 gap-y-unit-1 font-label text-label-sm">
           <button
             type="button"
             onClick={() => setShowSelfTest((v) => !v)}
             aria-expanded={showSelfTest}
-            className="text-light-primary hover:underline"
+            className="py-unit-1.5 text-light-primary hover:underline"
           >
             Send a test to myself
           </button>
-          <button type="button" onClick={onInspect} className="text-light-primary hover:underline">
+          <button type="button" onClick={onInspect} className="py-unit-1.5 text-light-primary hover:underline">
             Inspect email
           </button>
-          <button type="button" onClick={() => downloadText(event.emlFilename, event.mime, 'message/rfc822')} className="text-light-primary hover:underline">
+          <button type="button" onClick={() => downloadText(event.emlFilename, event.mime, 'message/rfc822')} className="py-unit-1.5 text-light-primary hover:underline">
             Download .eml
           </button>
-          <button type="button" onClick={onRemove} className="text-light-on-surface-variant hover:text-error">
+          <button type="button" onClick={onRemove} className="py-unit-1.5 text-light-on-surface-variant hover:text-error">
             Remove
           </button>
         </div>
@@ -260,7 +260,7 @@ export function OutreachPage() {
 
         <dl className="grid grid-cols-2 sm:grid-cols-4 gap-unit-3">
           {byStage.map((s) => (
-            <div key={s.id} className="p-unit-4 rounded-md bg-light-surface-container-low border border-light-outline-variant">
+            <div key={s.id} className="p-unit-4 card-light rounded-md">
               <dt className="font-mono text-mono-sm text-light-on-surface-variant">{s.label}</dt>
               <dd className="font-display text-[1.875rem] leading-none tabular-nums">{s.count}</dd>
             </div>
@@ -287,7 +287,7 @@ export function OutreachPage() {
         )}
 
         {outreachEvents.length === 0 ? (
-          <div className="p-unit-8 rounded-md bg-light-surface-container-low border border-light-outline-variant text-center flex flex-col items-center gap-unit-3">
+          <div className="p-unit-8 card-light rounded-md text-center flex flex-col items-center gap-unit-3">
             <h2 className="font-title text-title-lg">No captured test emails yet</h2>
             <p className="font-body text-body-sm text-light-on-surface-variant max-w-md">
               Review a draft and capture it as a test email. It appears here with its exact MIME, and you can track what happens

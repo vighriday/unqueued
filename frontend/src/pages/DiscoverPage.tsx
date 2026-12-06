@@ -51,7 +51,7 @@ function groupByCompany(results: MatchResultItem[]): CompanyGroup[] {
 
 function SkeletonCard() {
   return (
-    <div className="h-64 rounded-md bg-light-surface-container-low border border-light-outline-variant p-unit-6 flex flex-col gap-unit-3 animate-pulse" aria-hidden="true">
+    <div className="h-64 card-light rounded-md p-unit-5 sm:p-unit-6 flex flex-col gap-unit-3 animate-pulse" aria-hidden="true">
       <div className="h-5 w-1/2 rounded bg-light-surface-container" />
       <div className="h-4 w-1/3 rounded bg-light-surface-container" />
       <div className="h-3 w-full rounded bg-light-surface-container mt-unit-4" />
@@ -68,9 +68,11 @@ function MatchCard({ group, onExplain }: { group: CompanyGroup; onExplain: (m: M
   const starred = shortlist.includes(p.affiliationId);
   const hasDraft = Boolean(draftsByAff[p.affiliationId]);
   const whyFit = p.reasons.filter((r) => r !== p.whyNow);
+  // "Interest: finops" and "Domain: FinOps" read as the same shared ground; show it once.
+  const commonGround = [...new Map(p.commonGround.map((cg) => cg.replace(/^.*?: /, '')).map((label) => [label.toLowerCase(), label])).values()];
 
   return (
-    <article className="bg-light-surface-container-low border border-light-outline-variant rounded-md p-unit-5 sm:p-unit-6 flex flex-col gap-unit-4 hover:border-light-primary/50 transition-colors">
+    <article className="card-light rounded-md p-unit-5 sm:p-unit-6 flex flex-col gap-unit-4 hover:border-light-primary/50 transition-colors">
       <div className="flex flex-wrap justify-between gap-unit-4">
         <div className="min-w-0 flex gap-unit-3">
           <span className="font-mono text-mono-sm text-light-on-surface-variant pt-unit-1 tabular-nums" aria-label={`Rank ${group.rank}`}>
@@ -143,11 +145,11 @@ function MatchCard({ group, onExplain }: { group: CompanyGroup; onExplain: (m: M
         <div>
           <dt className="font-mono text-mono-sm text-light-primary mb-unit-1">COMMON GROUND</dt>
           <dd>
-            {p.commonGround.length > 0 ? (
+            {commonGround.length > 0 ? (
               <ul className="flex flex-wrap gap-unit-1.5">
-                {p.commonGround.map((cg) => (
+                {commonGround.map((cg) => (
                   <li key={cg} className="px-unit-2 py-unit-0.5 rounded-full bg-success-container/60 text-on-success-container font-mono text-mono-sm">
-                    {cg.replace(/^.*?: /, '')}
+                    {cg}
                   </li>
                 ))}
               </ul>
@@ -352,7 +354,7 @@ export function DiscoverPage() {
           </p>
         )}
 
-        <div className="bg-light-surface-container-low border border-light-outline-variant rounded-md p-unit-4 flex flex-col gap-unit-3">
+        <div className="card-light rounded-md p-unit-4 flex flex-col gap-unit-3">
           <div className="flex flex-wrap items-end gap-unit-3">
             <label className="flex-1 min-w-[200px] flex flex-col gap-unit-1">
               <span className="font-label text-label-sm text-light-on-surface-variant">Search results</span>
@@ -422,7 +424,7 @@ export function DiscoverPage() {
         </p>
 
         {profileEmpty && (
-          <div className="p-unit-8 rounded-md bg-light-surface-container-low border border-light-outline-variant text-center flex flex-col items-center gap-unit-3">
+          <div className="p-unit-8 card-light rounded-md text-center flex flex-col items-center gap-unit-3">
             <h2 className="font-title text-title-lg">Add a few facts to rank founders</h2>
             <p className="font-body text-body-sm text-light-on-surface-variant max-w-md">
               Confirm at least one skill or project from your CV, or try the sample candidate.
@@ -464,7 +466,7 @@ export function DiscoverPage() {
         )}
 
         {activeData && !profileEmpty && groups.length === 0 && (
-          <div className="p-unit-8 rounded-md bg-light-surface-container-low border border-light-outline-variant text-center flex flex-col items-center gap-unit-3">
+          <div className="p-unit-8 card-light rounded-md text-center flex flex-col items-center gap-unit-3">
             <h2 className="font-title text-title-lg">No founders match these filters</h2>
             <p className="font-body text-body-sm text-light-on-surface-variant max-w-md">
               Hard preferences and filters are never relaxed silently. Clear filters or loosen a hard preference in your profile.

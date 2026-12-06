@@ -106,13 +106,13 @@ export function EcosystemMapSection() {
             {loading && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-unit-3" aria-hidden="true">
                 {[0, 1, 2, 3].map((i) => (
-                  <div key={i} className="h-28 rounded-md bg-light-surface-container-low border border-light-outline-variant animate-pulse" />
+                  <div key={i} className="h-28 card-light rounded-md animate-pulse" />
                 ))}
               </div>
             )}
 
             {!loading && hubCompanies.length === 0 && (
-              <div className="p-unit-6 rounded-md bg-light-surface-container-low border border-light-outline-variant font-body text-body-sm text-light-on-surface-variant">
+              <div className="p-unit-5 sm:p-unit-6 card-light rounded-md font-body text-body-sm text-light-on-surface-variant">
                 {source === 'unavailable'
                   ? 'The catalog is unavailable right now. Start the local backend or reload to try again.'
                   : `No curated startups in ${hub.name} yet.`}
@@ -128,7 +128,7 @@ export function EcosystemMapSection() {
                   <li key={c.id} className="anim-stage-enter">
                     <Link
                       to={lead ? `/people/${lead.affiliationId}` : '/discover'}
-                      className="group h-full p-unit-4 rounded-md bg-light-surface-container-low border border-light-outline-variant hover:border-light-primary flex flex-col gap-unit-2 transition-colors duration-feedback"
+                      className="group h-full p-unit-4 card-light rounded-md hover:border-light-primary flex flex-col gap-unit-2 transition-colors duration-feedback"
                     >
                       <div className="flex items-start justify-between gap-unit-2">
                         <h3 className="font-title text-title-md text-light-on-surface group-hover:text-light-primary">{c.name}</h3>

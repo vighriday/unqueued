@@ -43,7 +43,7 @@ export function DraftsIndexPage() {
         />
 
         {drafts.length === 0 ? (
-          <div className="p-unit-8 rounded-md bg-light-surface-container-low border border-light-outline-variant text-center flex flex-col items-center gap-unit-3">
+          <div className="p-unit-8 card-light rounded-md text-center flex flex-col items-center gap-unit-3">
             <h2 className="font-title text-title-lg">No drafts yet</h2>
             <p className="font-body text-body-sm text-light-on-surface-variant max-w-md">
               Pick a founder in Discover and choose “Draft note”. Drafts are grounded in your confirmed facts and the
@@ -60,7 +60,7 @@ export function DraftsIndexPage() {
               const outdated = d.profileVersion !== profileVersion;
               const words = d.body.trim().split(/\s+/).filter(Boolean).length;
               return (
-                <li key={d.affiliationId} className="p-unit-5 rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-unit-3">
+                <li key={d.affiliationId} className="p-unit-5 card-light rounded-md flex flex-col gap-unit-3">
                   <div className="flex flex-wrap items-start justify-between gap-unit-2">
                     <div className="min-w-0">
                       <h2 className="font-title text-title-md">{d.founderName}</h2>

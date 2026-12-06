@@ -53,7 +53,7 @@ const MAILBOX_ROWS: Array<[keyof EmailEngineSummary['mailbox'], MailboxStatus]> 
   ['notTested', 'not_tested'],
 ];
 
-const CARD = 'p-unit-6 rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-unit-4';
+const CARD = 'p-unit-5 sm:p-unit-6 card-light rounded-md flex flex-col gap-unit-4';
 const INPUT = 'rounded px-unit-3 py-unit-1.5 bg-light-surface border border-light-outline-variant text-body-sm';
 
 /** How each founder's contact was found: where it came from, how sure we are, and how well the format guess did. */
@@ -183,7 +183,7 @@ function EmailEngineSection({ engine }: { engine: EmailEngineSummary }) {
 
 function NumberField({ label, note, value, min, step, onChange }: { label: string; note: string; value: number; min: number; step: number | 'any'; onChange: (n: number) => void }) {
   return (
-    <label className="flex flex-col gap-unit-1">
+    <label className="flex flex-col gap-unit-1 sm:row-span-3 sm:grid sm:grid-cols-1 sm:[grid-template-rows:subgrid]">
       <span className="font-label text-label-sm">{label}</span>
       <input type="number" min={min} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} className={INPUT} />
       <span className="font-mono text-mono-sm text-light-on-surface-variant">{note}</span>
@@ -236,7 +236,7 @@ function EngineCostPanel({ engine }: { engine: EmailEngineSummary }) {
         No paid service is used: the cost is research time plus a small always-on host. Every input is marked measured or assumption, and you
         can change them. A confirmed mailbox means the company’s mail server said it exists, not that a message was delivered.
       </p>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-unit-3">
+      <div className="grid grid-cols-1 sm:grid-cols-3 sm:grid-rows-[auto_auto_auto] gap-unit-3">
         <NumberField
           label="Research time (measured wall-clock, includes agent-assisted web research)"
           note={`measured: ${engine.manualMinutesTotal} min ÷ ${engine.attempted} founders`}
@@ -331,7 +331,7 @@ export function DataTransparencyPage() {
         </PageHeader>
 
         {err && <div className="p-unit-4 rounded bg-error-container/50 text-on-error-container text-body-sm" role="alert">{err}</div>}
-        {!stats && !err && <div className="h-40 rounded-md bg-light-surface-container-low border border-light-outline-variant animate-pulse" aria-busy="true" />}
+        {!stats && !err && <div className="h-40 card-light rounded-md animate-pulse" aria-busy="true" />}
 
         {stats && audit && (
           <>
@@ -346,7 +346,7 @@ export function DataTransparencyPage() {
                 { k: 'Cities', v: stats.diversityMetrics.distinctCities },
                 { k: 'Source families', v: stats.diversityMetrics.distinctSourceFamilies },
               ].map((t) => (
-                <div key={t.k} className="p-unit-5 rounded-md bg-light-surface-container-low border border-light-outline-variant">
+                <div key={t.k} className="p-unit-5 card-light rounded-md">
                   <dt className="font-mono text-mono-sm text-light-on-surface-variant">{t.k}</dt>
                   <dd className="font-display text-[1.875rem] leading-none tabular-nums">{t.v}</dd>
                 </div>
@@ -356,7 +356,7 @@ export function DataTransparencyPage() {
             {stats.emailEngine && <EmailEngineSection engine={stats.emailEngine} />}
 
             <section className="grid grid-cols-1 lg:grid-cols-12 gap-unit-6" aria-labelledby="audit-title">
-              <div className="lg:col-span-5 p-unit-6 rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-unit-4">
+              <div className="lg:col-span-5 p-unit-5 sm:p-unit-6 card-light rounded-md flex flex-col gap-unit-4">
                 <div className="flex items-center justify-between gap-unit-3">
                   <h2 id="audit-title" className="font-title text-title-lg">{engine ? 'Where the contact route came from' : 'Founder contact pilot'}</h2>
                   <span className={`px-unit-2 py-unit-0.5 rounded font-mono text-mono-sm ${audit.isMeasured ? toneClass('success') : toneClass('warning')}`}>
@@ -396,7 +396,7 @@ export function DataTransparencyPage() {
               {engine ? (
                 <EngineCostPanel engine={engine} />
               ) : (
-                <div className="lg:col-span-7 p-unit-6 rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-unit-4">
+                <div className="lg:col-span-7 p-unit-5 sm:p-unit-6 card-light rounded-md flex flex-col gap-unit-4">
                   <h2 className="font-title text-title-lg">Cost per 1,000 founders</h2>
                   <p className="font-body text-body-sm text-light-on-surface-variant">
                     No paid API is needed, so the cost is research time. Yield comes from the pilot above; time and rate are inputs you can
@@ -464,19 +464,19 @@ export function DataTransparencyPage() {
             </section>
 
             <section className="grid grid-cols-1 md:grid-cols-3 gap-unit-6">
-              <div className="p-unit-6 rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-unit-3">
+              <div className="p-unit-5 sm:p-unit-6 card-light rounded-md flex flex-col gap-unit-3">
                 <h2 className="font-title text-title-md">Cities</h2>
                 {Object.entries(stats.cities).map(([city, cnt]) => (
                   <Bar key={city} label={city} value={cnt} total={stats.counts.companies} />
                 ))}
               </div>
-              <div className="p-unit-6 rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-unit-3">
+              <div className="p-unit-5 sm:p-unit-6 card-light rounded-md flex flex-col gap-unit-3">
                 <h2 className="font-title text-title-md">Evidence sources</h2>
                 {Object.entries(stats.sourceFamilies).map(([sf, cnt]) => (
                   <Bar key={sf} label={SOURCE_FAMILY_LABEL[sf] ?? sf} value={cnt} total={stats.counts.reviewedEvidence} />
                 ))}
               </div>
-              <div className="p-unit-6 rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-unit-3">
+              <div className="p-unit-5 sm:p-unit-6 card-light rounded-md flex flex-col gap-unit-3">
                 <h2 className="font-title text-title-md">Sectors</h2>
                 {Object.entries(stats.sectors)
                   .slice(0, 8)
@@ -518,7 +518,7 @@ export function DataTransparencyPage() {
               </label>
             </div>
           </div>
-          <div className="overflow-x-auto rounded-md border border-light-outline-variant bg-light-surface-container-low">
+          <div className="overflow-x-auto card-light rounded-md">
             <table className="w-full text-left border-collapse min-w-[720px]">
               <caption className="sr-only">Curated startups with location, stage, founders, latest signal and how each was found</caption>
               <thead>

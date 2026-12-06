@@ -32,7 +32,7 @@ function Stepper({ step }: { step: Step }) {
   // `step` is the state reached; once approved, the capture step is the one in progress.
   const current = { verify: 0, approved: 2, captured: 3 }[step];
   return (
-    <ol className="flex flex-wrap items-center gap-unit-2 font-label text-label-md" aria-label="Review progress">
+    <ol className="flex flex-col items-start sm:flex-row sm:flex-wrap sm:items-center gap-unit-2 font-label text-label-md" aria-label="Review progress">
       {steps.map((s, i) => {
         const state = i < current ? 'done' : i === current ? 'current' : 'todo';
         return (
@@ -176,7 +176,7 @@ export function DraftReviewPage() {
   if (!draft) {
     return (
       <WorkspaceLayout breadcrumb="Workspace / Review" stagePill="Step 3 · Review">
-        <div className="p-unit-8 rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-unit-3 items-start">
+        <div className="p-unit-8 card-light rounded-md flex flex-col gap-unit-3 items-start">
           <p className="font-body text-body-md">There&apos;s no draft for this founder in this tab.</p>
           <Link to={`/drafts/${id || ''}`} className="px-unit-4 py-unit-2 rounded bg-light-primary text-light-on-primary font-label text-label-md">
             Open the studio
@@ -211,7 +211,7 @@ export function DraftReviewPage() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-unit-4">
-          <div className="p-unit-4 rounded bg-light-surface-container-low border border-light-outline-variant">
+          <div className="p-unit-4 card-light rounded-md">
             <span className="font-mono text-mono-sm text-light-on-surface-variant block">INTENDED RECIPIENT</span>
             <strong>
               {draft.founderName} · {draft.companyName}
@@ -230,7 +230,7 @@ export function DraftReviewPage() {
           </div>
         </div>
 
-        <section className="p-unit-5 sm:p-unit-6 rounded bg-light-surface-container-low border border-light-outline-variant">
+        <section className="p-unit-5 sm:p-unit-6 card-light rounded-md">
           <span className="font-mono text-mono-sm text-light-on-surface-variant block mb-unit-1">EXACT TEXT · REVISION {draft.revision}</span>
           <strong className="block mb-unit-3 font-title text-title-md">{draft.subject}</strong>
           <p className="font-body text-body-md whitespace-pre-line">{stripCitations(draft.body)}</p>

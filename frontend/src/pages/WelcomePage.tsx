@@ -34,7 +34,7 @@ export function WelcomePage() {
         />
 
         {hasWork && (
-          <div className="p-unit-5 rounded-md bg-light-surface-container-low border border-light-primary flex flex-wrap items-center justify-between gap-unit-3">
+          <div className="p-unit-5 card-light rounded-md border-light-primary flex flex-wrap items-center justify-between gap-unit-3">
             <div>
               <h2 className="font-title text-title-md">Continue where you left off</h2>
               <p className="font-body text-body-sm text-light-on-surface-variant">
@@ -62,7 +62,7 @@ export function WelcomePage() {
           <button
             type="button"
             onClick={() => (hasWork ? setPending('sample') : start('sample'))}
-            className="text-left p-unit-6 rounded-lg bg-light-surface-container-low border-2 border-light-primary hover:bg-light-surface-container/60 flex flex-col gap-unit-3 transition-colors"
+            className="text-left p-unit-5 sm:p-unit-6 card-light rounded-md border-light-primary ring-1 ring-light-primary hover:bg-light-surface-container/60 flex flex-col gap-unit-3 transition-colors"
           >
             <span className="px-unit-2.5 py-unit-0.5 self-start rounded-full bg-success-container text-on-success-container font-label text-label-sm">
               Fastest path · about a minute
@@ -77,7 +77,7 @@ export function WelcomePage() {
           <button
             type="button"
             onClick={() => (hasWork ? setPending('custom') : start('custom'))}
-            className="text-left p-unit-6 rounded-lg bg-light-surface-container-low border border-light-outline-variant hover:border-light-primary flex flex-col gap-unit-3 transition-colors"
+            className="text-left p-unit-5 sm:p-unit-6 card-light rounded-md hover:border-light-primary hover:bg-light-surface-container/60 flex flex-col gap-unit-3 transition-colors"
           >
             <span className="px-unit-2.5 py-unit-0.5 self-start rounded-full bg-light-surface-container font-label text-label-sm">
               Browser-only extraction

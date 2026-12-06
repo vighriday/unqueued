@@ -94,7 +94,7 @@ export function PersonDossierPage() {
         </div>
       )}
 
-      {!dossier && !error && <div className="h-80 rounded-md bg-light-surface-container-low border border-light-outline-variant animate-pulse" aria-busy="true" aria-label="Loading founder dossier" />}
+      {!dossier && !error && <div className="h-80 card-light rounded-md animate-pulse" aria-busy="true" aria-label="Loading founder dossier" />}
 
       {dossier && (
         <div className="flex flex-col gap-unit-6">
@@ -148,7 +148,7 @@ export function PersonDossierPage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-unit-6">
             <div className="lg:col-span-7 flex flex-col gap-unit-6">
-              <section className="bg-light-surface-container-low border border-light-outline-variant rounded-md p-unit-6 flex flex-col gap-unit-4">
+              <section className="card-light rounded-md p-unit-5 sm:p-unit-6 flex flex-col gap-unit-4">
                 <h2 className="font-title text-title-lg">Company</h2>
                 <p className="font-body text-body-md">{dossier.company.summary}</p>
                 <dl className="grid grid-cols-2 sm:grid-cols-3 gap-unit-3 font-body text-body-sm">
@@ -172,7 +172,7 @@ export function PersonDossierPage() {
                 </div>
               </section>
 
-              <section className="bg-light-surface-container-low border border-light-outline-variant rounded-md p-unit-6 flex flex-col gap-unit-4">
+              <section className="card-light rounded-md p-unit-5 sm:p-unit-6 flex flex-col gap-unit-4">
                 <h2 className="font-title text-title-lg">Founder background</h2>
                 <p className="font-body text-body-md">{dossier.background.summary}</p>
                 <dl className="flex flex-col gap-unit-3">
@@ -191,11 +191,11 @@ export function PersonDossierPage() {
                 </dl>
               </section>
 
-              <section className="bg-light-surface-container-low border border-light-outline-variant rounded-md p-unit-6 flex flex-col gap-unit-3">
+              <section className="card-light rounded-md p-unit-5 sm:p-unit-6 flex flex-col gap-unit-3">
                 <h2 className="font-title text-title-lg">Evidence trail ({trail.length})</h2>
                 <ul className="flex flex-col gap-unit-3">
                   {trail.map((ev) => (
-                    <li key={ev.id} className="p-unit-4 rounded bg-light-surface border border-light-outline-variant flex flex-col gap-unit-1">
+                    <li key={ev.id} className="p-unit-3 sm:p-unit-4 rounded bg-light-surface border border-light-outline-variant flex flex-col gap-unit-1">
                       <div className="flex flex-wrap items-center justify-between gap-unit-2 font-mono text-mono-sm">
                         <span className="text-light-primary">{PREDICATE_LABEL[ev.predicate] ?? ev.predicate}</span>
                         <span className={ev.isStale ? 'text-warning' : 'text-success'}>{ev.isStale ? 'Needs recheck' : 'Fresh'}</span>
@@ -218,7 +218,7 @@ export function PersonDossierPage() {
 
             <div className="lg:col-span-5 flex flex-col gap-unit-6">
               {overlap && (
-                <section className="bg-light-surface-container-low border border-light-outline-variant rounded-md p-unit-6 flex flex-col gap-unit-3">
+                <section className="card-light rounded-md p-unit-5 sm:p-unit-6 flex flex-col gap-unit-3">
                   <h2 className="font-title text-title-md">Your overlap</h2>
                   <div>
                     <h3 className="font-mono text-mono-sm text-light-on-surface-variant mb-unit-1.5">Skills in their stack</h3>
@@ -231,7 +231,7 @@ export function PersonDossierPage() {
                 </section>
               )}
 
-              <section className="bg-light-surface-container-low border border-light-outline-variant rounded-md p-unit-6 flex flex-col gap-unit-3">
+              <section className="card-light rounded-md p-unit-5 sm:p-unit-6 flex flex-col gap-unit-3">
                 <h2 className="font-title text-title-md">Signals ({dossier.signals.length})</h2>
                 {dossier.signals.length === 0 ? (
                   <p className="font-body text-body-sm text-light-on-surface-variant">No dated signals recorded.</p>
@@ -256,7 +256,7 @@ export function PersonDossierPage() {
                 )}
               </section>
 
-              <section className="bg-light-surface-container-low border border-light-outline-variant rounded-md p-unit-6 flex flex-col gap-unit-2">
+              <section className="card-light rounded-md p-unit-5 sm:p-unit-6 flex flex-col gap-unit-2">
                 <h2 className="font-title text-title-md">Contact route</h2>
                 {dossier.contact.tier ? (
                   <div className="self-start">
@@ -266,23 +266,23 @@ export function PersonDossierPage() {
                   <strong className="font-body text-body-md">{CONTACT_LABEL[dossier.contact.category].label}</strong>
                 )}
                 <p className="font-body text-body-sm text-light-on-surface-variant">{dossier.contact.guidance}</p>
-                <dl className="font-mono text-mono-sm text-light-on-surface-variant grid grid-cols-[auto_1fr] gap-x-unit-3 gap-y-unit-1">
+                <dl className="font-mono text-mono-sm text-light-on-surface-variant grid grid-cols-[auto_1fr] items-baseline gap-x-unit-4 gap-y-unit-1.5">
                   {dossier.contact.tier && (
                     <>
                       <dt>Company&apos;s published route</dt>
-                      <dd>{CONTACT_LABEL[dossier.contact.category].label}</dd>
+                      <dd className="font-body text-body-sm text-light-on-surface">{CONTACT_LABEL[dossier.contact.category].label}</dd>
                     </>
                   )}
                   {dossier.contact.mailbox && (
                     <>
                       <dt>Mailbox</dt>
-                      <dd>{MAILBOX_LABEL[dossier.contact.mailbox]}</dd>
+                      <dd className="font-body text-body-sm text-light-on-surface">{MAILBOX_LABEL[dossier.contact.mailbox]}</dd>
                     </>
                   )}
                   <dt>Domain mail</dt>
-                  <dd>{DNS_LABEL[dossier.contact.dnsStatus]}</dd>
+                  <dd className="font-body text-body-sm text-light-on-surface">{DNS_LABEL[dossier.contact.dnsStatus]}</dd>
                   <dt>Checked</dt>
-                  <dd>
+                  <dd className="font-body text-body-sm text-light-on-surface">
                     {formatDate(dossier.contact.checkedAt)}
                     {dossier.contact.isStale ? ' · due for recheck' : ''}
                   </dd>
@@ -312,7 +312,7 @@ export function PersonDossierPage() {
               </section>
 
               {discovery.length > 0 && (
-                <section className="bg-light-surface-container-low border border-light-outline-variant rounded-md p-unit-6 flex flex-col gap-unit-2">
+                <section className="card-light rounded-md p-unit-5 sm:p-unit-6 flex flex-col gap-unit-2">
                   <h2 className="font-title text-title-md">How we found {dossier.company.name}</h2>
                   {discovery.map((d) => (
                     <p key={d.id} className="font-body text-body-sm">

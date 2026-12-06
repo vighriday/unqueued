@@ -388,7 +388,7 @@ export function ProfilePage() {
           }
         />
 
-        <section aria-labelledby="readiness-title" className="p-unit-5 rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-unit-3">
+        <section aria-labelledby="readiness-title" className="p-unit-5 card-light rounded-md flex flex-col gap-unit-3">
           <div className="flex flex-wrap items-baseline justify-between gap-unit-2">
             <h2 id="readiness-title" className="font-title text-title-md">
               Evidence readiness
@@ -405,14 +405,16 @@ export function ProfilePage() {
           >
             <div className="h-full bg-light-primary transition-[width] duration-500" style={{ width: `${readinessPct}%` }} />
           </div>
-          <ul className="grid grid-cols-2 lg:grid-cols-4 gap-unit-2 font-body text-body-sm">
+          <ul className="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-4 gap-unit-2 font-body text-body-sm">
             {readiness.map((r) => (
-              <li key={r.label} className="flex items-center gap-unit-1.5">
+              <li key={r.label} className="flex items-baseline gap-unit-1.5">
                 <span aria-hidden className={r.done ? 'text-success' : 'text-light-outline'}>
                   {r.done ? '●' : '○'}
                 </span>
-                {r.label} <span className="font-mono text-mono-sm text-light-on-surface-variant">· {r.weight}</span>
-                <span className="sr-only">{r.done ? 'provided' : 'missing'}</span>
+                <span>
+                  {r.label} <span className="font-mono text-mono-sm text-light-on-surface-variant">· {r.weight}</span>
+                  <span className="sr-only">{r.done ? 'provided' : 'missing'}</span>
+                </span>
               </li>
             ))}
           </ul>
@@ -423,7 +425,7 @@ export function ProfilePage() {
         </section>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-unit-6">
-          <section className="lg:col-span-6 bg-light-surface-container-low border border-light-outline-variant rounded-md p-unit-6 flex flex-col gap-unit-4">
+          <section className="lg:col-span-6 card-light rounded-md p-unit-5 sm:p-unit-6 flex flex-col gap-unit-4">
             <h2 className="font-title text-title-md">Read your CV in this browser</h2>
             <div className="flex flex-col gap-unit-1">
               <label htmlFor={nameId} className="font-label text-label-sm">
@@ -462,7 +464,7 @@ export function ProfilePage() {
             </p>
           </section>
 
-          <section className="lg:col-span-6 bg-light-surface-container-low border border-light-outline-variant rounded-md p-unit-6 flex flex-col gap-unit-3">
+          <section className="lg:col-span-6 card-light rounded-md p-unit-5 sm:p-unit-6 flex flex-col gap-unit-3">
             <h2 className="font-title text-title-md">Or paste CV text</h2>
             <label htmlFor={pasteId} className="font-label text-label-sm text-light-on-surface-variant">
               Experience, project bullets or a skills line
@@ -526,7 +528,7 @@ export function ProfilePage() {
                     {items.map((item) => (
                       <li
                         key={item.id}
-                        className="bg-light-surface-container-low border border-warning/40 rounded-md px-unit-3 py-unit-2.5 flex items-start justify-between gap-unit-2"
+                        className="card-light border-warning/40 rounded-md px-unit-3 py-unit-2.5 flex items-start justify-between gap-unit-2"
                       >
                         <div className="min-w-0">
                           <p className={`${kind === 'project' ? 'font-title text-title-md' : 'font-label text-label-lg'} break-words`}>{item.label}</p>
@@ -567,7 +569,7 @@ export function ProfilePage() {
         )}
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-unit-6">
-          <section className="lg:col-span-5 bg-light-surface-container-low border border-light-outline-variant rounded-md p-unit-6 flex flex-col gap-unit-5">
+          <section className="lg:col-span-5 card-light rounded-md p-unit-5 sm:p-unit-6 flex flex-col gap-unit-5">
             <div className="flex flex-col gap-unit-3">
               <h2 className="font-title text-title-lg">Skills · 35%</h2>
               <TagEditor field="skills" listLabel="Confirmed skills" label="Add a skill" placeholder="e.g. Rust, FastAPI" />
@@ -583,7 +585,7 @@ export function ProfilePage() {
             </div>
           </section>
 
-          <section className="lg:col-span-7 bg-light-surface-container-low border border-light-outline-variant rounded-md p-unit-6 flex flex-col gap-unit-4">
+          <section className="lg:col-span-7 card-light rounded-md p-unit-5 sm:p-unit-6 flex flex-col gap-unit-4">
             <h2 className="font-title text-title-lg">
               Projects · 30% <span className="font-mono text-mono-sm text-light-on-surface-variant">({facts.projects.length}/{FACT_LIMITS.projects})</span>
             </h2>
@@ -634,7 +636,7 @@ export function ProfilePage() {
           </section>
         </div>
 
-        <section className="bg-light-surface-container-low border border-light-outline-variant rounded-md p-unit-6 flex flex-col gap-unit-4">
+        <section className="card-light rounded-md p-unit-5 sm:p-unit-6 flex flex-col gap-unit-4">
           <div>
             <h2 className="font-title text-title-lg">Preferences · 15%</h2>
             <p className="font-body text-body-sm text-light-on-surface-variant">

@@ -178,7 +178,7 @@ export function DraftStudioPage() {
           }
         />
 
-        <div className="flex flex-wrap gap-unit-2" role="radiogroup" aria-label="Outreach angle">
+        <div className="grid grid-cols-1 sm:flex sm:flex-wrap gap-unit-2" role="radiogroup" aria-label="Outreach angle">
           {ANGLES.map((a) => {
             const active = existing?.angle === a.value;
             return (
@@ -216,13 +216,13 @@ export function DraftStudioPage() {
         )}
 
         {!existing && !error && (
-          <div className="h-72 rounded-md bg-light-surface-container-low border border-light-outline-variant animate-pulse" aria-busy="true" aria-label="Generating draft" />
+          <div className="h-72 card-light rounded-md animate-pulse" aria-busy="true" aria-label="Generating draft" />
         )}
 
         {existing && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-unit-6">
             <div
-              className="lg:col-span-7 bg-light-surface-container-low border border-light-outline-variant rounded-md p-unit-5 sm:p-unit-6 flex flex-col gap-unit-4"
+              className="lg:col-span-7 lg:self-start card-light rounded-md p-unit-5 sm:p-unit-6 flex flex-col gap-unit-4"
               onKeyDown={(e) => {
                 if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
                   e.preventDefault();
@@ -273,7 +273,7 @@ export function DraftStudioPage() {
             </div>
 
             <aside className="lg:col-span-5 flex flex-col gap-unit-4 self-start lg:sticky lg:top-unit-20">
-              <section className="bg-light-surface-container-low border border-light-outline-variant rounded-md p-unit-5 flex flex-col gap-unit-3">
+              <section className="card-light rounded-md p-unit-5 flex flex-col gap-unit-3">
                 <h2 className="font-title text-title-md">Claim meter</h2>
                 <div className="flex flex-wrap gap-unit-2 font-mono text-mono-sm" aria-live="polite">
                   <span className="px-unit-2 py-unit-0.5 rounded bg-success-container text-on-success-container">{diff.supported} grounded</span>
@@ -292,7 +292,7 @@ export function DraftStudioPage() {
                 )}
               </section>
 
-              <section className="bg-light-surface-container-low border border-light-outline-variant rounded-md p-unit-5 flex flex-col gap-unit-3">
+              <section className="card-light rounded-md p-unit-5 flex flex-col gap-unit-3">
                 <h2 className="font-title text-title-md">Where each sentence comes from</h2>
                 <ol className="flex flex-col gap-unit-3">
                   {existing.generatedClaimMap.map((cl) => (
