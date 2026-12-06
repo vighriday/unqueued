@@ -211,10 +211,28 @@ def test_crawl_respects_robots_and_skips_errors():
     assert len(urls) == len(CRAWL_PATHS) - 1
 
 
-def test_crawl_allows_everything_when_robots_unavailable():
-    fake = _fake_fetch({"https://acme.in/robots.txt": (503, "text/html", "Disallow: /")})
-    _, urls = crawl("acme.in", fetch=fake)
+@pytest.mark.parametrize("status", [500, 503, 0])
+def test_crawl_fetches_nothing_when_robots_errors_or_unreachable(status):
+    fake = _fake_fetch(
+        {
+            "https://acme.in/robots.txt": (status, "", ""),
+            "https://acme.in/": (200, "text/html", "hi@acme.in"),
+        }
+    )
+    assert crawl("acme.in", fetch=fake) == ([], [])
+    assert fake.calls == ["https://acme.in/robots.txt"]
+
+
+def test_crawl_allows_everything_when_robots_is_404():
+    fake = _fake_fetch(
+        {
+            "https://acme.in/robots.txt": (404, "text/html", "Disallow: /"),
+            "https://acme.in/": (200, "text/html", "hi@acme.in"),
+        }
+    )
+    finds, urls = crawl("acme.in", fetch=fake)
     assert urls == [f"https://acme.in{p}" for p in CRAWL_PATHS]
+    assert _addresses(finds) == ["hi@acme.in"]
 
 
 def test_crawl_dedupes_across_pages_and_reads_plain_text_pages():

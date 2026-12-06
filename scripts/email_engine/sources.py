@@ -185,12 +185,17 @@ def _dns_resolve(name: str, rtype: str) -> list[str]:
 
 
 def crawl(domain: str, fetch: Fetch | None = None) -> tuple[list[Found], list[str]]:
-    """Fetch the fixed page list (robots.txt obeyed); returns (finds, URLs requested)."""
+    """Fetch the fixed page list, robots.txt obeyed (none if it errors); returns (finds, URLs requested)."""
     fetch = fetch or http_get
     base = f"https://{domain}"
-    robots = RobotFileParser()
     status, _, body = fetch(f"{base}/robots.txt")
-    robots.parse(body.splitlines() if status == 200 else [])  # no robots.txt -> allow all
+    # RFC 9309: robots.txt unreachable (status 0) or erroring (5xx) -> assume disallow
+    if status == 0 or status >= 500:
+        return [], []
+    # shortcut: urllib.robotparser ignores wildcard (*, $) rules and Crawl-delay; upgrade to a
+    # full RFC 9309 parser if crawling beyond the catalog
+    robots = RobotFileParser()
+    robots.parse(body.splitlines() if status == 200 else [])  # 4xx (e.g. 404) -> allow all
     finds: list[Found] = []
     urls: list[str] = []
     for path in CRAWL_PATHS:
