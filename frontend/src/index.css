@@ -49,6 +49,20 @@
       0 12px 32px -14px rgba(0, 0, 0, 0.65);
   }
 
+  /* The same frosted chrome on the ivory workspace: blur, hairline edge, lit from above. */
+  .material-glass-light {
+    background: rgba(255, 255, 255, 0.72);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    backdrop-filter: blur(16px) saturate(150%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .material-glass-light {
+      background: #ffffff;
+    }
+  }
+
   .btn-glow {
     box-shadow:
       0 0 0 1px rgba(184, 244, 209, 0.5),
@@ -200,6 +214,13 @@
 
 .anim-drawer-in {
   animation: drawerIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Keep focused items clear of the workspace's sticky top bar (sticky from lg up). */
+@media (min-width: 1024px) {
+  html:has(#workspace-nav) {
+    scroll-padding-top: 4.5rem;
+  }
 }
 
 .skip-link {
