@@ -17,7 +17,7 @@ const emailEngine = {
   found: 11,
   waterfall: [
     { stage: 'published_site', label: 'Published on the company’s website', resolved: 3 },
-    { stage: 'format_verified', label: 'Format inferred, mailbox confirmed', resolved: 8 },
+    { stage: 'format_verified', label: 'Mailbox confirmed by the company’s mail server', resolved: 8 },
     { stage: 'prior_guess', label: 'Pattern guess from other companies', resolved: 25 },
     { stage: 'none', label: 'Nothing usable', resolved: 4 },
   ],
@@ -140,7 +140,7 @@ describe('DataTransparencyPage email engine section', () => {
     const stages = within(screen.getByRole('list', { name: 'Where each founder’s route was first found' })).getAllByRole('listitem');
     expect(stages.map((li) => li.textContent)).toEqual([
       'Published on the company’s website3',
-      'Format inferred, mailbox confirmed8',
+      'Mailbox confirmed by the company’s mail server8',
       'Pattern guess from other companies25',
       'Nothing usable4',
     ]);

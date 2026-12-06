@@ -37,7 +37,7 @@ _LABELS: dict[str, str] = {
     "soa": "Listed as the contact in the company's domain (DNS) records",
     "researcher_note": "Found by researching public pages",
     "format_evidence": "Address format learned from {n} other address(es) at this company",
-    "format_prior": "Address pattern common at other Indian startups",
+    "format_prior": "Common address pattern (not learned from this company)",
     "mailbox_accepted": "The company's mail server confirmed this mailbox exists",
     "mailbox_rejected": "The company's mail server said this mailbox does not exist",
     "catch_all": "This server accepts every address, so the mailbox can't be confirmed",

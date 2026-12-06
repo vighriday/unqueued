@@ -45,7 +45,7 @@ def test_prior_accepted_on_a_real_server_is_verified():
     assert (d.tier, d.category) == ("verified", "unresolved")
     assert "format_evidence" not in kinds(d)  # a prior is never evidence
     assert kinds(d) == ["format_prior", "mailbox_accepted"]  # but the trail says it was a guess
-    assert d.receipts[0].label == "Address pattern common at other Indian startups"
+    assert d.receipts[0].label == "Common address pattern (not learned from this company)"
 
 
 def test_accepted_candidate_beats_published_but_unconfirmed_address():

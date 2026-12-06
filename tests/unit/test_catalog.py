@@ -251,6 +251,47 @@ def test_tier_mailbox_and_receipts_reach_the_dossier(engine_catalog: EngineCatal
     )
 
 
+def test_a_likely_route_lifted_by_a_prior_is_not_described_as_learned_here(
+    engine_catalog: EngineCatalog,
+) -> None:
+    def receipt(kind: str, label: str) -> dict[str, str]:
+        return {"kind": kind, "label": label, "observedAt": "2026-12-05T16:20:00Z"}
+
+    learned = [
+        receipt(
+            "format_evidence", "Address format learned from 2 other address(es) at this company"
+        ),
+        receipt(
+            "catch_all", "This server accepts every address, so the mailbox can't be confirmed"
+        ),
+    ]
+    prior = [
+        receipt("format_prior", "Common address pattern (not learned from this company)"),
+        receipt(
+            "catch_all", "This server accepts every address, so the mailbox can't be confirmed"
+        ),
+        receipt("avatar", "A public profile picture is registered to this address"),
+    ]
+    for receipts, guidance in (
+        (learned, CONTACT_GUIDANCE["likely"]),
+        (
+            prior,
+            "A common address pattern, backed by a public profile picture; "
+            "the mailbox couldn't be confirmed.",
+        ),
+    ):
+        _set_contact_value(
+            engine_catalog.settings,
+            engine_catalog.verified,
+            tier="likely",
+            mailbox="catch_all",
+            receipts=receipts,
+        )
+        store = CatalogStore(engine_catalog.settings)
+        contact = store.get_person_dossier(engine_catalog.verified).contact
+        assert contact.tier == "likely" and contact.guidance == guidance
+
+
 def test_contact_rows_without_a_tier_still_load(engine_catalog: EngineCatalog) -> None:
     store = CatalogStore(engine_catalog.settings)
     contact = store.get_person_dossier(engine_catalog.legacy).contact
@@ -375,6 +416,9 @@ def test_the_baseline_reaches_the_engine_summary(engine_catalog: EngineCatalog) 
     _set_manifest_engine(engine_catalog.settings, lambda e: e.pop("baseline"))
     engine = CatalogStore(engine_catalog.settings).get_stats().emailEngine
     assert engine is not None and engine.baseline is None  # an older manifest has none
+    _set_manifest_engine(engine_catalog.settings, lambda e: e.update(baseline=None))
+    engine = CatalogStore(engine_catalog.settings).get_stats().emailEngine
+    assert engine is not None and engine.baseline is None  # an explicit null is the same
 
 
 def _set_contact_value(settings: Settings, affiliation_id: str, **changes: object) -> None:

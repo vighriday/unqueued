@@ -170,6 +170,8 @@ CONTACT_GUIDANCE = {
     "verified": "The company's mail server confirmed this mailbox exists. The address is kept private; test emails go to a capture sink.",
     "published": "The founder or company published this address. It is kept private; test emails go to a capture sink.",
     "likely": "Address format learned from this company's own addresses; the mailbox couldn't be confirmed.",
+    # A likely row lifted from a common pattern by an avatar (receipt format_prior): see list_active_affiliations.
+    "likely_prior": "A common address pattern, backed by a public profile picture; the mailbox couldn't be confirmed.",
     "guess": "Best guess from formats common at other startups; unconfirmed.",
     "shared": "Only a shared company inbox was found.",
     "none": "No usable route found in public sources.",
@@ -557,7 +559,11 @@ class CatalogStore:
                 dnsStatus=dns_st,  # type: ignore[arg-type]
                 checkedAt=checked_at,
                 isStale=c_stale,
-                guidance=CONTACT_GUIDANCE[tier or cat],
+                guidance=CONTACT_GUIDANCE[
+                    "likely_prior"
+                    if tier == "likely" and any(r.kind == "format_prior" for r in receipts)
+                    else tier or cat
+                ],
                 tier=tier,
                 mailbox=mailbox,
                 receipts=receipts,

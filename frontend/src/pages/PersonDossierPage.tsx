@@ -263,7 +263,7 @@ export function PersonDossierPage() {
                 <dl className="font-mono text-mono-sm text-light-on-surface-variant grid grid-cols-[auto_1fr] gap-x-unit-3 gap-y-unit-1">
                   {dossier.contact.tier && (
                     <>
-                      <dt>Source</dt>
+                      <dt>Company&apos;s published route</dt>
                       <dd>{CONTACT_LABEL[dossier.contact.category].label}</dd>
                     </>
                   )}

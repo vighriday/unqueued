@@ -70,7 +70,7 @@ STAGES = (  # first stage that produced the final tier's evidence
     ("published_site", "Published on the company's website"),
     ("published_dns", "Listed in the company's DNS records"),
     ("researcher_note", "Found by researching public pages"),
-    ("format_verified", "Format inferred, mailbox confirmed"),
+    ("format_verified", "Mailbox confirmed by the company's mail server"),
     ("format_likely", "Format inferred from this company's addresses"),
     ("avatar_likely", "Pattern guess backed by a public profile picture"),
     ("prior_guess", "Pattern guess from other companies"),

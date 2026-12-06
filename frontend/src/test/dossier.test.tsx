@@ -103,7 +103,7 @@ describe('PersonDossierPage contact card', () => {
     expect(await screen.findByText('Mailbox confirmed')).toBeInTheDocument();
     expect(screen.getByText('Mailbox').nextElementSibling).toHaveTextContent("The company's mail server confirmed this mailbox exists");
     // the attribution axis sits beside the tier: where the route came from, not how sure we are
-    expect(screen.getByText('Source').nextElementSibling).toHaveTextContent('Shared team route');
+    expect(screen.getByText("Company's published route").nextElementSibling).toHaveTextContent('Shared team route');
 
     const trail = screen.getByRole('list', { name: 'How this route was found and checked' });
     const steps = within(trail).getAllByRole('listitem');
@@ -126,7 +126,7 @@ describe('PersonDossierPage contact card', () => {
       tier: 'guess',
       mailbox: 'catch_all',
       receipts: [
-        { kind: 'format_prior', label: 'Address pattern common at other Indian startups', observedAt: '2026-12-06T13:42:43Z' },
+        { kind: 'format_prior', label: 'Common address pattern (not learned from this company)', observedAt: '2026-12-06T13:42:43Z' },
         { kind: 'catch_all', label: 'This server accepts every address, so the mailbox can’t be confirmed', observedAt: '2026-12-06T13:42:43Z' },
       ],
     };
@@ -134,9 +134,9 @@ describe('PersonDossierPage contact card', () => {
     renderAt('/people/aff_acme_riya_rao', [['/people/:id', <PersonDossierPage />]]);
 
     expect(await screen.findByText('Best guess')).toBeInTheDocument();
-    expect(screen.getByText('Source').nextElementSibling).toHaveTextContent('No public route');
+    expect(screen.getByText("Company's published route").nextElementSibling).toHaveTextContent('No public route');
     const steps = within(screen.getByRole('list', { name: 'How this route was found and checked' })).getAllByRole('listitem');
-    expect(steps[0]).toHaveTextContent('Address pattern common at other Indian startups');
+    expect(steps[0]).toHaveTextContent('Common address pattern (not learned from this company)');
     expect(document.body.textContent).not.toContain('@');
   });
 
@@ -146,7 +146,7 @@ describe('PersonDossierPage contact card', () => {
     renderAt('/people/aff_acme_riya_rao', [['/people/:id', <PersonDossierPage />]]);
 
     expect(await screen.findByText('Shared team route')).toBeInTheDocument();
-    expect(screen.queryByText('Source')).not.toBeInTheDocument(); // the label already is the source
+    expect(screen.queryByText("Company's published route")).not.toBeInTheDocument(); // the label already is the source
     expect(screen.queryByRole('list', { name: 'How this route was found and checked' })).not.toBeInTheDocument();
   });
 });

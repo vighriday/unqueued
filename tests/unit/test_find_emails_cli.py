@@ -632,6 +632,8 @@ def test_stage_names_what_lifted_a_likely_founder():
     assert find_emails._stage(likely("format_prior", "catch_all", "avatar"), []) == "avatar_likely"
     labels = dict(find_emails.STAGES)
     assert labels["avatar_likely"] == "Pattern guess backed by a public profile picture"
+    # a prior-pattern guess can reach this stage too, so it claims only what the server said
+    assert labels["format_verified"] == "Mailbox confirmed by the company's mail server"
     assert labels["researcher_note"] == "Found by researching public pages"
     order = [s for s, _ in find_emails.STAGES]
     assert order.index("format_likely") < order.index("avatar_likely") < order.index("prior_guess")
