@@ -149,6 +149,22 @@ def parse_soa_rname(rname: str, domain: str) -> Found | None:
 _last_hit: dict[str, float] = {}  # host -> monotonic time of the last request (1 req/s per host)
 
 
+class _SameSiteRedirects(urllib.request.HTTPRedirectHandler):
+    """Follow a redirect only to the first request's host or one of its subdomains.
+
+    robots.txt was read for that host alone, and /careers -> an ATS or LinkedIn would otherwise be
+    fetched unchecked and its finds labelled as the company's own site (LinkedIn is excluded).
+    """
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not _at_domain(urlsplit(newurl).hostname or "", req.origin_req_host):
+            raise urllib.error.URLError("off-site redirect refused")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+_OPENER = urllib.request.build_opener(_SameSiteRedirects)
+
+
 def http_get(url: str, sleep: Callable[[float], None] = time.sleep) -> tuple[int, str, str]:
     """Default fetcher: UA, 10 s timeout, 1 MB cap, 1 req/s per host. Status 0 = failed/oversize."""
     host = urlsplit(url).netloc
@@ -158,7 +174,7 @@ def http_get(url: str, sleep: Callable[[float], None] = time.sleep) -> tuple[int
     _last_hit[host] = time.monotonic()
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     try:
-        with urllib.request.urlopen(req, timeout=_TIMEOUT_S) as resp:
+        with _OPENER.open(req, timeout=_TIMEOUT_S) as resp:
             body = resp.read(_MAX_BYTES + 1)
             if len(body) > _MAX_BYTES:
                 return 0, "", ""

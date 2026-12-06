@@ -11,7 +11,6 @@ import contextlib
 import re
 import secrets
 import smtplib
-import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Literal, Protocol
@@ -156,23 +155,3 @@ def check_domain(
         with contextlib.suppress(Exception):  # the session is over either way
             smtp.quit()
     return check
-
-
-def calibrate(
-    positive_address: str,
-    catch_all_domain: str,
-    smtp_factory: Callable[[str], SMTPLike] | None = None,
-    mx_lookup: Callable[[str], list[str]] | None = None,
-    sleep: Callable[[float], None] = time.sleep,
-) -> dict[str, MailboxResult]:
-    """Controlled checks: a known-real address, a made-up one at its domain, a made-up one at a catch-all."""
-    domain = positive_address.rpartition("@")[2]
-    negative, ambiguous = _probe(domain), _probe(catch_all_domain)
-    seen = check_domain(domain, [positive_address, negative], smtp_factory, mx_lookup)
-    sleep(MIN_GAP_S)  # a second session: keep the gap between domains
-    catch = check_domain(catch_all_domain, [ambiguous], smtp_factory, mx_lookup)
-    return {
-        "positive": seen.results[positive_address],
-        "negative": seen.results[negative],
-        "ambiguous": catch.results[ambiguous],
-    }

@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 from scripts.email_engine import verify
-from scripts.email_engine.verify import calibrate, check_domain, classify_provider
+from scripts.email_engine.verify import check_domain, classify_provider
 
 D = "acme.in"
 GOOGLE_MX = ["aspmx.l.google.com"]
@@ -317,51 +317,3 @@ def test_non_positive_cap_opens_no_session(cap):
         D, ["a@acme.in"], smtp_factory=factory, mx_lookup=lambda d: GOOGLE_MX, max_rcpt=cap
     )
     assert r.results == {"a@acme.in": "not_tested"} and r.catch_all is None
-
-
-def test_calibrate_positive_negative_ambiguous():
-    fakes = {
-        "mx.acme.in": FakeSMTP(codes={"info@acme.in": OK}),
-        "mx.catchall.example": FakeSMTP(default=OK),
-    }
-    mx = {"acme.in": ["mx.acme.in"], "catchall.example": ["mx.catchall.example"]}
-    out = calibrate(
-        "info@acme.in",
-        "catchall.example",
-        smtp_factory=lambda host: fakes[host],
-        mx_lookup=lambda d: mx[d],
-        sleep=lambda s: None,
-    )
-    assert out == {"positive": "accepted", "negative": "rejected", "ambiguous": "catch_all"}
-    # the negative probe is a random local part at the positive address's own domain
-    probed = fakes["mx.acme.in"].rcpt_addrs
-    assert probed[2].endswith("@acme.in") and probed[2] != "info@acme.in"
-    assert fakes["mx.catchall.example"].rcpt_count == 1
-    assert all("data" not in f.calls for f in fakes.values())
-
-
-def test_calibrate_waits_the_throttle_gap_between_its_two_sessions():
-    events: list[str] = []
-    fakes = {
-        "mx.acme.in": FakeSMTP(codes={"info@acme.in": OK}),
-        "mx.catchall.example": FakeSMTP(default=OK),
-    }
-    mx = {"acme.in": ["mx.acme.in"], "catchall.example": ["mx.catchall.example"]}
-
-    def factory(host):
-        events.append(f"connect {host}")
-        return fakes[host]
-
-    calibrate(
-        "info@acme.in",
-        "catchall.example",
-        smtp_factory=factory,
-        mx_lookup=lambda d: mx[d],
-        sleep=lambda s: events.append(f"sleep {s}"),
-    )
-    assert events == [
-        "connect mx.acme.in",
-        f"sleep {verify.MIN_GAP_S}",
-        "connect mx.catchall.example",
-    ]
-    assert verify.MIN_GAP_S == 3.0

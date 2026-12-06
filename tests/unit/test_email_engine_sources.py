@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import urllib.error
+import urllib.request
 from email.message import Message
 
 import pytest
@@ -314,7 +315,7 @@ def stub_urlopen(monkeypatch):
             raise result
         return result
 
-    monkeypatch.setattr(sources.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(sources._OPENER, "open", fake_urlopen)
     monkeypatch.setattr(sources, "_last_hit", {})
     return calls, state
 
@@ -357,3 +358,56 @@ def test_http_get_throttles_per_host(stub_urlopen):
     assert len(slept) == 1 and 0.9 < slept[0] <= 1.0
     http_get("https://other.example/", sleep=slept.append)
     assert len(slept) == 1  # a different host has its own clock
+
+
+def _redirect(origin: str, target: str):
+    req = urllib.request.Request(origin)
+    handler = sources._SameSiteRedirects()
+    args = (req, None, 302, "Found", Message(), target)
+    return handler.redirect_request(*args)
+
+
+@pytest.mark.parametrize(
+    "target", ["https://www.acme.in/careers", "https://jobs.acme.in/x", "https://ACME.in/a"]
+)
+def test_redirect_to_the_same_site_is_followed(target):
+    assert _redirect("https://acme.in/careers", target).full_url.lower() == target.lower()
+
+
+@pytest.mark.parametrize(
+    "target",
+    [
+        "https://jobs.lever.co/acme",
+        "https://www.linkedin.com/company/acme",
+        "https://acme.in.evil.example/",
+        "https://notacme.in/",
+    ],
+)
+def test_redirect_off_site_is_refused(target):
+    with pytest.raises(urllib.error.URLError):
+        _redirect("https://acme.in/careers", target)
+
+
+def test_a_chain_is_judged_against_the_first_host_not_the_latest():
+    first = urllib.request.Request("https://acme.in/a")
+    hop = sources._SameSiteRedirects().redirect_request(
+        first, None, 301, "Moved", Message(), "https://www.acme.in/a"
+    )
+    with pytest.raises(urllib.error.URLError):  # www.acme.in -> elsewhere is still off-site
+        sources._SameSiteRedirects().redirect_request(
+            hop, None, 301, "Moved", Message(), "https://other.example/a"
+        )
+    back = sources._SameSiteRedirects().redirect_request(
+        hop, None, 301, "Moved", Message(), "https://acme.in/b"
+    )
+    assert back.full_url == "https://acme.in/b"
+
+
+def test_http_get_reports_a_refused_redirect_as_status_zero(stub_urlopen):
+    _, state = stub_urlopen
+    state["result"] = urllib.error.URLError("off-site redirect refused")
+    assert http_get("https://acme.in/careers", sleep=lambda s: None) == (0, "", "")
+
+
+def test_the_opener_really_carries_the_handler():
+    assert any(isinstance(h, sources._SameSiteRedirects) for h in sources._OPENER.handlers)
