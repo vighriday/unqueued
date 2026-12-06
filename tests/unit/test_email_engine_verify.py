@@ -130,7 +130,16 @@ def test_rejected_and_accepted():
         ((550, b"5.1.1 no such user"), "rejected"),
         ((551, b"5.1.6 mailbox has moved"), "rejected"),
         ((553, b"5.1.3 bad address syntax"), "rejected"),
+        ((553, b"5.1.3 The recipient address is not a valid RFC-5321 address"), "rejected"),
+        (
+            (550, b"5.1.1 The email account that you tried to reach does not exist."),
+            "rejected",
+        ),
         ((550, b"5.7.1 Service unavailable; client blocked using Spamhaus"), "blocked"),
+        # a 5.1.x lookalike inside a policy block (client IP echo, doc reference) is no proof
+        ((550, b"5.7.1 Client host [49.15.1.7] blocked using Spamhaus"), "blocked"),
+        ((550, b"5.7.1 Blocked, see https://help.example/5.1.1"), "blocked"),
+        ((550, b"Mailbox unavailable 5.1.1"), "blocked"),
         ((550, b"relay denied"), "blocked"),  # a bare 550 without 5.1.x is not proof of absence
         ((554, b"5.1.1 transaction failed"), "blocked"),
         ((450, b"4.2.0 greylisted, try again later"), "blocked"),
@@ -273,6 +282,43 @@ def test_default_mx_lookup_orders_by_preference(monkeypatch):
     assert verify._mx_lookup(D) == []
 
 
+def test_stray_addresses_are_never_sent_to_this_mx():
+    fake = FakeSMTP(codes={"a@acme.in": OK, "b@ACME.in": OK})
+    r = check_domain(
+        "Acme.IN",
+        ["stray@other.in", "a@acme.in", "nodomain", "b@ACME.in"],
+        smtp_factory=lambda host: fake,
+        mx_lookup=lambda d: GOOGLE_MX,
+        max_rcpt=3,  # probe + 2: strays must not eat the budget
+    )
+    assert fake.rcpt_addrs[1:] == ["a@acme.in", "b@ACME.in"]
+    assert r.results == {
+        "stray@other.in": "not_tested",
+        "a@acme.in": "accepted",
+        "nodomain": "not_tested",
+        "b@ACME.in": "accepted",
+    }
+
+
+def test_strays_stay_not_tested_on_catch_all_and_on_a_blocked_session():
+    for fake in (FakeSMTP(default=OK), FakeSMTP(mail_reply=(554, b"5.7.1 no"))):
+        r = run(fake, ["stray@other.in", "a@acme.in"])
+        assert r.results["stray@other.in"] == "not_tested"
+        assert r.results["a@acme.in"] in ("catch_all", "blocked")
+        assert all(not a.startswith("stray") for a in fake.rcpt_addrs)
+
+
+@pytest.mark.parametrize("cap", [0, -1])
+def test_non_positive_cap_opens_no_session(cap):
+    def factory(host):
+        raise AssertionError("must not connect when max_rcpt <= 0")
+
+    r = check_domain(
+        D, ["a@acme.in"], smtp_factory=factory, mx_lookup=lambda d: GOOGLE_MX, max_rcpt=cap
+    )
+    assert r.results == {"a@acme.in": "not_tested"} and r.catch_all is None
+
+
 def test_calibrate_positive_negative_ambiguous():
     fakes = {
         "mx.acme.in": FakeSMTP(codes={"info@acme.in": OK}),
@@ -284,6 +330,7 @@ def test_calibrate_positive_negative_ambiguous():
         "catchall.example",
         smtp_factory=lambda host: fakes[host],
         mx_lookup=lambda d: mx[d],
+        sleep=lambda s: None,
     )
     assert out == {"positive": "accepted", "negative": "rejected", "ambiguous": "catch_all"}
     # the negative probe is a random local part at the positive address's own domain
@@ -291,3 +338,30 @@ def test_calibrate_positive_negative_ambiguous():
     assert probed[2].endswith("@acme.in") and probed[2] != "info@acme.in"
     assert fakes["mx.catchall.example"].rcpt_count == 1
     assert all("data" not in f.calls for f in fakes.values())
+
+
+def test_calibrate_waits_the_throttle_gap_between_its_two_sessions():
+    events: list[str] = []
+    fakes = {
+        "mx.acme.in": FakeSMTP(codes={"info@acme.in": OK}),
+        "mx.catchall.example": FakeSMTP(default=OK),
+    }
+    mx = {"acme.in": ["mx.acme.in"], "catchall.example": ["mx.catchall.example"]}
+
+    def factory(host):
+        events.append(f"connect {host}")
+        return fakes[host]
+
+    calibrate(
+        "info@acme.in",
+        "catchall.example",
+        smtp_factory=factory,
+        mx_lookup=lambda d: mx[d],
+        sleep=lambda s: events.append(f"sleep {s}"),
+    )
+    assert events == [
+        "connect mx.acme.in",
+        f"sleep {verify.MIN_GAP_S}",
+        "connect mx.catchall.example",
+    ]
+    assert verify.MIN_GAP_S == 3.0

@@ -86,6 +86,7 @@ def decide(
         return status(address) == "accepted" and catch_all is not True
 
     published = list(dict.fromkeys(f.address for f in founder_published))
+    routes = [f for f in shared if status(f.address) != "rejected"]  # a dead role route is no route
     options: list[tuple[Tier, str, Candidate | None]] = [
         ("verified" if accepted(a) else "published", a, None)
         for a in published
@@ -108,13 +109,13 @@ def decide(
         tier, best, cand = min(options, key=lambda o: _RANK[o[0]])
     elif published:  # every published address was rejected and nothing else is usable
         tier, best, cand = "stale", published[0], None
-    elif shared:
-        tier, best, cand = "shared", shared[0].address, None
+    elif routes:
+        tier, best, cand = "shared", routes[0].address, None
     else:
         tier, best, cand = "none", None, None
 
     state = status(best) if best else "not_tested"
-    kinds = list(dict.fromkeys(f.kind for f in (*founder_published, *shared) if f.address == best))
+    kinds = list(dict.fromkeys(f.kind for f in (*founder_published, *routes) if f.address == best))
     if cand and cand.basis == "domain_format":
         kinds.append("format_evidence")
     if state in _MAILBOX_RECEIPT:
@@ -125,7 +126,7 @@ def decide(
     receipts = [Receipt(k, _LABELS[k].format(n=n), observed_at) for k in kinds]
 
     category: Category = (
-        "published_named" if published else "published_shared" if shared else "unresolved"
+        "published_named" if published else "published_shared" if routes else "unresolved"
     )
     return Decision(tier, best, category, state, receipts)
 

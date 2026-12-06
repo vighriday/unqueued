@@ -57,6 +57,15 @@ def test_catch_all_pattern_is_likely():
     assert kinds(d) == ["format_evidence", "catch_all"]
 
 
+def test_accepted_on_a_catch_all_server_is_never_verified():
+    d = decide([], [], [FORMAT], {ASHA: "accepted"}, True, T)
+    assert d.tier == "likely"
+    d = decide([], [], [PRIOR], {PRIOR.address: "accepted"}, True, T)
+    assert d.tier == "guess"
+    d = decide([PRESS], [], [], {DEV: "accepted"}, True, T)
+    assert d.tier == "published"
+
+
 def test_catch_all_without_a_mailbox_entry_still_reports_catch_all():
     d = decide([], [], [FORMAT], {}, True, T)
     assert (d.tier, d.mailbox_status) == ("likely", "catch_all")
@@ -145,6 +154,22 @@ def test_only_shared():
 def test_shared_loses_to_a_guess():
     d = decide([], [HELLO], [PRIOR], {}, None, T)
     assert (d.tier, d.category, d.best_address) == ("guess", "published_shared", PRIOR.address)
+
+
+def test_shared_route_the_server_rejected_does_not_count():
+    d = decide([], [HELLO], [], {HELLO.address: "rejected"}, False, T)
+    assert (d.tier, d.best_address, d.category, d.mailbox_status) == (
+        "none",
+        None,
+        "unresolved",
+        "not_tested",
+    )
+    other = Found("info@acme.in", "site_page", "https://acme.in/contact", None)
+    d = decide([], [HELLO, other], [], {HELLO.address: "rejected"}, False, T)
+    assert (d.tier, d.best_address, d.category) == ("shared", other.address, "published_shared")
+    for mailbox in ({HELLO.address: "accepted"}, {}):
+        d = decide([], [HELLO], [], mailbox, False, T)
+        assert (d.tier, d.best_address) == ("shared", HELLO.address)
 
 
 def test_published_rejected_is_stale():
