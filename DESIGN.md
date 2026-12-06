@@ -37,6 +37,7 @@ Runtime Serving (Same-Origin Modular Monolith)
 
 Operator-Only Local Verification (Disconnected from HTTP Server)
   scripts/audit_contacts.py   Stage 0-3 domain & DNS/MX audit on private CSV -> aggregate stats
+  scripts/find_emails.py      Founder email waterfall: own pages + DNS -> format -> SMTP RCPT (never DATA) -> tiers
   scripts/self_test.py        Takes captured .eml -> interactive terminal confirmation -> TLS SMTP / Mailpit
 ```
 
@@ -54,7 +55,7 @@ Five relational tables hold public reviewed startup intelligence (see [docs/arch
 | `evidence` | `id`, `subject_type`, `subject_id`, `predicate`, `value_json`, `source_url`, `source_family`, `observed_at`, `published_at` (nullable), `expires_at` (nullable), `review_status`, `reuse_status` | Typed subject reference verified against `companies`, `founders`, `affiliations`, or `signals`; `published_at` never synthesized from `observed_at`. |
 | `signals` | `id`, `company_id` FK, `evidence_id` FK, `kind`, `title`, `summary`, `role_tags_json`, `posted_at` (nullable), `expires_at` | `UNIQUE(company_id, evidence_id)`; funding/product events never mislabeled as active job vacancies. |
 
-Sanitized contact audit metadata (`published_named`, `published_shared`, `unresolved`, DNS status, checked timestamp) is stored as reviewed `evidence` rows with `predicate = "contact_category"` and **no address strings**. Raw `contact_audit.csv` remains strictly outside version control.
+Sanitized contact metadata (source category, DNS status, contact tier, mailbox outcome, fixed-copy receipts, checked timestamp) is stored as reviewed `evidence` rows with `predicate = "contact_category"` and **no address strings**. Addresses, SMTP transcripts and the raw `contact_audit.csv` remain strictly outside version control (see [docs/architecture/email-engine.md](docs/architecture/email-engine.md)).
 
 ### Temporal Freshness (Computed at Read Time)
 

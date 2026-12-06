@@ -7,6 +7,7 @@ Welcome to the technical documentation for **Unqueued**.
 - [System Overview](architecture/system-overview.md) — Module boundaries, port contracts, and runtime flow
 - [Canonical Data Model](architecture/data-model.md) — 5-table SQLite schema, CSV contracts, provenance, and freshness rules
 - [Ranking & Drafting Engine](architecture/ranking-and-drafting.md) — Hybrid `35/30/15/15/5` scoring math, edit diffing, and MIME capture
+- [Founder Email Engine](architecture/email-engine.md) — Stage 0–4 waterfall, SMTP `RCPT` check, tiers and receipts, exclusions, measured results and cost per 1,000
 
 ## API Integration
 - [HTTP API v1 Contract](api/contract.md) — Endpoint reference, exact payloads, error shapes, and frontend integration guidelines
@@ -20,10 +21,10 @@ Welcome to the technical documentation for **Unqueued**.
 
 ## Operational Runbooks
 - [Catalog Curation & Import](runbooks/catalog-curation.md) — Sourcing rules, entity reconciliation, and validation pipeline
-- [Contact Discovery & Audit Methodology](runbooks/contact-audit-methodology.md) — Stage 0–4 waterfall, DNS checks, and unit economics formulas
+- [Contact Discovery & Audit Methodology](runbooks/contact-audit-methodology.md) — Contact model, Stage 0–4 waterfall summary, and unit economics formulas
 - [Local & Render Deployment](runbooks/local-and-render-deployment.md) — Local runner, Render configuration, and static fallback guidance
 
 ## Trackers & Evaluation
 - [Release Readiness Tracker](trackers/release-readiness-tracker.md) — Verification matrix across core capabilities, safety checks, and invariants
-- [Data & Contact Audit Tracker](trackers/data-and-audit-tracker.md) — Live catalog distribution, freshness, and aggregate contact pilot metrics
+- [Data & Contact Audit Tracker](trackers/data-and-audit-tracker.md) — Live catalog distribution, founder email engine results, and unit economics
 - [Ranking & Draft Grounding Evaluation](eval/ranking-and-draft-eval.md) — Held-out ranking metrics, latency benchmarks, and claim audits
