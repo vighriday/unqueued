@@ -1,10 +1,10 @@
 {
   "static_replay": true,
-  "generated_at": "2026-12-05T21:17:37Z",
-  "catalogRelease": "rel_20261205_e78b9a6f",
+  "generated_at": "2026-12-06T15:56:28Z",
+  "catalogRelease": "rel_20261206_45a85d22",
   "stats": {
-    "catalogRelease": "rel_20261205_e78b9a6f",
-    "generatedAt": "2026-12-05T21:17:37Z",
+    "catalogRelease": "rel_20261206_45a85d22",
+    "generatedAt": "2026-12-06T15:56:28Z",
     "counts": {
       "companies": 30,
       "founders": 54,
@@ -64,12 +64,116 @@
     "contactAuditSummary": {
       "isMeasured": true,
       "attempted": 54,
-      "publishedNamed": 2,
-      "publishedShared": 15,
-      "unresolved": 37,
+      "publishedNamed": 8,
+      "publishedShared": 39,
+      "unresolved": 7,
       "invalid": 0,
-      "dnsValidAmongNamed": 2,
-      "medianMinutesPerAttempt": 1.2
+      "dnsValidAmongNamed": 8,
+      "medianMinutesPerAttempt": 0.46
+    },
+    "emailEngine": {
+      "isMeasured": true,
+      "attempted": 54,
+      "tiers": {
+        "verified": 18,
+        "published": 7,
+        "likely": 8,
+        "guess": 20,
+        "shared": 1,
+        "none": 0,
+        "stale": 0
+      },
+      "found": 25,
+      "waterfall": [
+        {
+          "stage": "published_site",
+          "label": "Published on the company's website",
+          "resolved": 4
+        },
+        {
+          "stage": "published_dns",
+          "label": "Listed in the company's DNS records",
+          "resolved": 2
+        },
+        {
+          "stage": "researcher_note",
+          "label": "Found by researching public pages",
+          "resolved": 2
+        },
+        {
+          "stage": "format_verified",
+          "label": "Mailbox confirmed by the company's mail server",
+          "resolved": 17
+        },
+        {
+          "stage": "format_likely",
+          "label": "Format inferred from this company's addresses",
+          "resolved": 8
+        },
+        {
+          "stage": "avatar_likely",
+          "label": "Pattern guess backed by a public profile picture",
+          "resolved": 0
+        },
+        {
+          "stage": "prior_guess",
+          "label": "Pattern guess from other companies",
+          "resolved": 20
+        },
+        {
+          "stage": "shared_only",
+          "label": "Only a shared company address",
+          "resolved": 1
+        },
+        {
+          "stage": "none",
+          "label": "Nothing usable",
+          "resolved": 0
+        }
+      ],
+      "mailbox": {
+        "accepted": 19,
+        "rejected": 0,
+        "catchAll": 26,
+        "blocked": 8,
+        "notTested": 1
+      },
+      "providers": {
+        "google": 26,
+        "microsoft": 5,
+        "proofpoint": 1
+      },
+      "catchAllDomains": 15,
+      "blockedDomains": 5,
+      "accuracy": {
+        "n": 8,
+        "top1": 6,
+        "top3": 7,
+        "founderN": 8,
+        "founderTop1": 6
+      },
+      "accuracyWithColleagues": {
+        "n": 8,
+        "top1": 6,
+        "top3": 7,
+        "founderN": 8,
+        "founderTop1": 6
+      },
+      "calibration": {
+        "positive": "accepted",
+        "negative": "rejected",
+        "ambiguous": "catch_all"
+      },
+      "medianAutomatedSeconds": 4.38,
+      "manualMinutesTotal": 35.39,
+      "smtpSessions": 32,
+      "cashInr": 0,
+      "baseline": {
+        "found": 2,
+        "attempted": 54,
+        "method": "manual check of official pages",
+        "date": "2026-12-05"
+      }
     },
     "costEstimates": {
       "isAssumption": true,
@@ -102,13 +206,15 @@
           "affiliationId": "aff_atlan_prukalpa_sankar",
           "displayName": "Prukalpa Sankar",
           "role": "Co-Founder",
-          "contactCategory": "unresolved"
+          "contactCategory": "published_shared",
+          "contactTier": "guess"
         },
         {
           "affiliationId": "aff_atlan_varun_banka",
           "displayName": "Varun Banka",
           "role": "Co-Founder",
-          "contactCategory": "unresolved"
+          "contactCategory": "published_shared",
+          "contactTier": "guess"
         }
       ],
       "primarySignal": {
@@ -163,13 +269,15 @@
           "affiliationId": "aff_bitscale_abhinay_kumar",
           "displayName": "Abhinay Kumar",
           "role": "Co-Founder",
-          "contactCategory": "unresolved"
+          "contactCategory": "published_shared",
+          "contactTier": "guess"
         },
         {
           "affiliationId": "aff_bitscale_sanket_goyal",
           "displayName": "Sanket Goyal",
           "role": "Co-Founder & CEO",
-          "contactCategory": "unresolved"
+          "contactCategory": "published_shared",
+          "contactTier": "guess"
         }
       ],
       "primarySignal": {
@@ -216,13 +324,15 @@
           "affiliationId": "aff_bluecopa_nilotpal_chanda",
           "displayName": "Nilotpal Chanda",
           "role": "Co-Founder & CBO",
-          "contactCategory": "unresolved"
+          "contactCategory": "published_shared",
+          "contactTier": "guess"
         },
         {
           "affiliationId": "aff_bluecopa_satya_buddhavarapu",
           "displayName": "Satya Prakash Buddhavarapu",
           "role": "Co-Founder & CEO",
-          "contactCategory": "unresolved"
+          "contactCategory": "published_shared",
+          "contactTier": "likely"
         }
       ],
       "primarySignal": {
@@ -277,13 +387,15 @@
           "affiliationId": "aff_cardboard_ishan_sharma",
           "displayName": "Ishan Sharma",
           "role": "Co-Founder",
-          "contactCategory": "published_shared"
+          "contactCategory": "published_named",
+          "contactTier": "published"
         },
         {
           "affiliationId": "aff_cardboard_saksham_aggarwal",
           "displayName": "Saksham Aggarwal",
           "role": "Co-Founder",
-          "contactCategory": "published_shared"
+          "contactCategory": "published_shared",
+          "contactTier": "likely"
         }
       ],
       "primarySignal": {
@@ -338,13 +450,15 @@
           "affiliationId": "aff_cashflo_ankur_bhageria",
           "displayName": "Ankur Bhageria",
           "role": "Co-Founder & CEO",
-          "contactCategory": "published_shared"
+          "contactCategory": "published_shared",
+          "contactTier": "guess"
         },
         {
           "affiliationId": "aff_cashflo_dushyant_agarwal",
           "displayName": "Dushyant Agarwal",
           "role": "Co-Founder",
-          "contactCategory": "published_shared"
+          "contactCategory": "published_shared",
+          "contactTier": "guess"
         }
       ],
       "primarySignal": {
@@ -391,7 +505,8 @@
           "affiliationId": "aff_coedge_pramod_pathak",
           "displayName": "Pramod Pathak",
           "role": "Co-Founder & CTO",
-          "contactCategory": "published_shared"
+          "contactCategory": "published_shared",
+          "contactTier": "guess"
         }
       ],
       "primarySignal": {
@@ -438,7 +553,8 @@
           "affiliationId": "aff_composio_karan_vaidya",
           "displayName": "Karan Vaidya",
           "role": "Co-Founder",
-          "contactCategory": "unresolved"
+          "contactCategory": "published_shared",
+          "contactTier": "guess"
         }
       ],
       "primarySignal": {
@@ -485,13 +601,15 @@
           "affiliationId": "aff_coulomb_khushboo_shrivastava",
           "displayName": "Khushboo Shrivastava",
           "role": "Co-Founder & CEO",
-          "contactCategory": "published_shared"
+          "contactCategory": "published_shared",
+          "contactTier": "likely"
         },
         {
           "affiliationId": "aff_coulomb_santanu_mondal",
           "displayName": "Santanu Mondal",
           "role": "Co-Founder & CTO",
-          "contactCategory": "published_shared"
+          "contactCategory": "published_named",
+          "contactTier": "published"
         }
       ],
       "primarySignal": {
@@ -545,13 +663,15 @@
           "affiliationId": "aff_dodopayments_ayush_agarwal",
           "displayName": "Ayush Agarwal",
           "role": "Co-Founder & CPTO",
-          "contactCategory": "published_shared"
+          "contactCategory": "published_shared",
+          "contactTier": "likely"
         },
         {
           "affiliationId": "aff_dodopayments_rishabh_goel",
           "displayName": "Rishabh Goel",
           "role": "Co-Founder & CEO",
-          "contactCategory": "published_shared"
+          "contactCategory": "published_shared",
+          "contactTier": "guess"
         }
       ],
       "primarySignal": {
@@ -606,13 +726,15 @@
           "affiliationId": "aff_equal_keshav_reddy",
           "displayName": "Keshav Reddy",
           "role": "Founder",
-          "contactCategory": "unresolved"
+          "contactCategory": "published_shared",
+          "contactTier": "likely"
         },
         {
           "affiliationId": "aff_equal_rajeev_ranjan",
           "displayName": "Rajeev Ranjan",
           "role": "Co-Founder",
-          "contactCategory": "unresolved"
+          "contactCategory": "published_named",
+          "contactTier": "published"
         }
       ],
       "primarySignal": {
@@ -666,13 +788,15 @@
           "affiliationId": "aff_everstage_siva_rajamani",
           "displayName": "Siva Rajamani",
           "role": "Co-Founder & CEO",
-          "contactCategory": "published_shared"
+          "contactCategory": "published_shared",
+          "contactTier": "verified"
         },
         {
           "affiliationId": "aff_everstage_vivek_suriyamoorthy",
           "displayName": "Vivek Suriyamoorthy",
           "role": "Co-Founder & CTO",
-          "contactCategory": "published_shared"
+          "contactCategory": "published_shared",
+          "contactTier": "verified"
         }
       ],
       "primarySignal": {
@@ -718,7 +842,8 @@
           "affiliationId": "aff_freightify_raghavendran_viswanathan",
           "displayName": "Raghavendran Viswanathan",
           "role": "Founder & CEO",
-          "contactCategory": "unresolved"
+          "contactCategory": "published_shared",
+          "contactTier": "shared"
         }
       ],
       "primarySignal": {
@@ -772,13 +897,15 @@
           "affiliationId": "aff_greengrahi_shivali_sugand",
           "displayName": "Shivali Sugand",
           "role": "Co-Founder",
-          "contactCategory": "unresolved"
+          "contactCategory": "unresolved",
+          "contactTier": "guess"
         },
         {
           "affiliationId": "aff_greengrahi_siddharth_sharma",
           "displayName": "Siddharth Sharma",
           "role": "Co-Founder",
-          "contactCategory": "unresolved"
+          "contactCategory": "unresolved",
+          "contactTier": "guess"
         }
       ],
       "primarySignal": {
@@ -832,13 +959,15 @@
           "affiliationId": "aff_houseeazy_deepak_bhatia",
           "displayName": "Deepak Bhatia",
           "role": "Co-Founder",
-          "contactCategory": "unresolved"
+          "contactCategory": "published_shared",
+          "contactTier": "guess"
         },
         {
           "affiliationId": "aff_houseeazy_tarun_sainani",
           "displayName": "Tarun Sainani",
           "role": "Co-Founder",
-          "contactCategory": "unresolved"
+          "contactCategory": "published_shared",
+          "contactTier": "guess"
         }
       ],
       "primarySignal": {
@@ -892,13 +1021,15 @@
           "affiliationId": "aff_infer_suneel_matham",
           "displayName": "Suneel Matham",
           "role": "Co-Founder",
-          "contactCategory": "unresolved"
+          "contactCategory": "published_named",
+          "contactTier": "published"
         },
         {
           "affiliationId": "aff_infer_vaibhav_saxena",
           "displayName": "Vaibhav Saxena",
           "role": "Co-Founder",
-          "contactCategory": "published_named"
+          "contactCategory": "published_named",
+          "contactTier": "published"
         }
       ],
       "primarySignal": {
@@ -952,13 +1083,15 @@
           "affiliationId": "aff_lab0_lakshya_gupta",
           "displayName": "Lakshya Gupta",
           "role": "Co-Founder",
-          "contactCategory": "published_shared"
+          "contactCategory": "published_shared",
+          "contactTier": "verified"
         },
         {
           "affiliationId": "aff_lab0_onkar_borade",
           "displayName": "Onkar Borade",
           "role": "Co-Founder",
-          "contactCategory": "published_shared"
+          "contactCategory": "published_shared",
+          "contactTier": "verified"
         }
       ],
       "primarySignal": {
@@ -1012,13 +1145,15 @@
           "affiliationId": "aff_lentra_ankur_handa",
           "displayName": "Ankur Handa",
           "role": "Co-Founder",
-          "contactCategory": "published_shared"
+          "contactCategory": "published_shared",
+          "contactTier": "verified"
         },
         {
           "affiliationId": "aff_lentra_d_venkatesh",
           "displayName": "Dasharathi Venkatesh",
           "role": "Founder & CEO",
-          "contactCategory": "published_shared"
+          "contactCategory": "published_shared",
+          "contactTier": "guess"
         }
       ],
       "primarySignal": {
@@ -1065,13 +1200,15 @@
           "affiliationId": "aff_navana_jai_nanavati",
           "displayName": "Jai Nanavati",
           "role": "Co-Founder & CTO",
-          "contactCategory": "unresolved"
+          "contactCategory": "unresolved",
+          "contactTier": "verified"
         },
         {
           "affiliationId": "aff_navana_raoul_nanavati",
           "displayName": "Raoul Nanavati",
           "role": "Co-Founder & CEO",
-          "contactCategory": "unresolved"
+          "contactCategory": "unresolved",
+          "contactTier": "verified"
         }
       ],
       "primarySignal": {
@@ -1125,13 +1262,15 @@
           "affiliationId": "aff_neysa_anindya_das",
           "displayName": "Anindya Das",
           "role": "Co-Founder & CTO",
-          "contactCategory": "unresolved"
+          "contactCategory": "published_named",
+          "contactTier": "published"
         },
         {
           "affiliationId": "aff_neysa_sharad_sanghi",
           "displayName": "Sharad Sanghi",
           "role": "Co-Founder & CEO",
-          "contactCategory": "unresolved"
+          "contactCategory": "published_shared",
+          "contactTier": "likely"
         }
       ],
       "primarySignal": {
@@ -1186,13 +1325,15 @@
           "affiliationId": "aff_portkey_ayush_garg",
           "displayName": "Ayush Garg",
           "role": "Co-Founder & CTO",
-          "contactCategory": "unresolved"
+          "contactCategory": "published_shared",
+          "contactTier": "guess"
         },
         {
           "affiliationId": "aff_portkey_rohit_agarwal",
           "displayName": "Rohit Agarwal",
           "role": "Co-Founder & CEO",
-          "contactCategory": "unresolved"
+          "contactCategory": "published_shared",
+          "contactTier": "guess"
         }
       ],
       "primarySignal": {
@@ -1239,13 +1380,15 @@
           "affiliationId": "aff_qure_pooja_rao",
           "displayName": "Pooja Rao",
           "role": "Co-Founder & Head of R&D",
-          "contactCategory": "unresolved"
+          "contactCategory": "published_shared",
+          "contactTier": "likely"
         },
         {
           "affiliationId": "aff_qure_prashant_warier",
           "displayName": "Prashant Warier",
           "role": "Co-Founder & CEO",
-          "contactCategory": "unresolved"
+          "contactCategory": "published_shared",
+          "contactTier": "likely"
         }
       ],
       "primarySignal": {
@@ -1299,13 +1442,15 @@
           "affiliationId": "aff_rocketlane_deepak_bala",
           "displayName": "Deepak Bala",
           "role": "Co-Founder & CTO",
-          "contactCategory": "unresolved"
+          "contactCategory": "published_shared",
+          "contactTier": "verified"
         },
         {
           "affiliationId": "aff_rocketlane_srikrishnan_g",
           "displayName": "Srikrishnan Ganesan",
           "role": "Co-Founder & CEO",
-          "contactCategory": "unresolved"
+          "contactCategory": "published_shared",
+          "contactTier": "verified"
         }
       ],
       "primarySignal": {
@@ -1351,7 +1496,8 @@
           "affiliationId": "aff_saaslabs_gaurav_sharma",
           "displayName": "Gaurav Sharma",
           "role": "Founder & CEO",
-          "contactCategory": "unresolved"
+          "contactCategory": "unresolved",
+          "contactTier": "verified"
         }
       ],
       "primarySignal": {
@@ -1406,7 +1552,8 @@
           "affiliationId": "aff_shortloop_vishnu_vinjam",
           "displayName": "Vishnu Vinjam",
           "role": "Co-Founder & CEO",
-          "contactCategory": "published_named"
+          "contactCategory": "published_named",
+          "contactTier": "published"
         }
       ],
       "primarySignal": {
@@ -1461,13 +1608,15 @@
           "affiliationId": "aff_smallest_akshat_mandloi",
           "displayName": "Akshat Mandloi",
           "role": "Co-Founder & CTO",
-          "contactCategory": "unresolved"
+          "contactCategory": "published_shared",
+          "contactTier": "verified"
         },
         {
           "affiliationId": "aff_smallest_sudarshan_kamath",
           "displayName": "Sudarshan Kamath",
           "role": "Co-Founder & CEO",
-          "contactCategory": "unresolved"
+          "contactCategory": "published_shared",
+          "contactTier": "verified"
         }
       ],
       "primarySignal": {
@@ -1514,13 +1663,15 @@
           "affiliationId": "aff_spendflo_ajay_balaji",
           "displayName": "Ajay Vardhan Balaji",
           "role": "Co-Founder & CTO",
-          "contactCategory": "unresolved"
+          "contactCategory": "published_named",
+          "contactTier": "verified"
         },
         {
           "affiliationId": "aff_spendflo_siddharth_sridharan",
           "displayName": "Siddharth Sridharan",
           "role": "Co-Founder & CEO",
-          "contactCategory": "unresolved"
+          "contactCategory": "published_shared",
+          "contactTier": "verified"
         }
       ],
       "primarySignal": {
@@ -1566,13 +1717,15 @@
           "affiliationId": "aff_squadstack_apurv_agrawal",
           "displayName": "Apurv Agrawal",
           "role": "Co-Founder & CEO",
-          "contactCategory": "unresolved"
+          "contactCategory": "unresolved",
+          "contactTier": "guess"
         },
         {
           "affiliationId": "aff_squadstack_vikas_gulati",
           "displayName": "Vikas Gulati",
           "role": "Co-Founder",
-          "contactCategory": "unresolved"
+          "contactCategory": "unresolved",
+          "contactTier": "guess"
         }
       ],
       "primarySignal": {
@@ -1619,13 +1772,15 @@
           "affiliationId": "aff_superops_arvind_parthiban",
           "displayName": "Arvind Parthiban",
           "role": "Co-Founder & CEO",
-          "contactCategory": "unresolved"
+          "contactCategory": "published_shared",
+          "contactTier": "verified"
         },
         {
           "affiliationId": "aff_superops_jayakumar_k",
           "displayName": "Jayakumar Karumbasalam",
           "role": "Co-Founder",
-          "contactCategory": "unresolved"
+          "contactCategory": "published_shared",
+          "contactTier": "verified"
         }
       ],
       "primarySignal": {
@@ -1672,13 +1827,15 @@
           "affiliationId": "aff_truefoundry_abhishek_choudhary",
           "displayName": "Abhishek Choudhary",
           "role": "Co-Founder & CTO",
-          "contactCategory": "unresolved"
+          "contactCategory": "published_shared",
+          "contactTier": "verified"
         },
         {
           "affiliationId": "aff_truefoundry_nikunj_bajaj",
           "displayName": "Nikunj Bajaj",
           "role": "Co-Founder & CEO",
-          "contactCategory": "unresolved"
+          "contactCategory": "published_shared",
+          "contactTier": "verified"
         }
       ],
       "primarySignal": {
@@ -1733,7 +1890,8 @@
           "affiliationId": "aff_zuper_anand_subbaraj",
           "displayName": "Anand Subbaraj",
           "role": "Founder & CEO",
-          "contactCategory": "unresolved"
+          "contactCategory": "published_shared",
+          "contactTier": "guess"
         }
       ],
       "primarySignal": {
@@ -1799,22 +1957,31 @@
         ]
       },
       "contact": {
-        "category": "unresolved",
+        "category": "published_shared",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "No published founder work email observed in permitted public sources; use official careers or company contact route."
+        "guidance": "Best guess from formats common at other startups; unconfirmed.",
+        "tier": "guess",
+        "mailbox": "catch_all",
+        "receipts": [
+          {
+            "kind": "catch_all",
+            "label": "This server accepts every address, so the mailbox can't be confirmed",
+            "observedAt": "2026-12-06T13:42:43Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_atlan_prukalpa_sankar_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: unresolved (DNS: valid_mx)",
+          "summary": "Contact: Best guess \u00b7 checked 2026-12-06",
           "sourceUrl": "https://atlan.com/about/",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T13:42:43Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T13:42:43Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -1932,22 +2099,31 @@
         ]
       },
       "contact": {
-        "category": "unresolved",
+        "category": "published_shared",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "No published founder work email observed in permitted public sources; use official careers or company contact route."
+        "guidance": "Best guess from formats common at other startups; unconfirmed.",
+        "tier": "guess",
+        "mailbox": "catch_all",
+        "receipts": [
+          {
+            "kind": "catch_all",
+            "label": "This server accepts every address, so the mailbox can't be confirmed",
+            "observedAt": "2026-12-06T13:42:43Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_atlan_varun_banka_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: unresolved (DNS: valid_mx)",
+          "summary": "Contact: Best guess \u00b7 checked 2026-12-06",
           "sourceUrl": "https://atlan.com/about/",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T13:42:43Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T13:42:43Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -2063,22 +2239,31 @@
         ]
       },
       "contact": {
-        "category": "unresolved",
+        "category": "published_shared",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "No published founder work email observed in permitted public sources; use official careers or company contact route."
+        "guidance": "Best guess from formats common at other startups; unconfirmed.",
+        "tier": "guess",
+        "mailbox": "catch_all",
+        "receipts": [
+          {
+            "kind": "catch_all",
+            "label": "This server accepts every address, so the mailbox can't be confirmed",
+            "observedAt": "2026-12-06T13:42:43Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_bitscale_abhinay_kumar_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: unresolved (DNS: valid_mx)",
+          "summary": "Contact: Best guess \u00b7 checked 2026-12-06",
           "sourceUrl": "https://bitscale.ai/",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T13:42:43Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T13:42:43Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -2181,22 +2366,31 @@
         ]
       },
       "contact": {
-        "category": "unresolved",
+        "category": "published_shared",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "No published founder work email observed in permitted public sources; use official careers or company contact route."
+        "guidance": "Best guess from formats common at other startups; unconfirmed.",
+        "tier": "guess",
+        "mailbox": "catch_all",
+        "receipts": [
+          {
+            "kind": "catch_all",
+            "label": "This server accepts every address, so the mailbox can't be confirmed",
+            "observedAt": "2026-12-06T13:42:43Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_bitscale_sanket_goyal_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: unresolved (DNS: valid_mx)",
+          "summary": "Contact: Best guess \u00b7 checked 2026-12-06",
           "sourceUrl": "https://bitscale.ai/",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T13:42:43Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T13:42:43Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -2298,22 +2492,31 @@
         ]
       },
       "contact": {
-        "category": "unresolved",
+        "category": "published_shared",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "No published founder work email observed in permitted public sources; use official careers or company contact route."
+        "guidance": "Best guess from formats common at other startups; unconfirmed.",
+        "tier": "guess",
+        "mailbox": "catch_all",
+        "receipts": [
+          {
+            "kind": "catch_all",
+            "label": "This server accepts every address, so the mailbox can't be confirmed",
+            "observedAt": "2026-12-06T13:42:43Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_bluecopa_nilotpal_chanda_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: unresolved (DNS: valid_mx)",
+          "summary": "Contact: Best guess \u00b7 checked 2026-12-06",
           "sourceUrl": "https://www.bluecopa.com/about",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T13:42:43Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T13:42:43Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -2431,22 +2634,36 @@
         ]
       },
       "contact": {
-        "category": "unresolved",
+        "category": "published_shared",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "No published founder work email observed in permitted public sources; use official careers or company contact route."
+        "guidance": "Address format learned from this company's own addresses; the mailbox couldn't be confirmed.",
+        "tier": "likely",
+        "mailbox": "catch_all",
+        "receipts": [
+          {
+            "kind": "catch_all",
+            "label": "This server accepts every address, so the mailbox can't be confirmed",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
+          {
+            "kind": "avatar",
+            "label": "A public profile picture is registered to this address",
+            "observedAt": "2026-12-06T13:42:43Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_bluecopa_satya_buddhavarapu_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: unresolved (DNS: valid_mx)",
+          "summary": "Contact: Likely address \u00b7 checked 2026-12-06",
           "sourceUrl": "https://www.bluecopa.com/about",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T13:42:43Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T13:42:43Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -2559,22 +2776,41 @@
         ]
       },
       "contact": {
-        "category": "published_shared",
+        "category": "published_named",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "Official company careers or shared founders/team route published; no individual founder inbox attributed."
+        "guidance": "The founder or company published this address. It is kept private; test emails go to a capture sink.",
+        "tier": "published",
+        "mailbox": "catch_all",
+        "receipts": [
+          {
+            "kind": "site_page",
+            "label": "Published on the company's website",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
+          {
+            "kind": "dmarc",
+            "label": "Listed in the company's DMARC (email authentication) record",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
+          {
+            "kind": "catch_all",
+            "label": "This server accepts every address, so the mailbox can't be confirmed",
+            "observedAt": "2026-12-06T13:42:43Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_cardboard_ishan_sharma_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: published_shared (DNS: valid_mx)",
+          "summary": "Contact: Published by the founder or company \u00b7 checked 2026-12-06",
           "sourceUrl": "https://www.cardboard.ai/",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T13:42:43Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T13:42:43Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -2690,20 +2926,34 @@
       "contact": {
         "category": "published_shared",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "Official company careers or shared founders/team route published; no individual founder inbox attributed."
+        "guidance": "Address format learned from this company's own addresses; the mailbox couldn't be confirmed.",
+        "tier": "likely",
+        "mailbox": "catch_all",
+        "receipts": [
+          {
+            "kind": "format_evidence",
+            "label": "Address format learned from 1 other address(es) at this company",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
+          {
+            "kind": "catch_all",
+            "label": "This server accepts every address, so the mailbox can't be confirmed",
+            "observedAt": "2026-12-06T13:42:43Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_cardboard_saksham_aggarwal_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: published_shared (DNS: valid_mx)",
+          "summary": "Contact: Likely address \u00b7 checked 2026-12-06",
           "sourceUrl": "https://www.cardboard.ai/",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T13:42:43Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T13:42:43Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -2822,20 +3072,29 @@
       "contact": {
         "category": "published_shared",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "Official company careers or shared founders/team route published; no individual founder inbox attributed."
+        "guidance": "Best guess from formats common at other startups; unconfirmed.",
+        "tier": "guess",
+        "mailbox": "catch_all",
+        "receipts": [
+          {
+            "kind": "catch_all",
+            "label": "This server accepts every address, so the mailbox can't be confirmed",
+            "observedAt": "2026-12-06T13:42:43Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_cashflo_ankur_bhageria_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: published_shared (DNS: valid_mx)",
+          "summary": "Contact: Best guess \u00b7 checked 2026-12-06",
           "sourceUrl": "https://www.cashflo.io/why-cashflo/#the-team",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T13:42:43Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T13:42:43Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -2939,20 +3198,29 @@
       "contact": {
         "category": "published_shared",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "Official company careers or shared founders/team route published; no individual founder inbox attributed."
+        "guidance": "Best guess from formats common at other startups; unconfirmed.",
+        "tier": "guess",
+        "mailbox": "catch_all",
+        "receipts": [
+          {
+            "kind": "catch_all",
+            "label": "This server accepts every address, so the mailbox can't be confirmed",
+            "observedAt": "2026-12-06T13:42:43Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_cashflo_dushyant_agarwal_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: published_shared (DNS: valid_mx)",
+          "summary": "Contact: Best guess \u00b7 checked 2026-12-06",
           "sourceUrl": "https://www.cashflo.io/why-cashflo/#the-team",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T13:42:43Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T13:42:43Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -3055,20 +3323,29 @@
       "contact": {
         "category": "published_shared",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "Official company careers or shared founders/team route published; no individual founder inbox attributed."
+        "guidance": "Best guess from formats common at other startups; unconfirmed.",
+        "tier": "guess",
+        "mailbox": "blocked",
+        "receipts": [
+          {
+            "kind": "blocked",
+            "label": "The mail server refused our check (home-network IP), so the mailbox is unconfirmed",
+            "observedAt": "2026-12-06T13:42:43Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_coedge_pramod_pathak_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: published_shared (DNS: valid_mx)",
+          "summary": "Contact: Best guess \u00b7 checked 2026-12-06",
           "sourceUrl": "https://coedge.co/about.html",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T13:42:43Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T13:42:43Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -3169,22 +3446,31 @@
         ]
       },
       "contact": {
-        "category": "unresolved",
+        "category": "published_shared",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "No published founder work email observed in permitted public sources; use official careers or company contact route."
+        "guidance": "Best guess from formats common at other startups; unconfirmed.",
+        "tier": "guess",
+        "mailbox": "catch_all",
+        "receipts": [
+          {
+            "kind": "catch_all",
+            "label": "This server accepts every address, so the mailbox can't be confirmed",
+            "observedAt": "2026-12-06T13:42:43Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_composio_karan_vaidya_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: unresolved (DNS: valid_mx)",
+          "summary": "Contact: Best guess \u00b7 checked 2026-12-06",
           "sourceUrl": "https://composio.dev/",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T13:42:43Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T13:42:43Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -3289,20 +3575,34 @@
       "contact": {
         "category": "published_shared",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "Official company careers or shared founders/team route published; no individual founder inbox attributed."
+        "guidance": "Address format learned from this company's own addresses; the mailbox couldn't be confirmed.",
+        "tier": "likely",
+        "mailbox": "catch_all",
+        "receipts": [
+          {
+            "kind": "format_evidence",
+            "label": "Address format learned from 1 other address(es) at this company",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
+          {
+            "kind": "catch_all",
+            "label": "This server accepts every address, so the mailbox can't be confirmed",
+            "observedAt": "2026-12-06T13:42:43Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_coulomb_khushboo_shrivastava_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: published_shared (DNS: valid_mx)",
+          "summary": "Contact: Likely address \u00b7 checked 2026-12-06",
           "sourceUrl": "https://www.coulomb.ai/",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T13:42:43Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T13:42:43Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -3417,22 +3717,36 @@
         ]
       },
       "contact": {
-        "category": "published_shared",
+        "category": "published_named",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "Official company careers or shared founders/team route published; no individual founder inbox attributed."
+        "guidance": "The founder or company published this address. It is kept private; test emails go to a capture sink.",
+        "tier": "published",
+        "mailbox": "catch_all",
+        "receipts": [
+          {
+            "kind": "dmarc",
+            "label": "Listed in the company's DMARC (email authentication) record",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
+          {
+            "kind": "catch_all",
+            "label": "This server accepts every address, so the mailbox can't be confirmed",
+            "observedAt": "2026-12-06T13:42:43Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_coulomb_santanu_mondal_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: published_shared (DNS: valid_mx)",
+          "summary": "Contact: Published by the founder or company \u00b7 checked 2026-12-06",
           "sourceUrl": "https://www.coulomb.ai/",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T13:42:43Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T13:42:43Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -3547,20 +3861,34 @@
       "contact": {
         "category": "published_shared",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "Official company careers or shared founders/team route published; no individual founder inbox attributed."
+        "guidance": "Address format learned from this company's own addresses; the mailbox couldn't be confirmed.",
+        "tier": "likely",
+        "mailbox": "catch_all",
+        "receipts": [
+          {
+            "kind": "catch_all",
+            "label": "This server accepts every address, so the mailbox can't be confirmed",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
+          {
+            "kind": "avatar",
+            "label": "A public profile picture is registered to this address",
+            "observedAt": "2026-12-06T13:42:43Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_dodopayments_ayush_agarwal_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: published_shared (DNS: valid_mx)",
+          "summary": "Contact: Likely address \u00b7 checked 2026-12-06",
           "sourceUrl": "https://dodopayments.com/about",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T13:42:43Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T13:42:43Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -3676,20 +4004,29 @@
       "contact": {
         "category": "published_shared",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "Official company careers or shared founders/team route published; no individual founder inbox attributed."
+        "guidance": "Best guess from formats common at other startups; unconfirmed.",
+        "tier": "guess",
+        "mailbox": "catch_all",
+        "receipts": [
+          {
+            "kind": "catch_all",
+            "label": "This server accepts every address, so the mailbox can't be confirmed",
+            "observedAt": "2026-12-06T13:42:43Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_dodopayments_rishabh_goel_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: published_shared (DNS: valid_mx)",
+          "summary": "Contact: Best guess \u00b7 checked 2026-12-06",
           "sourceUrl": "https://dodopayments.com/about",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T13:42:43Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T13:42:43Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -3803,22 +4140,36 @@
         ]
       },
       "contact": {
-        "category": "unresolved",
+        "category": "published_shared",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "No published founder work email observed in permitted public sources; use official careers or company contact route."
+        "guidance": "Address format learned from this company's own addresses; the mailbox couldn't be confirmed.",
+        "tier": "likely",
+        "mailbox": "catch_all",
+        "receipts": [
+          {
+            "kind": "format_evidence",
+            "label": "Address format learned from 1 other address(es) at this company",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
+          {
+            "kind": "catch_all",
+            "label": "This server accepts every address, so the mailbox can't be confirmed",
+            "observedAt": "2026-12-06T13:42:43Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_equal_keshav_reddy_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: unresolved (DNS: valid_mx)",
+          "summary": "Contact: Likely address \u00b7 checked 2026-12-06",
           "sourceUrl": "https://www.equal.in/common/team/",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T13:42:43Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T13:42:43Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -3930,22 +4281,36 @@
         ]
       },
       "contact": {
-        "category": "unresolved",
+        "category": "published_named",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "No published founder work email observed in permitted public sources; use official careers or company contact route."
+        "guidance": "The founder or company published this address. It is kept private; test emails go to a capture sink.",
+        "tier": "published",
+        "mailbox": "catch_all",
+        "receipts": [
+          {
+            "kind": "researcher_note",
+            "label": "Found by manual research from a public source",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
+          {
+            "kind": "catch_all",
+            "label": "This server accepts every address, so the mailbox can't be confirmed",
+            "observedAt": "2026-12-06T13:42:43Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_equal_rajeev_ranjan_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: unresolved (DNS: valid_mx)",
+          "summary": "Contact: Published by the founder or company \u00b7 checked 2026-12-06",
           "sourceUrl": "https://www.equal.in/common/team/",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T13:42:43Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T13:42:43Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -4061,20 +4426,29 @@
       "contact": {
         "category": "published_shared",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "Official company careers or shared founders/team route published; no individual founder inbox attributed."
+        "guidance": "The company's mail server confirmed this mailbox exists. The address is kept private; test emails go to a capture sink.",
+        "tier": "verified",
+        "mailbox": "accepted",
+        "receipts": [
+          {
+            "kind": "mailbox_accepted",
+            "label": "The company's mail server confirmed this mailbox exists",
+            "observedAt": "2026-12-06T13:42:43Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_everstage_siva_rajamani_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: published_shared (DNS: valid_mx)",
+          "summary": "Contact: Mailbox confirmed \u00b7 checked 2026-12-06",
           "sourceUrl": "https://www.everstage.com/",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T13:42:43Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T13:42:43Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -4178,20 +4552,29 @@
       "contact": {
         "category": "published_shared",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "Official company careers or shared founders/team route published; no individual founder inbox attributed."
+        "guidance": "The company's mail server confirmed this mailbox exists. The address is kept private; test emails go to a capture sink.",
+        "tier": "verified",
+        "mailbox": "accepted",
+        "receipts": [
+          {
+            "kind": "mailbox_accepted",
+            "label": "The company's mail server confirmed this mailbox exists",
+            "observedAt": "2026-12-06T13:42:43Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_everstage_vivek_suriyamoorthy_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: published_shared (DNS: valid_mx)",
+          "summary": "Contact: Mailbox confirmed \u00b7 checked 2026-12-06",
           "sourceUrl": "https://www.everstage.com/",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T13:42:43Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T13:42:43Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -4291,22 +4674,46 @@
         ]
       },
       "contact": {
-        "category": "unresolved",
+        "category": "published_shared",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "No published founder work email observed in permitted public sources; use official careers or company contact route."
+        "guidance": "Only a shared company inbox was found.",
+        "tier": "shared",
+        "mailbox": "accepted",
+        "receipts": [
+          {
+            "kind": "site_page",
+            "label": "Published on the company's website",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
+          {
+            "kind": "researcher_note",
+            "label": "Found by manual research from a public source",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
+          {
+            "kind": "mailbox_accepted",
+            "label": "The company's mail server confirmed this mailbox exists",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
+          {
+            "kind": "mailbox_rejected",
+            "label": "The mail server said none of the likely addresses exist",
+            "observedAt": "2026-12-06T13:42:43Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_freightify_raghavendran_viswanathan_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: unresolved (DNS: valid_mx)",
+          "summary": "Contact: Shared company inbox only \u00b7 checked 2026-12-06",
           "sourceUrl": "https://www.freightify.com/about-us",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T13:42:43Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T13:42:43Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -4421,20 +4828,29 @@
       "contact": {
         "category": "unresolved",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "No published founder work email observed in permitted public sources; use official careers or company contact route."
+        "guidance": "Best guess from formats common at other startups; unconfirmed.",
+        "tier": "guess",
+        "mailbox": "blocked",
+        "receipts": [
+          {
+            "kind": "blocked",
+            "label": "The mail server refused our check (home-network IP), so the mailbox is unconfirmed",
+            "observedAt": "2026-12-06T13:42:43Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_greengrahi_shivali_sugand_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: unresolved (DNS: valid_mx)",
+          "summary": "Contact: Best guess \u00b7 checked 2026-12-06",
           "sourceUrl": "https://www.greengrahi.com/",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T13:42:43Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T13:42:43Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -4549,20 +4965,29 @@
       "contact": {
         "category": "unresolved",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "No published founder work email observed in permitted public sources; use official careers or company contact route."
+        "guidance": "Best guess from formats common at other startups; unconfirmed.",
+        "tier": "guess",
+        "mailbox": "blocked",
+        "receipts": [
+          {
+            "kind": "blocked",
+            "label": "The mail server refused our check (home-network IP), so the mailbox is unconfirmed",
+            "observedAt": "2026-12-06T13:42:43Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_greengrahi_siddharth_sharma_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: unresolved (DNS: valid_mx)",
+          "summary": "Contact: Best guess \u00b7 checked 2026-12-06",
           "sourceUrl": "https://www.greengrahi.com/",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T13:42:43Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T13:42:43Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -4674,22 +5099,31 @@
         ]
       },
       "contact": {
-        "category": "unresolved",
+        "category": "published_shared",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "No published founder work email observed in permitted public sources; use official careers or company contact route."
+        "guidance": "Best guess from formats common at other startups; unconfirmed.",
+        "tier": "guess",
+        "mailbox": "catch_all",
+        "receipts": [
+          {
+            "kind": "catch_all",
+            "label": "This server accepts every address, so the mailbox can't be confirmed",
+            "observedAt": "2026-12-06T13:42:43Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_houseeazy_deepak_bhatia_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: unresolved (DNS: valid_mx)",
+          "summary": "Contact: Best guess \u00b7 checked 2026-12-06",
           "sourceUrl": "https://www.houseeazy.com/about-us",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T13:42:43Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T13:42:43Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -4801,22 +5235,31 @@
         ]
       },
       "contact": {
-        "category": "unresolved",
+        "category": "published_shared",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "No published founder work email observed in permitted public sources; use official careers or company contact route."
+        "guidance": "Best guess from formats common at other startups; unconfirmed.",
+        "tier": "guess",
+        "mailbox": "catch_all",
+        "receipts": [
+          {
+            "kind": "catch_all",
+            "label": "This server accepts every address, so the mailbox can't be confirmed",
+            "observedAt": "2026-12-06T13:42:43Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_houseeazy_tarun_sainani_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: unresolved (DNS: valid_mx)",
+          "summary": "Contact: Best guess \u00b7 checked 2026-12-06",
           "sourceUrl": "https://www.houseeazy.com/about-us",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T13:42:43Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T13:42:43Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -4928,22 +5371,36 @@
         ]
       },
       "contact": {
-        "category": "unresolved",
+        "category": "published_named",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "No published founder work email observed in permitted public sources; use official careers or company contact route."
+        "guidance": "The founder or company published this address. It is kept private; test emails go to a capture sink.",
+        "tier": "published",
+        "mailbox": "catch_all",
+        "receipts": [
+          {
+            "kind": "site_page",
+            "label": "Published on the company's website",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
+          {
+            "kind": "catch_all",
+            "label": "This server accepts every address, so the mailbox can't be confirmed",
+            "observedAt": "2026-12-06T13:42:43Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_infer_suneel_matham_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: unresolved (DNS: valid_mx)",
+          "summary": "Contact: Published by the founder or company \u00b7 checked 2026-12-06",
           "sourceUrl": "https://www.ycombinator.com/companies/infer/jobs",
           "sourceFamily": "yc_directory",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T13:42:43Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T13:42:43Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -5059,20 +5516,39 @@
       "contact": {
         "category": "published_named",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "Official public source associates a named work route; domain mail configuration checked. Public app captures to .invalid sink only."
+        "guidance": "The founder or company published this address. It is kept private; test emails go to a capture sink.",
+        "tier": "published",
+        "mailbox": "catch_all",
+        "receipts": [
+          {
+            "kind": "site_page",
+            "label": "Published on the company's website",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
+          {
+            "kind": "researcher_note",
+            "label": "Found by manual research from a public source",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
+          {
+            "kind": "catch_all",
+            "label": "This server accepts every address, so the mailbox can't be confirmed",
+            "observedAt": "2026-12-06T13:42:43Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_infer_vaibhav_saxena_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: published_named (DNS: valid_mx)",
+          "summary": "Contact: Published by the founder or company \u00b7 checked 2026-12-06",
           "sourceUrl": "https://www.ycombinator.com/companies/infer/jobs",
           "sourceFamily": "yc_directory",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T13:42:43Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T13:42:43Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -5187,20 +5663,29 @@
       "contact": {
         "category": "published_shared",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "Official company careers or shared founders/team route published; no individual founder inbox attributed."
+        "guidance": "The company's mail server confirmed this mailbox exists. The address is kept private; test emails go to a capture sink.",
+        "tier": "verified",
+        "mailbox": "accepted",
+        "receipts": [
+          {
+            "kind": "mailbox_accepted",
+            "label": "The company's mail server confirmed this mailbox exists",
+            "observedAt": "2026-12-06T13:42:43Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_lab0_lakshya_gupta_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: published_shared (DNS: valid_mx)",
+          "summary": "Contact: Mailbox confirmed \u00b7 checked 2026-12-06",
           "sourceUrl": "https://lab0.ai/about",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T13:42:43Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T13:42:43Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -5315,20 +5800,29 @@
       "contact": {
         "category": "published_shared",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "Official company careers or shared founders/team route published; no individual founder inbox attributed."
+        "guidance": "The company's mail server confirmed this mailbox exists. The address is kept private; test emails go to a capture sink.",
+        "tier": "verified",
+        "mailbox": "accepted",
+        "receipts": [
+          {
+            "kind": "mailbox_accepted",
+            "label": "The company's mail server confirmed this mailbox exists",
+            "observedAt": "2026-12-06T13:42:43Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_lab0_onkar_borade_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: published_shared (DNS: valid_mx)",
+          "summary": "Contact: Mailbox confirmed \u00b7 checked 2026-12-06",
           "sourceUrl": "https://lab0.ai/about",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T13:42:43Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T13:42:43Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -5442,20 +5936,29 @@
       "contact": {
         "category": "published_shared",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "Official company careers or shared founders/team route published; no individual founder inbox attributed."
+        "guidance": "The company's mail server confirmed this mailbox exists. The address is kept private; test emails go to a capture sink.",
+        "tier": "verified",
+        "mailbox": "accepted",
+        "receipts": [
+          {
+            "kind": "mailbox_accepted",
+            "label": "The company's mail server confirmed this mailbox exists",
+            "observedAt": "2026-12-06T13:42:43Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_lentra_ankur_handa_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: published_shared (DNS: valid_mx)",
+          "summary": "Contact: Mailbox confirmed \u00b7 checked 2026-12-06",
           "sourceUrl": "https://lentra.ai/about-us",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T13:42:43Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T13:42:43Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -5557,20 +6060,23 @@
       "contact": {
         "category": "published_shared",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "Official company careers or shared founders/team route published; no individual founder inbox attributed."
+        "guidance": "Best guess from formats common at other startups; unconfirmed.",
+        "tier": "guess",
+        "mailbox": "not_tested",
+        "receipts": []
       },
       "evidence": [
         {
           "id": "ev_aff_lentra_d_venkatesh_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: published_shared (DNS: valid_mx)",
+          "summary": "Contact: Best guess \u00b7 checked 2026-12-06",
           "sourceUrl": "https://lentra.ai/about-us",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T13:42:43Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T13:42:43Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -5673,20 +6179,39 @@
       "contact": {
         "category": "unresolved",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T15:54:45Z",
         "isStale": false,
-        "guidance": "No published founder work email observed in permitted public sources; use official careers or company contact route."
+        "guidance": "The company's mail server confirmed this mailbox exists. The address is kept private; test emails go to a capture sink.",
+        "tier": "verified",
+        "mailbox": "accepted",
+        "receipts": [
+          {
+            "kind": "mail_domain",
+            "label": "The company's own pages publish email on a different domain from its website",
+            "observedAt": "2026-12-06T15:54:45Z"
+          },
+          {
+            "kind": "format_evidence",
+            "label": "Address format learned from 1 other address(es) at this company",
+            "observedAt": "2026-12-06T15:54:45Z"
+          },
+          {
+            "kind": "mailbox_accepted",
+            "label": "The company's mail server confirmed this mailbox exists",
+            "observedAt": "2026-12-06T15:54:45Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_navana_jai_nanavati_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: unresolved (DNS: valid_mx)",
+          "summary": "Contact: Mailbox confirmed \u00b7 checked 2026-12-06",
           "sourceUrl": "https://navana.ai/",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T15:54:45Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T15:54:45Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -5801,20 +6326,39 @@
       "contact": {
         "category": "unresolved",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T15:54:45Z",
         "isStale": false,
-        "guidance": "No published founder work email observed in permitted public sources; use official careers or company contact route."
+        "guidance": "The company's mail server confirmed this mailbox exists. The address is kept private; test emails go to a capture sink.",
+        "tier": "verified",
+        "mailbox": "accepted",
+        "receipts": [
+          {
+            "kind": "mail_domain",
+            "label": "The company's own pages publish email on a different domain from its website",
+            "observedAt": "2026-12-06T15:54:45Z"
+          },
+          {
+            "kind": "format_evidence",
+            "label": "Address format learned from 1 other address(es) at this company",
+            "observedAt": "2026-12-06T15:54:45Z"
+          },
+          {
+            "kind": "mailbox_accepted",
+            "label": "The company's mail server confirmed this mailbox exists",
+            "observedAt": "2026-12-06T15:54:45Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_navana_raoul_nanavati_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: unresolved (DNS: valid_mx)",
+          "summary": "Contact: Mailbox confirmed \u00b7 checked 2026-12-06",
           "sourceUrl": "https://navana.ai/",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T15:54:45Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T15:54:45Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -5930,22 +6474,36 @@
         ]
       },
       "contact": {
-        "category": "unresolved",
+        "category": "published_named",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "No published founder work email observed in permitted public sources; use official careers or company contact route."
+        "guidance": "The founder or company published this address. It is kept private; test emails go to a capture sink.",
+        "tier": "published",
+        "mailbox": "blocked",
+        "receipts": [
+          {
+            "kind": "dmarc",
+            "label": "Listed in the company's DMARC (email authentication) record",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
+          {
+            "kind": "blocked",
+            "label": "The mail server refused our check (home-network IP), so the mailbox is unconfirmed",
+            "observedAt": "2026-12-06T13:42:43Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_neysa_anindya_das_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: unresolved (DNS: valid_mx)",
+          "summary": "Contact: Published by the founder or company \u00b7 checked 2026-12-06",
           "sourceUrl": "https://neysa.ai/about-us/",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T13:42:43Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T13:42:43Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -6064,22 +6622,36 @@
         ]
       },
       "contact": {
-        "category": "unresolved",
+        "category": "published_shared",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "No published founder work email observed in permitted public sources; use official careers or company contact route."
+        "guidance": "Address format learned from this company's own addresses; the mailbox couldn't be confirmed.",
+        "tier": "likely",
+        "mailbox": "blocked",
+        "receipts": [
+          {
+            "kind": "format_evidence",
+            "label": "Address format learned from 1 other address(es) at this company",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
+          {
+            "kind": "blocked",
+            "label": "The mail server refused our check (home-network IP), so the mailbox is unconfirmed",
+            "observedAt": "2026-12-06T13:42:43Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_neysa_sharad_sanghi_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: unresolved (DNS: valid_mx)",
+          "summary": "Contact: Likely address \u00b7 checked 2026-12-06",
           "sourceUrl": "https://neysa.ai/about-us/",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T13:42:43Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T13:42:43Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -6193,22 +6765,31 @@
         ]
       },
       "contact": {
-        "category": "unresolved",
+        "category": "published_shared",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "No published founder work email observed in permitted public sources; use official careers or company contact route."
+        "guidance": "Best guess from formats common at other startups; unconfirmed.",
+        "tier": "guess",
+        "mailbox": "catch_all",
+        "receipts": [
+          {
+            "kind": "catch_all",
+            "label": "This server accepts every address, so the mailbox can't be confirmed",
+            "observedAt": "2026-12-06T13:42:43Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_portkey_ayush_garg_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: unresolved (DNS: valid_mx)",
+          "summary": "Contact: Best guess \u00b7 checked 2026-12-06",
           "sourceUrl": "https://portkey.ai/",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T13:42:43Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T13:42:43Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -6309,22 +6890,31 @@
         ]
       },
       "contact": {
-        "category": "unresolved",
+        "category": "published_shared",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "No published founder work email observed in permitted public sources; use official careers or company contact route."
+        "guidance": "Best guess from formats common at other startups; unconfirmed.",
+        "tier": "guess",
+        "mailbox": "catch_all",
+        "receipts": [
+          {
+            "kind": "catch_all",
+            "label": "This server accepts every address, so the mailbox can't be confirmed",
+            "observedAt": "2026-12-06T13:42:43Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_portkey_rohit_agarwal_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: unresolved (DNS: valid_mx)",
+          "summary": "Contact: Best guess \u00b7 checked 2026-12-06",
           "sourceUrl": "https://portkey.ai/",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T13:42:43Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T13:42:43Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -6424,22 +7014,36 @@
         ]
       },
       "contact": {
-        "category": "unresolved",
+        "category": "published_shared",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "No published founder work email observed in permitted public sources; use official careers or company contact route."
+        "guidance": "Address format learned from this company's own addresses; the mailbox couldn't be confirmed.",
+        "tier": "likely",
+        "mailbox": "blocked",
+        "receipts": [
+          {
+            "kind": "format_evidence",
+            "label": "Address format learned from 2 other address(es) at this company",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
+          {
+            "kind": "blocked",
+            "label": "The mail server refused our check (home-network IP), so the mailbox is unconfirmed",
+            "observedAt": "2026-12-06T13:42:43Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_qure_pooja_rao_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: unresolved (DNS: valid_mx)",
+          "summary": "Contact: Likely address \u00b7 checked 2026-12-06",
           "sourceUrl": "https://www.qure.ai/about-us",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T13:42:43Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T13:42:43Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -6557,22 +7161,36 @@
         ]
       },
       "contact": {
-        "category": "unresolved",
+        "category": "published_shared",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "No published founder work email observed in permitted public sources; use official careers or company contact route."
+        "guidance": "Address format learned from this company's own addresses; the mailbox couldn't be confirmed.",
+        "tier": "likely",
+        "mailbox": "blocked",
+        "receipts": [
+          {
+            "kind": "format_evidence",
+            "label": "Address format learned from 2 other address(es) at this company",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
+          {
+            "kind": "blocked",
+            "label": "The mail server refused our check (home-network IP), so the mailbox is unconfirmed",
+            "observedAt": "2026-12-06T13:42:43Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_qure_prashant_warier_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: unresolved (DNS: valid_mx)",
+          "summary": "Contact: Likely address \u00b7 checked 2026-12-06",
           "sourceUrl": "https://www.qure.ai/about-us",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T13:42:43Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T13:42:43Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -6687,22 +7305,31 @@
         ]
       },
       "contact": {
-        "category": "unresolved",
+        "category": "published_shared",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "No published founder work email observed in permitted public sources; use official careers or company contact route."
+        "guidance": "The company's mail server confirmed this mailbox exists. The address is kept private; test emails go to a capture sink.",
+        "tier": "verified",
+        "mailbox": "accepted",
+        "receipts": [
+          {
+            "kind": "mailbox_accepted",
+            "label": "The company's mail server confirmed this mailbox exists",
+            "observedAt": "2026-12-06T13:42:43Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_rocketlane_deepak_bala_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: unresolved (DNS: valid_mx)",
+          "summary": "Contact: Mailbox confirmed \u00b7 checked 2026-12-06",
           "sourceUrl": "https://www.rocketlane.com/",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T13:42:43Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T13:42:43Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -6805,22 +7432,31 @@
         ]
       },
       "contact": {
-        "category": "unresolved",
+        "category": "published_shared",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "No published founder work email observed in permitted public sources; use official careers or company contact route."
+        "guidance": "The company's mail server confirmed this mailbox exists. The address is kept private; test emails go to a capture sink.",
+        "tier": "verified",
+        "mailbox": "accepted",
+        "receipts": [
+          {
+            "kind": "mailbox_accepted",
+            "label": "The company's mail server confirmed this mailbox exists",
+            "observedAt": "2026-12-06T13:42:43Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_rocketlane_srikrishnan_g_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: unresolved (DNS: valid_mx)",
+          "summary": "Contact: Mailbox confirmed \u00b7 checked 2026-12-06",
           "sourceUrl": "https://www.rocketlane.com/",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T13:42:43Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T13:42:43Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -6922,20 +7558,34 @@
       "contact": {
         "category": "unresolved",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T15:54:45Z",
         "isStale": false,
-        "guidance": "No published founder work email observed in permitted public sources; use official careers or company contact route."
+        "guidance": "The company's mail server confirmed this mailbox exists. The address is kept private; test emails go to a capture sink.",
+        "tier": "verified",
+        "mailbox": "accepted",
+        "receipts": [
+          {
+            "kind": "format_prior",
+            "label": "Common address pattern (not learned from this company)",
+            "observedAt": "2026-12-06T15:54:45Z"
+          },
+          {
+            "kind": "mailbox_accepted",
+            "label": "The company's mail server confirmed this mailbox exists",
+            "observedAt": "2026-12-06T15:54:45Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_saaslabs_gaurav_sharma_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: unresolved (DNS: valid_mx)",
+          "summary": "Contact: Mailbox confirmed \u00b7 checked 2026-12-06",
           "sourceUrl": "https://www.saaslabs.co/about",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T15:54:45Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T15:54:45Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -7051,20 +7701,34 @@
       "contact": {
         "category": "published_named",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "Official public source associates a named work route; domain mail configuration checked. Public app captures to .invalid sink only."
+        "guidance": "The founder or company published this address. It is kept private; test emails go to a capture sink.",
+        "tier": "published",
+        "mailbox": "catch_all",
+        "receipts": [
+          {
+            "kind": "researcher_note",
+            "label": "Found by manual research from a public source",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
+          {
+            "kind": "catch_all",
+            "label": "This server accepts every address, so the mailbox can't be confirmed",
+            "observedAt": "2026-12-06T13:42:43Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_shortloop_vishnu_vinjam_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: published_named (DNS: valid_mx)",
+          "summary": "Contact: Published by the founder or company \u00b7 checked 2026-12-06",
           "sourceUrl": "https://shortloop.ai/contact",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T13:42:43Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T13:42:43Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -7178,22 +7842,31 @@
         ]
       },
       "contact": {
-        "category": "unresolved",
+        "category": "published_shared",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "No published founder work email observed in permitted public sources; use official careers or company contact route."
+        "guidance": "The company's mail server confirmed this mailbox exists. The address is kept private; test emails go to a capture sink.",
+        "tier": "verified",
+        "mailbox": "accepted",
+        "receipts": [
+          {
+            "kind": "mailbox_accepted",
+            "label": "The company's mail server confirmed this mailbox exists",
+            "observedAt": "2026-12-06T13:42:43Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_smallest_akshat_mandloi_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: unresolved (DNS: valid_mx)",
+          "summary": "Contact: Mailbox confirmed \u00b7 checked 2026-12-06",
           "sourceUrl": "https://www.smallest.ai/",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T13:42:43Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T13:42:43Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -7294,22 +7967,31 @@
         ]
       },
       "contact": {
-        "category": "unresolved",
+        "category": "published_shared",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "No published founder work email observed in permitted public sources; use official careers or company contact route."
+        "guidance": "The company's mail server confirmed this mailbox exists. The address is kept private; test emails go to a capture sink.",
+        "tier": "verified",
+        "mailbox": "accepted",
+        "receipts": [
+          {
+            "kind": "mailbox_accepted",
+            "label": "The company's mail server confirmed this mailbox exists",
+            "observedAt": "2026-12-06T13:42:43Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_smallest_sudarshan_kamath_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: unresolved (DNS: valid_mx)",
+          "summary": "Contact: Mailbox confirmed \u00b7 checked 2026-12-06",
           "sourceUrl": "https://www.smallest.ai/",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T13:42:43Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T13:42:43Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -7410,22 +8092,36 @@
         ]
       },
       "contact": {
-        "category": "unresolved",
+        "category": "published_named",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "No published founder work email observed in permitted public sources; use official careers or company contact route."
+        "guidance": "The company's mail server confirmed this mailbox exists. The address is kept private; test emails go to a capture sink.",
+        "tier": "verified",
+        "mailbox": "accepted",
+        "receipts": [
+          {
+            "kind": "site_page",
+            "label": "Published on the company's website",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
+          {
+            "kind": "mailbox_accepted",
+            "label": "The company's mail server confirmed this mailbox exists",
+            "observedAt": "2026-12-06T13:42:43Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_spendflo_ajay_balaji_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: unresolved (DNS: valid_mx)",
+          "summary": "Contact: Mailbox confirmed \u00b7 checked 2026-12-06",
           "sourceUrl": "https://www.spendflo.com/about-us",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T13:42:43Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T13:42:43Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -7525,22 +8221,36 @@
         ]
       },
       "contact": {
-        "category": "unresolved",
+        "category": "published_shared",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "No published founder work email observed in permitted public sources; use official careers or company contact route."
+        "guidance": "The company's mail server confirmed this mailbox exists. The address is kept private; test emails go to a capture sink.",
+        "tier": "verified",
+        "mailbox": "accepted",
+        "receipts": [
+          {
+            "kind": "format_evidence",
+            "label": "Address format learned from 1 other address(es) at this company",
+            "observedAt": "2026-12-06T13:42:43Z"
+          },
+          {
+            "kind": "mailbox_accepted",
+            "label": "The company's mail server confirmed this mailbox exists",
+            "observedAt": "2026-12-06T13:42:43Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_spendflo_siddharth_sridharan_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: unresolved (DNS: valid_mx)",
+          "summary": "Contact: Mailbox confirmed \u00b7 checked 2026-12-06",
           "sourceUrl": "https://www.spendflo.com/about-us",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T13:42:43Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T13:42:43Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -7641,20 +8351,39 @@
       "contact": {
         "category": "unresolved",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T15:54:45Z",
         "isStale": false,
-        "guidance": "No published founder work email observed in permitted public sources; use official careers or company contact route."
+        "guidance": "Best guess from formats common at other startups; unconfirmed.",
+        "tier": "guess",
+        "mailbox": "catch_all",
+        "receipts": [
+          {
+            "kind": "mail_domain",
+            "label": "The company's own pages publish email on a different domain from its website",
+            "observedAt": "2026-12-06T15:54:45Z"
+          },
+          {
+            "kind": "format_prior",
+            "label": "Common address pattern (not learned from this company)",
+            "observedAt": "2026-12-06T15:54:45Z"
+          },
+          {
+            "kind": "catch_all",
+            "label": "This server accepts every address, so the mailbox can't be confirmed",
+            "observedAt": "2026-12-06T15:54:45Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_squadstack_apurv_agrawal_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: unresolved (DNS: valid_mx)",
+          "summary": "Contact: Best guess \u00b7 checked 2026-12-06",
           "sourceUrl": "https://www.squadstack.ai/",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T15:54:45Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T15:54:45Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -7757,20 +8486,39 @@
       "contact": {
         "category": "unresolved",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T15:54:45Z",
         "isStale": false,
-        "guidance": "No published founder work email observed in permitted public sources; use official careers or company contact route."
+        "guidance": "Best guess from formats common at other startups; unconfirmed.",
+        "tier": "guess",
+        "mailbox": "catch_all",
+        "receipts": [
+          {
+            "kind": "mail_domain",
+            "label": "The company's own pages publish email on a different domain from its website",
+            "observedAt": "2026-12-06T15:54:45Z"
+          },
+          {
+            "kind": "format_prior",
+            "label": "Common address pattern (not learned from this company)",
+            "observedAt": "2026-12-06T15:54:45Z"
+          },
+          {
+            "kind": "catch_all",
+            "label": "This server accepts every address, so the mailbox can't be confirmed",
+            "observedAt": "2026-12-06T15:54:45Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_squadstack_vikas_gulati_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: unresolved (DNS: valid_mx)",
+          "summary": "Contact: Best guess \u00b7 checked 2026-12-06",
           "sourceUrl": "https://www.squadstack.ai/",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T15:54:45Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T15:54:45Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -7874,22 +8622,31 @@
         ]
       },
       "contact": {
-        "category": "unresolved",
+        "category": "published_shared",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "No published founder work email observed in permitted public sources; use official careers or company contact route."
+        "guidance": "The company's mail server confirmed this mailbox exists. The address is kept private; test emails go to a capture sink.",
+        "tier": "verified",
+        "mailbox": "accepted",
+        "receipts": [
+          {
+            "kind": "mailbox_accepted",
+            "label": "The company's mail server confirmed this mailbox exists",
+            "observedAt": "2026-12-06T13:42:43Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_superops_arvind_parthiban_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: unresolved (DNS: valid_mx)",
+          "summary": "Contact: Mailbox confirmed \u00b7 checked 2026-12-06",
           "sourceUrl": "https://superops.com/about-us",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T13:42:43Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T13:42:43Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -7989,22 +8746,31 @@
         ]
       },
       "contact": {
-        "category": "unresolved",
+        "category": "published_shared",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "No published founder work email observed in permitted public sources; use official careers or company contact route."
+        "guidance": "The company's mail server confirmed this mailbox exists. The address is kept private; test emails go to a capture sink.",
+        "tier": "verified",
+        "mailbox": "accepted",
+        "receipts": [
+          {
+            "kind": "mailbox_accepted",
+            "label": "The company's mail server confirmed this mailbox exists",
+            "observedAt": "2026-12-06T13:42:43Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_superops_jayakumar_k_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: unresolved (DNS: valid_mx)",
+          "summary": "Contact: Mailbox confirmed \u00b7 checked 2026-12-06",
           "sourceUrl": "https://superops.com/about-us",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T13:42:43Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T13:42:43Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -8109,22 +8875,31 @@
         ]
       },
       "contact": {
-        "category": "unresolved",
+        "category": "published_shared",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "No published founder work email observed in permitted public sources; use official careers or company contact route."
+        "guidance": "The company's mail server confirmed this mailbox exists. The address is kept private; test emails go to a capture sink.",
+        "tier": "verified",
+        "mailbox": "accepted",
+        "receipts": [
+          {
+            "kind": "mailbox_accepted",
+            "label": "The company's mail server confirmed this mailbox exists",
+            "observedAt": "2026-12-06T13:42:43Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_truefoundry_abhishek_choudhary_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: unresolved (DNS: valid_mx)",
+          "summary": "Contact: Mailbox confirmed \u00b7 checked 2026-12-06",
           "sourceUrl": "https://www.truefoundry.com/",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T13:42:43Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T13:42:43Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -8242,22 +9017,31 @@
         ]
       },
       "contact": {
-        "category": "unresolved",
+        "category": "published_shared",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "No published founder work email observed in permitted public sources; use official careers or company contact route."
+        "guidance": "The company's mail server confirmed this mailbox exists. The address is kept private; test emails go to a capture sink.",
+        "tier": "verified",
+        "mailbox": "accepted",
+        "receipts": [
+          {
+            "kind": "mailbox_accepted",
+            "label": "The company's mail server confirmed this mailbox exists",
+            "observedAt": "2026-12-06T13:42:43Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_truefoundry_nikunj_bajaj_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: unresolved (DNS: valid_mx)",
+          "summary": "Contact: Mailbox confirmed \u00b7 checked 2026-12-06",
           "sourceUrl": "https://www.truefoundry.com/",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T13:42:43Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T13:42:43Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -8373,22 +9157,31 @@
         ]
       },
       "contact": {
-        "category": "unresolved",
+        "category": "published_shared",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-05T16:20:00Z",
+        "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "No published founder work email observed in permitted public sources; use official careers or company contact route."
+        "guidance": "Best guess from formats common at other startups; unconfirmed.",
+        "tier": "guess",
+        "mailbox": "blocked",
+        "receipts": [
+          {
+            "kind": "blocked",
+            "label": "The mail server refused our check (home-network IP), so the mailbox is unconfirmed",
+            "observedAt": "2026-12-06T13:42:43Z"
+          }
+        ]
       },
       "evidence": [
         {
           "id": "ev_aff_zuper_anand_subbaraj_contact",
           "predicate": "contact_category",
-          "summary": "Sanitized contact observation: unresolved (DNS: valid_mx)",
+          "summary": "Contact: Best guess \u00b7 checked 2026-12-06",
           "sourceUrl": "https://www.zuper.co/",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-05T16:20:00Z",
+          "observedAt": "2026-12-06T13:42:43Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-04T16:20:00Z",
+          "expiresAt": "2027-01-05T13:42:43Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"

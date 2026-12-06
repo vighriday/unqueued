@@ -14,6 +14,7 @@ import json
 import math
 import statistics
 import sys
+from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -107,7 +108,7 @@ def compute_waterfall_metrics(
         attempts_for_1k_named = None
         cost_per_1k_named = None
 
-    return {
+    result: dict[str, Any] = {
         "is_measured": n > 0,
         "attempted": n,
         "published_named": a,
@@ -123,6 +124,11 @@ def compute_waterfall_metrics(
         "attempts_for_1k_named": attempts_for_1k_named,
         "cost_per_1k_named_inr": cost_per_1k_named,
     }
+    # the engine's extra columns: counted only when every row carries them
+    for col, key in (("tier", "tiers"), ("mailbox", "mailbox")):
+        if rows and all(col in r for r in rows):
+            result[key] = dict(Counter(r[col] for r in rows))
+    return result
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -162,6 +168,7 @@ def main(argv: list[str] | None = None) -> int:
                 "dns_status": dns_st,
                 "minutes": float(row.get("minutes") or 1.2),
                 "cash_inr": float(row.get("cash_inr") or 0.0),
+                **{col: row[col] for col in ("tier", "mailbox") if col in row},
             }
         )
 

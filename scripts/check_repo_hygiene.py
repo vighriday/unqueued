@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import csv
 import os
 import re
 import subprocess
@@ -105,9 +106,21 @@ def _is_binary(data: bytes) -> bool:
     return b"\x00" in data[:8192]
 
 
+def catalog_domains(root: Path) -> set[str]:
+    """Canonical domains of catalog companies; empty if the seed file is absent."""
+    path = root / "data" / "seed" / "companies.csv"
+    if not path.exists():
+        return set()
+    with path.open(newline="", encoding="utf-8") as fh:
+        return {
+            (row.get("canonical_domain") or "").strip().lower() for row in csv.DictReader(fh)
+        } - {""}
+
+
 def run_checks() -> list[str]:
     errors: list[str] = []
     files = _list_candidate_files()
+    domains = catalog_domains(ROOT)
 
     for path in files:
         if not path.exists() or path.is_dir():
@@ -131,6 +144,16 @@ def run_checks() -> list[str]:
                 for label, pattern in FORBIDDEN_TEXT_PATTERNS:
                     if pattern.search(line):
                         errors.append(f"[{label}] {rel}:{line_no}: forbidden reference detected")
+
+        # Founder addresses at catalog companies must never appear, in any tracked file.
+        if domains:
+            for line_no, line in enumerate(text.splitlines(), start=1):
+                for match in EMAIL_REGEX.findall(line):
+                    domain = match.rsplit("@", 1)[1].lower()
+                    if any(domain == d or domain.endswith("." + d) for d in domains):
+                        errors.append(
+                            f"[FOUNDER_EMAIL_LEAK] {rel}:{line_no}: catalog-domain email address in tracked file"
+                        )
 
         # Strict email guard on public data seed & example files.
         if rel.startswith("data/seed/") or rel.startswith("data/examples/"):

@@ -1,11 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { TierChip } from '../components/TierChip';
 import { WorkspaceLayout } from '../components/WorkspaceLayout';
 import { useCatalogCompanies } from '../hooks/useCatalogCompanies';
 import { HUBS } from '../lib/geo';
-import { formatDate, signalLabel, SOURCE_FAMILY_LABEL, toneClass } from '../lib/labels';
+import { formatDate, MAILBOX_LABEL, signalLabel, SOURCE_FAMILY_LABEL, TIER_LABEL, toneClass } from '../lib/labels';
 import { api } from '../services/api';
-import type { CatalogStatsResponse } from '../types/api';
+import type { CatalogStatsResponse, ContactTier, EmailEngineSummary, MailboxStatus } from '../types/api';
 
 const INR = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
 
@@ -43,6 +44,229 @@ function Bar({ label, value, total }: { label: string; value: number; total: num
   );
 }
 
+const MAILBOX_ROWS: Array<[keyof EmailEngineSummary['mailbox'], MailboxStatus]> = [
+  ['accepted', 'accepted'],
+  ['rejected', 'rejected'],
+  ['catchAll', 'catch_all'],
+  ['blocked', 'blocked'],
+  ['notTested', 'not_tested'],
+];
+
+const CARD = 'p-unit-6 rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-unit-4';
+const INPUT = 'rounded px-unit-3 py-unit-1.5 bg-light-surface border border-light-outline-variant text-body-sm';
+
+/** How each founder's contact was found: where it came from, how sure we are, and how well the format guess did. */
+function EmailEngineSection({ engine }: { engine: EmailEngineSummary }) {
+  const { attempted, accuracy } = engine;
+  const tiers = (Object.keys(TIER_LABEL) as ContactTier[]).filter((t) => t !== 'stale' || engine.tiers.stale > 0);
+  const calibrated =
+    engine.calibration?.positive === 'accepted' && engine.calibration.negative === 'rejected' && engine.calibration.ambiguous === 'catch_all';
+
+  return (
+    <section className="flex flex-col gap-unit-6" aria-labelledby="engine-title">
+      <div className="max-w-3xl flex flex-col gap-unit-2">
+        <div className="flex flex-wrap items-center gap-unit-3">
+          <h2 id="engine-title" className="font-title text-title-lg">How we found founder contacts</h2>
+          <span className={`px-unit-2 py-unit-0.5 rounded font-mono text-mono-sm ${engine.isMeasured ? toneClass('success') : toneClass('warning')}`}>
+            {engine.isMeasured ? 'Measured' : 'Not measured'}
+          </span>
+        </div>
+        {engine.isMeasured ? (
+          <>
+            <p className="font-body text-body-md">
+              We have a confirmed or published address for {engine.found} of {attempted} founders.
+            </p>
+            {engine.baseline && (
+              <p className="font-mono text-mono-sm text-light-on-surface-variant">
+                {`Before the engine: ${engine.baseline.found} of ${engine.baseline.attempted} (${engine.baseline.method}, ${formatDate(engine.baseline.date)})`}
+              </p>
+            )}
+            <p className="font-body text-body-sm text-light-on-surface-variant">
+              For the rest we have a likely address, a best guess, a shared company inbox or nothing. No founder address is shown anywhere in the app.
+            </p>
+          </>
+        ) : (
+          <p className="font-body text-body-sm text-light-on-surface-variant">The address search has not been run on this catalog yet.</p>
+        )}
+      </div>
+
+      {engine.isMeasured && (
+        <>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-unit-6">
+            <div className={`lg:col-span-7 ${CARD}`}>
+              <h3 id="waterfall-title" className="font-title text-title-md">Where each founder’s route was first found</h3>
+              <p className="font-body text-body-sm text-light-on-surface-variant">
+                Steps run in this order. Each founder is counted once, at the first step that found something.
+              </p>
+              <ol aria-labelledby="waterfall-title" className="flex flex-col gap-unit-3">
+                {engine.waterfall.map((s) => (
+                  <li key={s.stage}>
+                    <Bar label={s.label} value={s.resolved} total={attempted} />
+                  </li>
+                ))}
+              </ol>
+            </div>
+
+            <div className={`lg:col-span-5 ${CARD}`}>
+              <h3 id="tiers-title" className="font-title text-title-md">Founders by how sure we are of the address</h3>
+              <ul aria-labelledby="tiers-title" className="flex flex-col gap-unit-2">
+                {tiers.map((t) => (
+                  <li key={t} className="flex items-center justify-between gap-unit-3 p-unit-3 rounded bg-light-surface border border-light-outline-variant">
+                    <TierChip tier={t} />
+                    <span className="font-headline text-title-lg tabular-nums">{engine.tiers[t]}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-unit-6">
+            <div className={CARD}>
+              <h3 className="font-title text-title-md">What the mail servers told us</h3>
+              <p className="font-body text-body-sm text-light-on-surface-variant">
+                For founders whose company server answers, we asked the company’s mail server whether the mailbox exists. We never send a message to check.
+              </p>
+              <dl className="grid grid-cols-[1fr_auto] gap-x-unit-4 gap-y-unit-1.5 font-mono text-mono-sm">
+                {MAILBOX_ROWS.map(([key, status]) => (
+                  <Fragment key={key}>
+                    <dt>{MAILBOX_LABEL[status]}</dt>
+                    <dd className="tabular-nums">{engine.mailbox[key]}</dd>
+                  </Fragment>
+                ))}
+              </dl>
+              <h4 className="font-label text-label-lg pt-unit-2">Company mail servers</h4>
+              <dl className="grid grid-cols-[1fr_auto] gap-x-unit-4 gap-y-unit-1.5 font-mono text-mono-sm">
+                {Object.entries(engine.providers).map(([name, count]) => (
+                  <Fragment key={name}>
+                    <dt>{name.charAt(0).toUpperCase() + name.slice(1)}</dt>
+                    <dd className="tabular-nums">{count}</dd>
+                  </Fragment>
+                ))}
+                <dt className="border-t border-light-outline-variant pt-unit-1">Accept every address</dt>
+                <dd className="border-t border-light-outline-variant pt-unit-1 tabular-nums">{engine.catchAllDomains}</dd>
+                <dt>Refused our check</dt>
+                <dd className="tabular-nums">{engine.blockedDomains}</dd>
+              </dl>
+              <p className="font-mono text-mono-sm text-light-on-surface-variant">{engine.smtpSessions} short mail-server checks · no message sent</p>
+            </div>
+
+            <div className={CARD}>
+              <h3 className="font-title text-title-md">How well the address format was predicted</h3>
+              {accuracy.n > 0 ? (
+                <>
+                  <p className="font-body text-body-md">
+                    {`Format predicted right first time for ${accuracy.top1} of ${accuracy.n} known addresses (${accuracy.top3} of ${accuracy.n} in the top three)`}
+                  </p>
+                  {accuracy.n < 30 && (
+                    <p className="font-body text-body-sm text-light-on-surface-variant">That is a small set, so read it as a rough guide.</p>
+                  )}
+                </>
+              ) : (
+                <p className="font-body text-body-sm text-light-on-surface-variant">No known addresses to check the format against.</p>
+              )}
+              {calibrated && (
+                <>
+                  <h4 className="font-label text-label-lg pt-unit-2">Demonstration of the check</h4>
+                  <p className="font-body text-body-sm text-light-on-surface-variant">
+                    Calibration from the same run: a real company inbox was accepted, a made-up address at the same company was rejected, and a catch-all server was recognised.
+                  </p>
+                </>
+              )}
+            </div>
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
+
+function NumberField({ label, note, value, min, step, onChange }: { label: string; note: string; value: number; min: number; step: number | 'any'; onChange: (n: number) => void }) {
+  return (
+    <label className="flex flex-col gap-unit-1">
+      <span className="font-label text-label-sm">{label}</span>
+      <input type="number" min={min} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} className={INPUT} />
+      <span className="font-mono text-mono-sm text-light-on-surface-variant">{note}</span>
+    </label>
+  );
+}
+
+/** Cost per 1,000 founders from the engine's own measurements; every input says whether it was measured or assumed. */
+function EngineCostPanel({ engine }: { engine: EmailEngineSummary }) {
+  const [minutes, setMinutes] = useState<number | null>(null);
+  const [rate, setRate] = useState(300);
+  const [host, setHost] = useState(500);
+
+  const measuredMinutes = engine.manualMinutesTotal / engine.attempted;
+  const effectiveMinutes = minutes ?? measuredMinutes;
+  const foundRate = engine.found / engine.attempted;
+  const research = costModel(effectiveMinutes, rate, foundRate).per1kAttempts;
+  // The cash spent in the run, scaled to 1,000 founders; the host is one assumed run of 1,000 founders a month.
+  const cash = (engine.cashInr / engine.attempted) * 1000;
+  const total = research + cash + host;
+  const totalFound = foundRate > 0 ? total / foundRate : null;
+
+  const rows = [
+    {
+      k: 'Research time',
+      v: INR.format(research),
+      note: `${minutes === null ? `${engine.manualMinutesTotal} min ÷ ${engine.attempted} founders (measured)` : `${minutes} min per founder (your input)`} × ₹${rate}/h (assumption) × 1,000 founders`,
+    },
+    {
+      k: 'Machine time',
+      v: INR.format(cash),
+      note: `${engine.medianAutomatedSeconds} s (measured) × 1,000 founders = ${Math.round((engine.medianAutomatedSeconds * 1000) / 60)} min on a local machine; ₹${engine.cashInr} paid out in the run (measured)`,
+    },
+    { k: 'Clean-IP host', v: INR.format(host), note: `₹${host}/month (assumption), one run of 1,000 founders a month` },
+    { k: 'Per 1,000 founders researched', v: INR.format(total), note: `${INR.format(research)} + ${INR.format(cash)} + ${INR.format(host)}` },
+    {
+      k: 'Per 1,000 founders with a confirmed or published address',
+      v: totalFound === null ? 'N/A' : INR.format(totalFound),
+      note:
+        totalFound === null
+          ? 'No founder had a confirmed or published address'
+          : `${INR.format(total)} ÷ ${(foundRate * 100).toFixed(1)}% found (${engine.found} of ${engine.attempted}, measured), so about ${Math.round(1000 / foundRate).toLocaleString('en-IN')} founders researched`,
+    },
+  ];
+
+  return (
+    <div className={`lg:col-span-7 ${CARD}`}>
+      <h2 className="font-title text-title-lg">Cost per 1,000 founders</h2>
+      <p className="font-body text-body-sm text-light-on-surface-variant">
+        No paid service is used: the cost is research time plus a small always-on host. Every input is marked measured or assumption, and you
+        can change them. A confirmed mailbox means the company’s mail server said it exists, not that a message was delivered.
+      </p>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-unit-3">
+        <NumberField
+          label="Research time (measured wall-clock, includes agent-assisted web research)"
+          note={`measured: ${engine.manualMinutesTotal} min ÷ ${engine.attempted} founders`}
+          value={Number(effectiveMinutes.toFixed(3))}
+          min={0.1}
+          step="any"
+          onChange={(v) => setMinutes(Math.max(0.1, v || 0.1))}
+        />
+        <NumberField label="Research cost (₹/hour)" note="assumption" value={rate} min={0} step={50} onChange={(v) => setRate(Math.max(0, v || 0))} />
+        <NumberField
+          label="Clean-IP host (₹/month)"
+          note="assumption · a small server mail servers accept checks from"
+          value={host}
+          min={0}
+          step={50}
+          onChange={(v) => setHost(Math.max(0, v || 0))}
+        />
+      </div>
+      <dl className="flex flex-col divide-y divide-light-outline-variant rounded border border-light-outline-variant bg-light-surface">
+        {rows.map((r) => (
+          <div key={r.k} className="p-unit-4 grid grid-cols-[1fr_auto] gap-x-unit-3 gap-y-unit-1">
+            <dt className="font-label text-label-lg">{r.k}</dt>
+            <dd className="font-headline text-title-lg tabular-nums text-right">{r.v}</dd>
+            <dd className="col-span-2 font-mono text-mono-sm text-light-on-surface-variant">{r.note}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
 export function DataTransparencyPage() {
   const [stats, setStats] = useState<CatalogStatsResponse | null>(null);
   const [snapshot, setSnapshot] = useState(false);
@@ -70,6 +294,7 @@ export function DataTransparencyPage() {
   }, []);
 
   const audit = stats?.contactAuditSummary;
+  const engine = stats?.emailEngine?.isMeasured && stats.emailEngine.attempted > 0 ? stats.emailEngine : null;
   const n = audit?.attempted ?? 0;
   const reconciled = audit ? audit.publishedNamed + audit.publishedShared + audit.unresolved + audit.invalid === n : false;
   const measuredMinutes = audit?.medianMinutesPerAttempt ?? 1.2;
@@ -127,17 +352,20 @@ export function DataTransparencyPage() {
               ))}
             </dl>
 
+            {stats.emailEngine && <EmailEngineSection engine={stats.emailEngine} />}
+
             <section className="grid grid-cols-1 lg:grid-cols-12 gap-unit-6" aria-labelledby="audit-title">
               <div className="lg:col-span-5 p-unit-6 rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-unit-4">
                 <div className="flex items-center justify-between gap-unit-3">
-                  <h2 id="audit-title" className="font-title text-title-lg">Founder contact pilot</h2>
+                  <h2 id="audit-title" className="font-title text-title-lg">{engine ? 'Where the contact route came from' : 'Founder contact pilot'}</h2>
                   <span className={`px-unit-2 py-unit-0.5 rounded font-mono text-mono-sm ${audit.isMeasured ? toneClass('success') : toneClass('warning')}`}>
                     {audit.isMeasured ? 'Measured' : 'Not measured'}
                   </span>
                 </div>
                 <p className="font-body text-body-sm text-light-on-surface-variant">
-                  Every current founder role was researched on official pages, then the company mail domain was DNS-checked. Misses are
-                  counted, not dropped.
+                  {engine
+                    ? 'The source of each contact route, apart from how sure we are of it (shown above): a founder-specific address from a public source, a shared company route, or nothing published. Misses are counted, not dropped.'
+                    : 'Every current founder role was researched on official pages, then the company mail domain was DNS-checked. Misses are counted, not dropped.'}
                 </p>
                 <div className="flex h-3 rounded-full overflow-hidden" role="img" aria-label={`Of ${n} attempts: ${audit.publishedNamed} named, ${audit.publishedShared} shared, ${audit.unresolved} unresolved, ${audit.invalid} invalid`}>
                   {[
@@ -164,70 +392,74 @@ export function DataTransparencyPage() {
                 </p>
               </div>
 
-              <div className="lg:col-span-7 p-unit-6 rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-unit-4">
-                <h2 className="font-title text-title-lg">Cost per 1,000 founders</h2>
-                <p className="font-body text-body-sm text-light-on-surface-variant">
-                  No paid API is needed, so the cost is research time. Yield comes from the pilot above; time and rate are inputs you can
-                  change. A named route is not a delivered inbox.
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-unit-3">
-                  <label className="flex flex-col gap-unit-1">
-                    <span className="font-label text-label-sm">Minutes per attempt</span>
-                    <input
-                      type="number"
-                      min={0.1}
-                      step={0.1}
-                      value={effectiveMinutes}
-                      onChange={(e) => setMinutes(Math.max(0.1, Number(e.target.value) || 0.1))}
-                      className="rounded px-unit-3 py-unit-1.5 bg-light-surface border border-light-outline-variant text-body-sm"
-                    />
-                    <span className="font-mono text-mono-sm text-light-on-surface-variant">pilot median {measuredMinutes}</span>
-                  </label>
-                  <label className="flex flex-col gap-unit-1">
-                    <span className="font-label text-label-sm">Research cost (₹/hour)</span>
-                    <input
-                      type="number"
-                      min={0}
-                      step={50}
-                      value={rate}
-                      onChange={(e) => setRate(Math.max(0, Number(e.target.value) || 0))}
-                      className="rounded px-unit-3 py-unit-1.5 bg-light-surface border border-light-outline-variant text-body-sm"
-                    />
-                    <span className="font-mono text-mono-sm text-light-on-surface-variant">assumption</span>
-                  </label>
-                  <label className="flex items-start gap-unit-2 pt-unit-5 font-label text-label-sm cursor-pointer">
-                    <input type="checkbox" checked={countShared} onChange={(e) => setCountShared(e.target.checked)} className="mt-0.5 rounded-[4px] border-light-outline text-light-primary" />
-                    <span>Count shared routes as results</span>
-                  </label>
+              {engine ? (
+                <EngineCostPanel engine={engine} />
+              ) : (
+                <div className="lg:col-span-7 p-unit-6 rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-unit-4">
+                  <h2 className="font-title text-title-lg">Cost per 1,000 founders</h2>
+                  <p className="font-body text-body-sm text-light-on-surface-variant">
+                    No paid API is needed, so the cost is research time. Yield comes from the pilot above; time and rate are inputs you can
+                    change. A named route is not a delivered inbox.
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-unit-3">
+                    <label className="flex flex-col gap-unit-1">
+                      <span className="font-label text-label-sm">Minutes per attempt</span>
+                      <input
+                        type="number"
+                        min={0.1}
+                        step={0.1}
+                        value={effectiveMinutes}
+                        onChange={(e) => setMinutes(Math.max(0.1, Number(e.target.value) || 0.1))}
+                        className="rounded px-unit-3 py-unit-1.5 bg-light-surface border border-light-outline-variant text-body-sm"
+                      />
+                      <span className="font-mono text-mono-sm text-light-on-surface-variant">pilot median {measuredMinutes}</span>
+                    </label>
+                    <label className="flex flex-col gap-unit-1">
+                      <span className="font-label text-label-sm">Research cost (₹/hour)</span>
+                      <input
+                        type="number"
+                        min={0}
+                        step={50}
+                        value={rate}
+                        onChange={(e) => setRate(Math.max(0, Number(e.target.value) || 0))}
+                        className="rounded px-unit-3 py-unit-1.5 bg-light-surface border border-light-outline-variant text-body-sm"
+                      />
+                      <span className="font-mono text-mono-sm text-light-on-surface-variant">assumption</span>
+                    </label>
+                    <label className="flex items-start gap-unit-2 pt-unit-5 font-label text-label-sm cursor-pointer">
+                      <input type="checkbox" checked={countShared} onChange={(e) => setCountShared(e.target.checked)} className="mt-0.5 rounded-[4px] border-light-outline text-light-primary" />
+                      <span>Count shared routes as results</span>
+                    </label>
+                  </div>
+                  <dl className="grid grid-cols-1 sm:grid-cols-2 gap-unit-3">
+                    {[
+                      { k: '1,000 attempts', v: `${INR.format(cost.per1kAttempts)} · ${cost.hoursPer1k.toFixed(0)} h`, note: '₹0 paid API' },
+                      { k: 'Measured yield', v: n ? `${(namedYield * 100).toFixed(1)}%` : 'N/A', note: countShared ? '(A + S) / N' : 'A / N' },
+                      {
+                        k: 'Attempts for 1,000 results',
+                        v: cost.attemptsFor1k ? cost.attemptsFor1k.toLocaleString('en-IN') : 'N/A',
+                        note: 'misses included',
+                      },
+                      {
+                        k: 'Cost per result',
+                        v: cost.perResult !== null ? INR.format(cost.perResult) : 'N/A (zero yield)',
+                        note: cost.per1kResults !== null ? `${INR.format(cost.per1kResults)} per 1,000` : '',
+                      },
+                    ].map((t) => (
+                      <div key={t.k} className="p-unit-4 rounded bg-light-surface border border-light-outline-variant">
+                        <dt className="font-mono text-mono-sm text-light-on-surface-variant">{t.k}</dt>
+                        <dd className="font-headline text-title-lg tabular-nums">{t.v}</dd>
+                        {t.note && <dd className="font-mono text-mono-sm text-light-on-surface-variant">{t.note}</dd>}
+                      </div>
+                    ))}
+                  </dl>
+                  <p className="font-body text-body-sm text-light-on-surface-variant">
+                    At a {(namedYield * 100).toFixed(1)}% yield, keyless public-web research alone is expensive per named route. The scalable
+                    plan is to keep this local pass for every founder and buy paid lookups only for the unresolved tail, comparing the full
+                    plan price per unique verified result.
+                  </p>
                 </div>
-                <dl className="grid grid-cols-1 sm:grid-cols-2 gap-unit-3">
-                  {[
-                    { k: '1,000 attempts', v: `${INR.format(cost.per1kAttempts)} · ${cost.hoursPer1k.toFixed(0)} h`, note: '₹0 paid API' },
-                    { k: 'Measured yield', v: n ? `${(namedYield * 100).toFixed(1)}%` : 'N/A', note: countShared ? '(A + S) / N' : 'A / N' },
-                    {
-                      k: 'Attempts for 1,000 results',
-                      v: cost.attemptsFor1k ? cost.attemptsFor1k.toLocaleString('en-IN') : 'N/A',
-                      note: 'misses included',
-                    },
-                    {
-                      k: 'Cost per result',
-                      v: cost.perResult !== null ? INR.format(cost.perResult) : 'N/A (zero yield)',
-                      note: cost.per1kResults !== null ? `${INR.format(cost.per1kResults)} per 1,000` : '',
-                    },
-                  ].map((t) => (
-                    <div key={t.k} className="p-unit-4 rounded bg-light-surface border border-light-outline-variant">
-                      <dt className="font-mono text-mono-sm text-light-on-surface-variant">{t.k}</dt>
-                      <dd className="font-headline text-title-lg tabular-nums">{t.v}</dd>
-                      {t.note && <dd className="font-mono text-mono-sm text-light-on-surface-variant">{t.note}</dd>}
-                    </div>
-                  ))}
-                </dl>
-                <p className="font-body text-body-sm text-light-on-surface-variant">
-                  At a {(namedYield * 100).toFixed(1)}% yield, keyless public-web research alone is expensive per named route. The scalable
-                  plan is to keep this local pass for every founder and buy paid lookups only for the unresolved tail, comparing the full
-                  plan price per unique verified result.
-                </p>
-              </div>
+              )}
             </section>
 
             <section className="grid grid-cols-1 md:grid-cols-3 gap-unit-6">

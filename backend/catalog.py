@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import json
+import logging
+import re
 import sqlite3
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Any
+from typing import Any, get_args
 from urllib.parse import quote
 
 from backend.config import (
@@ -25,15 +27,23 @@ from backend.schemas import (
     CompanyListItem,
     CompanySummary,
     ContactAuditSummary,
+    ContactCategory,
+    ContactReceipt,
+    ContactTier,
     CostEstimateSummary,
     DiscoveryListing,
     DiversityMetrics,
+    EmailEngineSummary,
     EvidenceSummary,
     FounderBackground,
+    MailboxStatus,
     PersonDossierResponse,
+    ReceiptKind,
     SanitizedContactInfo,
     SignalSummary,
 )
+
+logger = logging.getLogger("unqueued.catalog")
 
 
 def parse_iso_utc(value: str | None) -> datetime | None:
@@ -156,7 +166,67 @@ CONTACT_GUIDANCE = {
     "published_shared": "Official company careers or shared founders/team route published; no individual founder inbox attributed.",
     "unresolved": "No published founder work email observed in permitted public sources; use official careers or company contact route.",
     "invalid": "Mail configuration invalid or affiliation retired; outreach route blocked.",
+    # Keyed by tier: a row that carries one is described by it, an older row by its category.
+    "verified": "The company's mail server confirmed this mailbox exists. The address is kept private; test emails go to a capture sink.",
+    "published": "The founder or company published this address. It is kept private; test emails go to a capture sink.",
+    "likely": "Address format learned from this company's own addresses; the mailbox couldn't be confirmed.",
+    # A likely row lifted from a common pattern by an avatar (receipt format_prior): see list_active_affiliations.
+    "likely_prior": "A common address pattern, backed by a public profile picture; the mailbox couldn't be confirmed.",
+    "guess": "Best guess from formats common at other startups; unconfirmed.",
+    "shared": "Only a shared company inbox was found.",
+    "none": "No usable route found in public sources.",
+    "stale": "A published address is no longer accepted by the mail server.",
 }
+CONTACT_TIER_LABEL = {
+    "verified": "Mailbox confirmed",
+    "published": "Published by the founder or company",
+    "likely": "Likely address",
+    "guess": "Best guess",
+    "shared": "Shared company inbox only",
+    "none": "No route found",
+    "stale": "Published address no longer accepted",
+}
+
+
+def _camel(raw: dict[str, Any]) -> dict[str, Any]:
+    return {re.sub(r"_([a-z0-9])", lambda m: m.group(1).upper(), k): v for k, v in raw.items()}
+
+
+def _email_engine_summary(raw: Any) -> EmailEngineSummary | None:
+    """Manifest ``email_engine_summary`` (snake_case) as the camelCase API model; None when absent."""
+    if not isinstance(raw, dict) or not raw:
+        return None
+    try:
+        return EmailEngineSummary.model_validate(
+            {
+                **_camel(raw),
+                "mailbox": _camel(raw["mailbox"]),
+                "accuracy": _camel(raw["accuracy"]),
+                "accuracyWithColleagues": _camel(raw["accuracy_with_colleagues"]),
+            }
+        )
+    except (KeyError, AttributeError, TypeError, ValueError):  # a partial or drifted manifest
+        logger.warning("email_engine_summary is malformed; serving stats without it", exc_info=True)
+        return None
+
+
+def _receipts(raw: Any) -> list[ContactReceipt]:
+    """The well-formed receipts of a known kind; anything else in the row is skipped, not a 500."""
+    out = []
+    for r in raw if isinstance(raw, list) else []:
+        if (
+            isinstance(r, dict)
+            and r.get("kind") in get_args(ReceiptKind)
+            and isinstance(r.get("label"), str)
+            and isinstance(r.get("observedAt"), str)
+        ):
+            out.append(ContactReceipt(kind=r["kind"], label=r["label"], observedAt=r["observedAt"]))
+    return out
+
+
+def _known(value: Any, literal: Any) -> Any:
+    """An evidence value that the API contract does not know is dropped, never a 500."""
+    return value if value in get_args(literal) else None
 
 
 class CatalogStore:
@@ -306,6 +376,7 @@ class CatalogStore:
                 distinctSourceFamilies=len(source_families),
             ),
             contactAuditSummary=audit_summary,
+            emailEngine=_email_engine_summary(manifest.get("email_engine_summary")),
             costEstimates=CostEstimateSummary(
                 isAssumption=True,
                 currency="INR",
@@ -333,6 +404,10 @@ class CatalogStore:
             cat = val.get("category", "unresolved")
             dns = val.get("dns_status", "not_checked")
             summary = f"Sanitized contact observation: {cat} (DNS: {dns})"
+            tier = _known(val.get("tier"), ContactTier)
+            if tier:
+                checked = str(val.get("checked_at") or row["observed_at"])[:10]
+                summary = f"Contact: {CONTACT_TIER_LABEL[tier]} · checked {checked}"
 
         return EvidenceSummary(
             id=str(row["id"]),
@@ -469,15 +544,29 @@ class CatalogStore:
                 checked_at = None
                 c_stale = False
 
-            if cat not in CONTACT_GUIDANCE:
+            if cat not in get_args(ContactCategory):  # CONTACT_GUIDANCE also holds tier names
                 cat = "unresolved"
+
+            tier = mailbox = None
+            receipts: list[ContactReceipt] = []
+            if contact_meta:
+                tier = _known(cval.get("tier"), ContactTier)
+                mailbox = _known(cval.get("mailbox"), MailboxStatus)
+                receipts = _receipts(cval.get("receipts"))
 
             contact_info = SanitizedContactInfo(
                 category=cat,  # type: ignore[arg-type]
                 dnsStatus=dns_st,  # type: ignore[arg-type]
                 checkedAt=checked_at,
                 isStale=c_stale,
-                guidance=CONTACT_GUIDANCE[cat],
+                guidance=CONTACT_GUIDANCE[
+                    "likely_prior"
+                    if tier == "likely" and any(r.kind == "format_prior" for r in receipts)
+                    else tier or cat
+                ],
+                tier=tier,
+                mailbox=mailbox,
+                receipts=receipts,
             )
 
             records.append(
@@ -567,6 +656,7 @@ class CatalogStore:
                             displayName=rec.display_name,
                             role=rec.role,
                             contactCategory=rec.contact.category,
+                            contactTier=rec.contact.tier,
                         )
                         for rec in recs
                     ],

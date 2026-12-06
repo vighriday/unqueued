@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" width="900" height="380" role="img" aria-labelledby="t d">
+<title id="t">From 2 of 54 founders with a known address to 25 found</title>
+<desc id="d">unqueued found an address for 25 of 54 founders, up from 2 of 54 before the email engine. 18 are confirmed by the company's own mail server, 7 are published by the company, 8 are likely, 20 are best guesses, 1 is a shared inbox and 0 have nothing usable. The engine held 32 short mail-server conversations, sent no email and used no paid APIs.</desc>
+<style>
+text{font-family:ui-sans-serif,-apple-system,"Segoe UI",Inter,Roboto,sans-serif;font-variant-numeric:tabular-nums}
+.eb{font-size:10.5px;font-weight:600;letter-spacing:.14em;fill:#B8F4D1}
+.eb2{font-size:10px;font-weight:600;letter-spacing:.14em;fill:#9CA8A1}
+.h{font-size:21px;font-weight:600;fill:#F8F8F3;letter-spacing:-.01em}
+.m{font-size:11px;fill:#9CA8A1}
+.m2{font-size:10.5px;fill:#9CA8A1}
+.v{font-size:12px;font-weight:600;fill:#F8F8F3}
+.n{font-size:30px;font-weight:600;fill:#F8F8F3;letter-spacing:-.02em}
+.l{font-size:12.5px;font-weight:600;fill:#F8F8F3}
+.st{font-size:10px;letter-spacing:.1em;fill:#9CA8A1}
+.sg{font-size:13px;font-weight:600}
+.big{font-size:40px;font-weight:600;letter-spacing:-.02em}
+.of{font-size:20px;font-weight:500}
+.g{transform-box:fill-box;transform-origin:0 50%;animation:grow 1.2s cubic-bezier(.16,.84,.3,1) both}
+.d1{animation-delay:.05s}.d2{animation-delay:.15s}.d3{animation-delay:.25s}.d4{animation-delay:.35s}.d5{animation-delay:.45s}.d6{animation-delay:.6s}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.g{animation:none}}
+</style>
+
+<rect x=".5" y=".5" width="899" height="379" rx="16" fill="#111614" stroke="#26302B"/>
+<text x="40" y="46" class="eb">HOW EACH ADDRESS IS FOUND</text>
+<text x="40" y="80" class="h">From 2 known addresses to 25, with nothing sent.</text>
+<text x="612" y="46" class="m">Before</text>
+<rect x="662" y="38" width="120" height="8" rx="4" fill="#26302B"/>
+<rect class="g d1" x="662" y="38" width="4.4" height="8" rx="4" fill="#9CA8A1"/>
+<text x="794" y="46" class="v">2 of 54</text>
+<text x="612" y="70" class="m">Now</text>
+<rect x="662" y="62" width="120" height="8" rx="4" fill="#26302B"/>
+<rect class="g d3" x="662" y="62" width="55.6" height="8" rx="4" fill="#B8F4D1"/>
+<text x="794" y="70" class="v">25 of 54</text>
+<rect x="704" y="98" width="156" height="148" rx="14" fill="#194B3B" stroke="#B8F4D1" stroke-opacity=".25"/>
+<text x="40" y="118" class="st" style="fill:#9CA8A1">01</text>
+<rect x="40" y="128" width="128" height="6" rx="3" fill="#26302B" />
+<rect class="g d1" x="40" y="128" width="128.0" height="6" rx="3" fill="#9CA8A1"/>
+<text x="40" y="172" class="n" style="fill:#F8F8F3">54</text>
+<text x="40" y="196" class="l" style="fill:#F8F8F3">Founders</text>
+<text x="40" y="213" class="m" style="fill:#9CA8A1">Only 2 had a known</text>
+<text x="40" y="228" class="m" style="fill:#9CA8A1">address to start</text>
+<text x="206" y="118" class="st" style="fill:#9CA8A1">02</text>
+<rect x="206" y="128" width="128" height="6" rx="3" fill="#26302B" />
+<rect class="g d2" x="206" y="128" width="16.6" height="6" rx="3" fill="#7FCBA3"/>
+<text x="206" y="172" class="n" style="fill:#F8F8F3">7</text>
+<text x="206" y="196" class="l" style="fill:#F8F8F3">Company pages &amp; DNS</text>
+<text x="206" y="213" class="m" style="fill:#9CA8A1">Addresses a company</text>
+<text x="206" y="228" class="m" style="fill:#9CA8A1">already publishes</text>
+<text x="372" y="118" class="st" style="fill:#9CA8A1">03</text>
+<rect x="372" y="128" width="128" height="6" rx="3" fill="#26302B" />
+<rect class="g d3" x="372" y="128" width="19.0" height="6" rx="3" fill="#4D9A7B"/>
+<text x="372" y="172" class="n" style="fill:#F8F8F3">8</text>
+<text x="372" y="196" class="l" style="fill:#F8F8F3">Format learned</text>
+<text x="372" y="213" class="m" style="fill:#9CA8A1">Fits the company's own</text>
+<text x="372" y="228" class="m" style="fill:#9CA8A1">pattern; marked likely</text>
+<text x="538" y="118" class="st" style="fill:#9CA8A1">04</text>
+<rect x="538" y="128" width="128" height="6" rx="3" fill="#26302B" />
+<rect class="g d4" x="538" y="128" width="42.7" height="6" rx="3" fill="#B8F4D1"/>
+<text x="538" y="172" class="n" style="fill:#F8F8F3">18</text>
+<text x="538" y="196" class="l" style="fill:#F8F8F3">Mail server asked</text>
+<text x="538" y="213" class="m" style="fill:#9CA8A1">The company's own server</text>
+<text x="538" y="228" class="m" style="fill:#9CA8A1">confirms. Nothing sent.</text>
+<text x="718" y="118" class="st" style="fill:#B8F4D1">05</text>
+<rect x="718" y="128" width="128" height="6" rx="3" fill="#B8F4D1" fill-opacity=".22"/>
+<g class="g d5"><rect x="718" y="128" width="59.3" height="6" rx="3" fill="#7FCBA3"/><rect x="718" y="128" width="42.7" height="6" rx="3" fill="#B8F4D1"/></g>
+<text x="718" y="172" class="n" style="fill:#B8F4D1">25</text>
+<text x="718" y="196" class="l" style="fill:#F8F8F3">Founders found</text>
+<text x="718" y="213" class="m" style="fill:#B8F4D1">18 confirmed and</text>
+<text x="718" y="228" class="m" style="fill:#B8F4D1">7 published</text>
+<line x1="40" y1="262" x2="860" y2="262" stroke="#26302B"/>
+<text x="40" y="285" class="eb2">WHERE ALL 54 FOUNDERS LANDED</text>
+<text x="860" y="285" text-anchor="end" class="m2">Found = confirmed or published. Likely and best guess stay labelled as estimates.</text>
+<clipPath id="c"><rect x="40" y="295" width="820" height="24" rx="8"/></clipPath>
+<g clip-path="url(#c)"><g class="g d6">
+<rect x="40.0" y="295" width="273.3" height="24" fill="#B8F4D1" stroke="#111614" stroke-width="2"/>
+<text x="52.0" y="311.5" class="sg" style="fill:#111614">18</text>
+<rect x="313.3" y="295" width="106.3" height="24" fill="#7FCBA3" stroke="#111614" stroke-width="2"/>
+<text x="325.3" y="311.5" class="sg" style="fill:#111614">7</text>
+<rect x="419.6" y="295" width="121.5" height="24" fill="#4D9A7B" stroke="#111614" stroke-width="2"/>
+<text x="431.6" y="311.5" class="sg" style="fill:#111614">8</text>
+<rect x="541.1" y="295" width="303.7" height="24" fill="#24604D" stroke="#111614" stroke-width="2"/>
+<text x="553.1" y="311.5" class="sg" style="fill:#F8F8F3">20</text>
+<rect x="844.8" y="295" width="15.2" height="24" fill="#2F3D37" stroke="#111614" stroke-width="2"/>
+<rect x="861.0" y="296" width="-2.0" height="22" rx="3" fill="#111614" stroke="#B8F4D1" stroke-opacity=".6" stroke-dasharray="3 2"/>
+</g></g>
+<rect x="40" y="334" width="10" height="10" rx="2.5" fill="#B8F4D1" stroke="#F8F8F3" stroke-opacity=".35"/>
+<text x="56" y="343" class="m" style="fill:#F8F8F3">Mailbox confirmed <tspan style="font-weight:600">18</tspan></text>
+<rect x="198.0" y="334" width="10" height="10" rx="2.5" fill="#7FCBA3" stroke="#F8F8F3" stroke-opacity=".35"/>
+<text x="214.0" y="343" class="m" style="fill:#F8F8F3">Published <tspan style="font-weight:600">7</tspan></text>
+<rect x="308.8" y="334" width="10" height="10" rx="2.5" fill="#4D9A7B" stroke="#F8F8F3" stroke-opacity=".35"/>
+<text x="324.8" y="343" class="m" style="fill:#F8F8F3">Likely <tspan style="font-weight:600">8</tspan></text>
+<rect x="401.9" y="334" width="10" height="10" rx="2.5" fill="#24604D" stroke="#F8F8F3" stroke-opacity=".35"/>
+<text x="417.9" y="343" class="m" style="fill:#F8F8F3">Best guess <tspan style="font-weight:600">20</tspan></text>
+<rect x="518.6" y="334" width="10" height="10" rx="2.5" fill="#2F3D37" stroke="#F8F8F3" stroke-opacity=".35"/>
+<text x="534.6" y="343" class="m" style="fill:#F8F8F3">Shared inbox <tspan style="font-weight:600">1</tspan></text>
+<rect x="647.1" y="334" width="10" height="10" rx="2.5" fill="#111614" stroke="#B8F4D1" stroke-opacity=".6" stroke-dasharray="2 1.5"/>
+<text x="663.1" y="343" class="m" style="fill:#F8F8F3">None <tspan style="font-weight:600">0</tspan></text>
+<text x="40" y="364" class="m2">32 mail-server conversations. 15 domains accept any address and 5 refuse the check, so those stay unconfirmed.</text>
+</svg>

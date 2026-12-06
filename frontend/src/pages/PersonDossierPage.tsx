@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { TierChip } from '../components/TierChip';
 import { WorkspaceLayout } from '../components/WorkspaceLayout';
 import {
   CONTACT_LABEL,
   DNS_LABEL,
   formatDate,
   hostOf,
+  MAILBOX_LABEL,
   PREDICATE_LABEL,
   PRESENCE_LABEL,
   signalLabel,
@@ -15,6 +17,9 @@ import {
 import { api } from '../services/api';
 import { useWorkspace } from '../state/workspaceContext';
 import type { PersonDossierResponse } from '../types/api';
+
+/** Steps that confirm nothing (a guessed pattern, a mailbox left unconfirmed, company-level context) get a muted marker instead of the primary one. */
+const UNCONFIRMED_RECEIPTS = new Set(['format_prior', 'catch_all', 'blocked', 'mailbox_rejected', 'mail_domain']);
 
 function Chips({ items, empty }: { items: string[]; empty: string }) {
   if (items.length === 0) return <span className="font-body text-body-sm text-light-on-surface-variant">{empty}</span>;
@@ -75,6 +80,7 @@ export function PersonDossierPage() {
   const discovery = dossier?.evidence.filter((e) => e.predicate === 'discovery_listing') ?? [];
   const trail = dossier?.evidence.filter((e) => e.predicate !== 'contact_category' && e.predicate !== 'discovery_listing') ?? [];
   const starred = id ? shortlist.includes(id) : false;
+  const receipts = dossier?.contact.receipts ?? [];
 
   return (
     <WorkspaceLayout breadcrumb="Workspace / Founder dossier" stagePill="Step 2 · Dossier">
@@ -246,9 +252,27 @@ export function PersonDossierPage() {
 
               <section className="bg-light-surface-container-low border border-light-outline-variant rounded-md p-unit-6 flex flex-col gap-unit-2">
                 <h2 className="font-title text-title-md">Contact route</h2>
-                <strong className="font-body text-body-md">{CONTACT_LABEL[dossier.contact.category].label}</strong>
+                {dossier.contact.tier ? (
+                  <div className="self-start">
+                    <TierChip tier={dossier.contact.tier} large />
+                  </div>
+                ) : (
+                  <strong className="font-body text-body-md">{CONTACT_LABEL[dossier.contact.category].label}</strong>
+                )}
                 <p className="font-body text-body-sm text-light-on-surface-variant">{dossier.contact.guidance}</p>
                 <dl className="font-mono text-mono-sm text-light-on-surface-variant grid grid-cols-[auto_1fr] gap-x-unit-3 gap-y-unit-1">
+                  {dossier.contact.tier && (
+                    <>
+                      <dt>Company&apos;s published route</dt>
+                      <dd>{CONTACT_LABEL[dossier.contact.category].label}</dd>
+                    </>
+                  )}
+                  {dossier.contact.mailbox && (
+                    <>
+                      <dt>Mailbox</dt>
+                      <dd>{MAILBOX_LABEL[dossier.contact.mailbox]}</dd>
+                    </>
+                  )}
                   <dt>Domain mail</dt>
                   <dd>{DNS_LABEL[dossier.contact.dnsStatus]}</dd>
                   <dt>Checked</dt>
@@ -257,8 +281,27 @@ export function PersonDossierPage() {
                     {dossier.contact.isStale ? ' · due for recheck' : ''}
                   </dd>
                 </dl>
+                {receipts.length > 0 && (
+                  <div className="mt-unit-2">
+                    <h3 className="font-mono text-mono-sm text-light-on-surface-variant mb-unit-2">How we found and checked it</h3>
+                    <ol aria-label="How this route was found and checked" className="ml-unit-1.5 border-l border-light-outline-variant flex flex-col gap-unit-3">
+                      {receipts.map((r, i) => (
+                        <li key={`${r.kind}-${i}`} className="relative pl-unit-4">
+                          <span
+                            aria-hidden="true"
+                            className={`absolute -left-[5px] top-[7px] h-[9px] w-[9px] rounded-full ring-2 ring-light-surface-container-low ${UNCONFIRMED_RECEIPTS.has(r.kind) ? 'bg-light-outline' : 'bg-light-primary'}`}
+                          />
+                          <p className="font-body text-body-sm">{r.label}</p>
+                          <time dateTime={r.observedAt} className="font-mono text-mono-sm text-light-on-surface-variant">
+                            {formatDate(r.observedAt)}
+                          </time>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                )}
                 <p className="font-body text-body-sm text-light-on-surface-variant">
-                  Unqueued never shows or stores email addresses and never sends mail to founders.
+                  Addresses are never shown publicly. The app captures test emails to a sink; nothing is sent to founders.
                 </p>
               </section>
 

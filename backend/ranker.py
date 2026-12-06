@@ -510,6 +510,7 @@ class RankerService:
                     evidenceIds=ev_ids,
                     hardUnknownFlags=hard_unknowns,
                     contactCategory=rec.contact.category,
+                    contactTier=rec.contact.tier,
                 )
             )
 

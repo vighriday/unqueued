@@ -4,8 +4,11 @@ from __future__ import annotations
 
 import json
 
+from backend.api import create_app
 from backend.config import FIXED_CAPTURE_SINK, ROOT_DIR
 from fastapi.testclient import TestClient
+
+from tests.conftest import EngineCatalog
 
 
 def test_full_e2e_user_journey_against_real_semantic_catalog(
@@ -208,3 +211,73 @@ def test_catalog_companies_endpoint_groups_founders_and_hubs(api_client: TestCli
             assert listing["sourceFamily"] in {"vc_portfolio", "yc_directory"}
             assert listing["sourceUrl"].startswith("https://")
     assert "@" not in resp.text
+
+
+def test_contact_tiers_receipts_and_engine_summary_over_http(engine_catalog: EngineCatalog) -> None:
+    client = TestClient(create_app(engine_catalog.settings))
+
+    stats = client.get("/api/v1/catalog/stats").json()
+    engine = stats["emailEngine"]
+    assert engine["attempted"] == 54
+    assert set(engine) == {
+        "isMeasured", "attempted", "tiers", "found", "waterfall", "mailbox", "providers",
+        "catchAllDomains", "blockedDomains", "accuracy", "accuracyWithColleagues",
+        "calibration", "medianAutomatedSeconds", "manualMinutesTotal", "smtpSessions", "cashInr",
+        "baseline",
+    }  # fmt: skip
+    assert engine["mailbox"]["catchAll"] == 5 and engine["accuracy"]["founderTop1"] == 9
+    assert engine["baseline"] == {
+        "found": 2,
+        "attempted": 54,
+        "method": "manual check of official pages",
+        "date": "2026-12-05",
+    }
+
+    verified = client.get(f"/api/v1/people/{engine_catalog.verified}").json()["contact"]
+    assert (verified["tier"], verified["mailbox"]) == ("verified", "accepted")
+    assert [r["kind"] for r in verified["receipts"]] == ["site_page", "mailbox_accepted"]
+    assert set(verified["receipts"][0]) == {"kind", "label", "observedAt"}
+
+    legacy = client.get(f"/api/v1/people/{engine_catalog.legacy}").json()["contact"]
+    assert (legacy["tier"], legacy["mailbox"], legacy["receipts"]) == (None, None, [])
+
+    founders = {
+        f["affiliationId"]: f["contactTier"]
+        for c in client.get("/api/v1/catalog/companies").json()["companies"]
+        for f in c["founders"]
+    }
+    assert (founders[engine_catalog.verified], founders[engine_catalog.legacy]) == (
+        "verified",
+        None,
+    )
+
+    matches = client.post(
+        "/api/v1/matches",
+        json={
+            "profileVersion": 1,
+            "confirmedFacts": {
+                "skills": ["Python", "SQL"],
+                "projects": [],
+                "institutions": [],
+                "pastEmployers": [],
+                "interests": [],
+                "targetRoles": ["Backend Engineer"],
+            },
+            "filters": {"limit": 100},
+        },
+    ).json()["results"]
+    tiers = {m["affiliationId"]: m["contactTier"] for m in matches}
+    assert {"verified", None} <= set(tiers.values())
+
+    for affiliation_id in founders:
+        assert "@" not in client.get(f"/api/v1/people/{affiliation_id}").text
+    assert "@" not in json.dumps(stats) + json.dumps(matches)
+
+
+def test_engine_summary_is_null_when_the_manifest_has_none(engine_catalog: EngineCatalog) -> None:
+    path = engine_catalog.settings.catalog_manifest_path
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    del manifest["email_engine_summary"]
+    path.write_text(json.dumps(manifest), encoding="utf-8")
+    stats = TestClient(create_app(engine_catalog.settings)).get("/api/v1/catalog/stats").json()
+    assert stats["emailEngine"] is None

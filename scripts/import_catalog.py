@@ -703,6 +703,7 @@ def write_manifest(
 
     manifest_path = seed_dir / "catalog_manifest.json"
     existing_audit: dict[str, Any] = {}
+    existing_engine: dict[str, Any] = {}
     counts_dict = {k: len(v) for k, v in accepted.items()}
     source_families = sorted({ev["source_family"] for ev in accepted["evidence"]})
     cities = sorted({c["city"] for c in accepted["companies"]})
@@ -711,6 +712,7 @@ def write_manifest(
         try:
             existing_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
             existing_audit = existing_manifest.get("contact_audit_summary", {})
+            existing_engine = existing_manifest.get("email_engine_summary", {})
             if (
                 existing_manifest.get("importer_version") == "0.3.0"
                 and existing_manifest.get("file_sha256") == file_hashes
@@ -723,7 +725,7 @@ def write_manifest(
             ):
                 return str(existing_manifest["release_id"])
         except Exception:
-            existing_audit = {}
+            existing_audit, existing_engine = {}, {}
 
     # Content-addressed release: the date is the newest observation in the data, never the
     # build clock, so rebuilding identical CSVs on any machine or day yields the same release.
@@ -743,6 +745,8 @@ def write_manifest(
         "license_terms_reviewed": True,
         "contact_audit_summary": existing_audit,
     }
+    if existing_engine:  # written by scripts/find_emails.py; the importer only carries it over
+        manifest["email_engine_summary"] = existing_engine
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
     return release_id
 
