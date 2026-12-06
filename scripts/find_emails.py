@@ -69,7 +69,7 @@ MAILBOX = ("accepted", "rejected", "catch_all", "blocked", "not_tested")
 STAGES = (  # first stage that produced the final tier's evidence
     ("published_site", "Published on the company's website"),
     ("published_dns", "Listed in the company's DNS records"),
-    ("researcher_note", "Found by manual research"),
+    ("researcher_note", "Found by researching public pages"),
     ("format_verified", "Format inferred, mailbox confirmed"),
     ("format_likely", "Format inferred from this company's addresses"),
     ("avatar_likely", "Pattern guess backed by a public profile picture"),

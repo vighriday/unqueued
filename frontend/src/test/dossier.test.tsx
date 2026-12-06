@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { TIER_LABEL } from '../lib/labels';
+import { MAILBOX_LABEL, TIER_LABEL } from '../lib/labels';
 import { DiscoverPage } from '../pages/DiscoverPage';
 import { DraftReviewPage } from '../pages/DraftReviewPage';
 import { PersonDossierPage } from '../pages/PersonDossierPage';
@@ -67,7 +67,7 @@ const dossier = {
     mailbox: 'accepted',
     receipts: [
       { kind: 'format_evidence', label: 'Address format learned from 2 other address(es) at this company', observedAt: '2026-12-05T09:00:00Z' },
-      { kind: 'mailbox_accepted', label: 'The company’s mail server confirmed this mailbox exists', observedAt: '2026-12-06T13:42:43Z' },
+      { kind: 'mailbox_accepted', label: "The company's mail server confirmed this mailbox exists", observedAt: '2026-12-06T13:42:43Z' },
     ],
   },
   evidence: [],
@@ -88,25 +88,55 @@ describe('TIER_LABEL', () => {
   });
 });
 
+describe('MAILBOX_LABEL', () => {
+  it('uses the agreed wording for a confirmed mailbox and never says delivered', () => {
+    expect(MAILBOX_LABEL.accepted).toBe("The company's mail server confirmed this mailbox exists");
+    expect(Object.values(MAILBOX_LABEL).join(' ')).not.toMatch(/deliver/i);
+  });
+});
+
 describe('PersonDossierPage contact card', () => {
   it('shows the tier, the mailbox check and the receipt trail in order, without any address', async () => {
     mockApi({ '/api/v1/people/aff_acme_riya_rao': dossier });
     renderAt('/people/aff_acme_riya_rao', [['/people/:id', <PersonDossierPage />]]);
 
     expect(await screen.findByText('Mailbox confirmed')).toBeInTheDocument();
-    expect(screen.getByText('Confirmed by the company’s mail server')).toBeInTheDocument();
+    expect(screen.getByText('Mailbox').nextElementSibling).toHaveTextContent("The company's mail server confirmed this mailbox exists");
+    // the attribution axis sits beside the tier: where the route came from, not how sure we are
+    expect(screen.getByText('Source').nextElementSibling).toHaveTextContent('Shared team route');
 
     const trail = screen.getByRole('list', { name: 'How this route was found and checked' });
     const steps = within(trail).getAllByRole('listitem');
     expect(steps).toHaveLength(2);
     expect(steps[0]).toHaveTextContent('Address format learned from 2 other address(es) at this company');
     expect(steps[0]).toHaveTextContent('5 Dec 2026');
-    expect(steps[1]).toHaveTextContent('The company’s mail server confirmed this mailbox exists');
+    expect(steps[1]).toHaveTextContent("The company's mail server confirmed this mailbox exists");
     expect(steps[1]).toHaveTextContent('6 Dec 2026');
 
     expect(
       screen.getByText('Addresses are never shown publicly. The app captures test emails to a sink; nothing is sent to founders.'),
     ).toBeInTheDocument();
+    expect(document.body.textContent).not.toContain('@');
+  });
+
+  it('lists a pattern guess in the trail and the source row beside a guess tier', async () => {
+    const guess = {
+      ...dossier.contact,
+      category: 'unresolved',
+      tier: 'guess',
+      mailbox: 'catch_all',
+      receipts: [
+        { kind: 'format_prior', label: 'Address pattern common at other Indian startups', observedAt: '2026-12-06T13:42:43Z' },
+        { kind: 'catch_all', label: 'This server accepts every address, so the mailbox can’t be confirmed', observedAt: '2026-12-06T13:42:43Z' },
+      ],
+    };
+    mockApi({ '/api/v1/people/aff_acme_riya_rao': { ...dossier, contact: guess } });
+    renderAt('/people/aff_acme_riya_rao', [['/people/:id', <PersonDossierPage />]]);
+
+    expect(await screen.findByText('Best guess')).toBeInTheDocument();
+    expect(screen.getByText('Source').nextElementSibling).toHaveTextContent('No public route');
+    const steps = within(screen.getByRole('list', { name: 'How this route was found and checked' })).getAllByRole('listitem');
+    expect(steps[0]).toHaveTextContent('Address pattern common at other Indian startups');
     expect(document.body.textContent).not.toContain('@');
   });
 
@@ -116,6 +146,7 @@ describe('PersonDossierPage contact card', () => {
     renderAt('/people/aff_acme_riya_rao', [['/people/:id', <PersonDossierPage />]]);
 
     expect(await screen.findByText('Shared team route')).toBeInTheDocument();
+    expect(screen.queryByText('Source')).not.toBeInTheDocument(); // the label already is the source
     expect(screen.queryByRole('list', { name: 'How this route was found and checked' })).not.toBeInTheDocument();
   });
 });

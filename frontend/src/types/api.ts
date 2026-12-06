@@ -16,6 +16,7 @@ export type ContactReceiptKind =
   | 'soa'
   | 'researcher_note'
   | 'format_evidence'
+  | 'format_prior'
   | 'mailbox_accepted'
   | 'mailbox_rejected'
   | 'catch_all'
@@ -72,6 +73,13 @@ export interface EmailAccuracy {
   founderTop1: number;
 }
 
+export interface EmailBaseline {
+  found: number;
+  attempted: number;
+  method: string;
+  date: string;
+}
+
 export interface EmailEngineSummary {
   isMeasured: boolean;
   attempted: number;
@@ -95,6 +103,7 @@ export interface EmailEngineSummary {
   manualMinutesTotal: number;
   smtpSessions: number;
   cashInr: number;
+  baseline?: EmailBaseline | null;
 }
 
 export interface CatalogStatsResponse {

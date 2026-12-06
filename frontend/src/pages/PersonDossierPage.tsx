@@ -18,8 +18,8 @@ import { api } from '../services/api';
 import { useWorkspace } from '../state/workspaceContext';
 import type { PersonDossierResponse } from '../types/api';
 
-/** Checks that left the mailbox unconfirmed get a muted marker instead of the primary one. */
-const UNCONFIRMED_RECEIPTS = new Set(['catch_all', 'blocked', 'mailbox_rejected']);
+/** Steps that confirm nothing (a guessed pattern, a mailbox left unconfirmed) get a muted marker instead of the primary one. */
+const UNCONFIRMED_RECEIPTS = new Set(['format_prior', 'catch_all', 'blocked', 'mailbox_rejected']);
 
 function Chips({ items, empty }: { items: string[]; empty: string }) {
   if (items.length === 0) return <span className="font-body text-body-sm text-light-on-surface-variant">{empty}</span>;
@@ -261,6 +261,12 @@ export function PersonDossierPage() {
                 )}
                 <p className="font-body text-body-sm text-light-on-surface-variant">{dossier.contact.guidance}</p>
                 <dl className="font-mono text-mono-sm text-light-on-surface-variant grid grid-cols-[auto_1fr] gap-x-unit-3 gap-y-unit-1">
+                  {dossier.contact.tier && (
+                    <>
+                      <dt>Source</dt>
+                      <dd>{CONTACT_LABEL[dossier.contact.category].label}</dd>
+                    </>
+                  )}
                   {dossier.contact.mailbox && (
                     <>
                       <dt>Mailbox</dt>

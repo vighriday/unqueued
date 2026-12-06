@@ -76,8 +76,13 @@ function EmailEngineSection({ engine }: { engine: EmailEngineSummary }) {
             <p className="font-body text-body-md">
               We have a confirmed or published address for {engine.found} of {attempted} founders.
             </p>
+            {engine.baseline && (
+              <p className="font-mono text-mono-sm text-light-on-surface-variant">
+                {`Before the engine: ${engine.baseline.found} of ${engine.baseline.attempted} (${engine.baseline.method}, ${formatDate(engine.baseline.date)})`}
+              </p>
+            )}
             <p className="font-body text-body-sm text-light-on-surface-variant">
-              For the rest we have a likely address, a best guess, a shared company inbox or nothing. No address is shown anywhere in the app.
+              For the rest we have a likely address, a best guess, a shared company inbox or nothing. No founder address is shown anywhere in the app.
             </p>
           </>
         ) : (
@@ -119,7 +124,7 @@ function EmailEngineSection({ engine }: { engine: EmailEngineSummary }) {
             <div className={CARD}>
               <h3 className="font-title text-title-md">What the mail servers told us</h3>
               <p className="font-body text-body-sm text-light-on-surface-variant">
-                For each founder we asked the company’s mail server whether the mailbox exists. We never send a message to check.
+                For founders whose company server answers, we asked the company’s mail server whether the mailbox exists. We never send a message to check.
               </p>
               <dl className="grid grid-cols-[1fr_auto] gap-x-unit-4 gap-y-unit-1.5 font-mono text-mono-sm">
                 {MAILBOX_ROWS.map(([key, status]) => (
@@ -139,7 +144,7 @@ function EmailEngineSection({ engine }: { engine: EmailEngineSummary }) {
                 ))}
                 <dt className="border-t border-light-outline-variant pt-unit-1">Accept every address</dt>
                 <dd className="border-t border-light-outline-variant pt-unit-1 tabular-nums">{engine.catchAllDomains}</dd>
-                <dt>Refused our check from a home connection</dt>
+                <dt>Refused our check</dt>
                 <dd className="tabular-nums">{engine.blockedDomains}</dd>
               </dl>
               <p className="font-mono text-mono-sm text-light-on-surface-variant">{engine.smtpSessions} short mail-server checks · no message sent</p>
@@ -160,9 +165,12 @@ function EmailEngineSection({ engine }: { engine: EmailEngineSummary }) {
                 <p className="font-body text-body-sm text-light-on-surface-variant">No known addresses to check the format against.</p>
               )}
               {calibrated && (
-                <p className="font-body text-body-sm text-light-on-surface-variant">
-                  Checked on known addresses first: a real inbox was accepted, a made-up one rejected, and a catch-all server recognised
-                </p>
+                <>
+                  <h4 className="font-label text-label-lg pt-unit-2">Demonstration of the check</h4>
+                  <p className="font-body text-body-sm text-light-on-surface-variant">
+                    Calibration from the same run: a real company inbox was accepted, a made-up address at the same company was rejected, and a catch-all server was recognised.
+                  </p>
+                </>
               )}
             </div>
           </div>
@@ -199,7 +207,7 @@ function EngineCostPanel({ engine }: { engine: EmailEngineSummary }) {
 
   const rows = [
     {
-      k: 'Manual research',
+      k: 'Research time',
       v: INR.format(research),
       note: `${minutes === null ? `${engine.manualMinutesTotal} min ÷ ${engine.attempted} founders (measured)` : `${minutes} min per founder (your input)`} × ₹${rate}/h (assumption) × 1,000 founders`,
     },
@@ -229,7 +237,7 @@ function EngineCostPanel({ engine }: { engine: EmailEngineSummary }) {
       </p>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-unit-3">
         <NumberField
-          label="Manual minutes per founder"
+          label="Research time (measured wall-clock, includes agent-assisted web research)"
           note={`measured: ${engine.manualMinutesTotal} min ÷ ${engine.attempted} founders`}
           value={Number(effectiveMinutes.toFixed(3))}
           min={0.1}
@@ -349,14 +357,15 @@ export function DataTransparencyPage() {
             <section className="grid grid-cols-1 lg:grid-cols-12 gap-unit-6" aria-labelledby="audit-title">
               <div className="lg:col-span-5 p-unit-6 rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-unit-4">
                 <div className="flex items-center justify-between gap-unit-3">
-                  <h2 id="audit-title" className="font-title text-title-lg">Founder contact pilot</h2>
+                  <h2 id="audit-title" className="font-title text-title-lg">{engine ? 'Where the contact route came from' : 'Founder contact pilot'}</h2>
                   <span className={`px-unit-2 py-unit-0.5 rounded font-mono text-mono-sm ${audit.isMeasured ? toneClass('success') : toneClass('warning')}`}>
                     {audit.isMeasured ? 'Measured' : 'Not measured'}
                   </span>
                 </div>
                 <p className="font-body text-body-sm text-light-on-surface-variant">
-                  Every current founder role was researched on official pages, then the company mail domain was DNS-checked. Misses are
-                  counted, not dropped.
+                  {engine
+                    ? 'The source of each contact route, apart from how sure we are of it (shown above): a founder-specific address from a public source, a shared company route, or nothing published. Misses are counted, not dropped.'
+                    : 'Every current founder role was researched on official pages, then the company mail domain was DNS-checked. Misses are counted, not dropped.'}
                 </p>
                 <div className="flex h-3 rounded-full overflow-hidden" role="img" aria-label={`Of ${n} attempts: ${audit.publishedNamed} named, ${audit.publishedShared} shared, ${audit.unresolved} unresolved, ${audit.invalid} invalid`}>
                   {[

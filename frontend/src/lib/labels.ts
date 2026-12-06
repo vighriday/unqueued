@@ -55,7 +55,7 @@ export const TIER_BADGE: Record<ContactTier, string> = {
 };
 
 export const MAILBOX_LABEL: Record<MailboxStatus, string> = {
-  accepted: 'Confirmed by the company’s mail server',
+  accepted: "The company's mail server confirmed this mailbox exists",
   rejected: 'The mail server said it doesn’t exist',
   catch_all: 'The server accepts every address, so it can’t be confirmed',
   blocked: 'The mail server refused our check',
