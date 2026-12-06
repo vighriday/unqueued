@@ -1,0 +1,160 @@
+"""Contact tiers, evidence receipts and the public sanitizer (pure functions).
+
+Receipt labels are fixed copy keyed by kind: no scraped text, address or format ever reaches one.
+``public_value`` then refuses to return anything that still contains an ``@``.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any, Literal
+
+from scripts.email_engine.patterns import Candidate
+from scripts.email_engine.sources import Found
+from scripts.email_engine.verify import MailboxResult
+
+Tier = Literal["verified", "published", "likely", "guess", "shared", "none", "stale"]
+Category = Literal["published_named", "published_shared", "unresolved"]
+ReceiptKind = Literal[
+    "site_page",
+    "grievance_officer",
+    "dmarc",
+    "soa",
+    "researcher_note",
+    "format_evidence",
+    "mailbox_accepted",
+    "mailbox_rejected",
+    "catch_all",
+    "blocked",
+    "avatar",
+]
+
+_LABELS: dict[str, str] = {
+    "site_page": "Published on the company's website",
+    "grievance_officer": "Listed as the company's grievance officer contact",
+    "dmarc": "Listed in the company's DMARC (email authentication) record",
+    "soa": "Listed as the contact in the company's domain (DNS) records",
+    "researcher_note": "Found by manual research from a public source",
+    "format_evidence": "Address format learned from {n} other address(es) at this company",
+    "mailbox_accepted": "The company's mail server confirmed this mailbox exists",
+    "mailbox_rejected": "The company's mail server said this mailbox does not exist",
+    "catch_all": "This server accepts every address, so the mailbox can't be confirmed",
+    "blocked": "The mail server refused our check (home-network IP), so the mailbox is unconfirmed",
+    "avatar": "A public profile picture is registered to this address",
+}
+_MAILBOX_RECEIPT = {
+    "accepted": "mailbox_accepted",
+    "rejected": "mailbox_rejected",
+    "catch_all": "catch_all",
+    "blocked": "blocked",
+}
+_RANK = {"verified": 0, "published": 1, "likely": 2, "guess": 3}  # precedence, best first
+
+
+@dataclass(frozen=True)
+class Receipt:
+    kind: ReceiptKind
+    label: str
+    observed_at: str
+
+
+@dataclass
+class Decision:
+    tier: Tier
+    best_address: str | None
+    category: Category
+    mailbox_status: MailboxResult
+    receipts: list[Receipt]
+
+
+def decide(
+    founder_published: list[Found],
+    shared: list[Found],
+    cands: list[Candidate],
+    mailbox: dict[str, MailboxResult],
+    catch_all: bool | None,
+    observed_at: str,
+    avatar: dict[str, bool | None] | None = None,
+) -> Decision:
+    """One tier per affiliation. ``cands`` arrive best first; ties on tier keep that order."""
+    avatar = avatar or {}
+
+    def status(address: str) -> MailboxResult:
+        return mailbox.get(address) or ("catch_all" if catch_all else "not_tested")
+
+    def accepted(address: str) -> bool:  # an every-address server confirms nothing
+        return status(address) == "accepted" and catch_all is not True
+
+    published = list(dict.fromkeys(f.address for f in founder_published))
+    options: list[tuple[Tier, str, Candidate | None]] = [
+        ("verified" if accepted(a) else "published", a, None)
+        for a in published
+        if status(a) != "rejected"
+    ]
+    for c in cands:
+        if c.address in published or status(c.address) == "rejected":
+            continue
+        if accepted(c.address):
+            tier: Tier = "verified"
+        elif c.basis == "domain_format" or avatar.get(c.address) is True:  # a prior is no evidence
+            tier = "likely"
+        else:
+            tier = "guess"
+        options.append((tier, c.address, c))
+
+    best: str | None
+    cand: Candidate | None
+    if options:
+        tier, best, cand = min(options, key=lambda o: _RANK[o[0]])
+    elif published:  # every published address was rejected and nothing else is usable
+        tier, best, cand = "stale", published[0], None
+    elif shared:
+        tier, best, cand = "shared", shared[0].address, None
+    else:
+        tier, best, cand = "none", None, None
+
+    state = status(best) if best else "not_tested"
+    kinds = list(dict.fromkeys(f.kind for f in (*founder_published, *shared) if f.address == best))
+    if cand and cand.basis == "domain_format":
+        kinds.append("format_evidence")
+    if state in _MAILBOX_RECEIPT:
+        kinds.append(_MAILBOX_RECEIPT[state])
+    if cand and tier != "verified" and avatar.get(cand.address) is True:
+        kinds.append("avatar")
+    n = cand.evidence_count if cand else 0
+    receipts = [Receipt(k, _LABELS[k].format(n=n), observed_at) for k in kinds]
+
+    category: Category = (
+        "published_named" if published else "published_shared" if shared else "unresolved"
+    )
+    return Decision(tier, best, category, state, receipts)
+
+
+def _reject_addresses(value: Any) -> None:
+    if isinstance(value, dict):
+        for k, v in value.items():
+            _reject_addresses(k)
+            _reject_addresses(v)
+    elif isinstance(value, list | tuple):
+        for v in value:
+            _reject_addresses(v)
+    elif isinstance(value, str) and "@" in value:
+        raise ValueError("public evidence must not contain an address")  # never echo the value
+
+
+def public_value(decision: Decision, dns_status: str, checked_at: str, method: str) -> dict:
+    """The evidence value_json: no address, no format. Raises ValueError if any string has an ``@``."""
+    value = {
+        "category": decision.category,
+        "dns_status": dns_status,
+        "checked_at": checked_at,
+        "method": method,
+        "tier": decision.tier,
+        "mailbox": decision.mailbox_status,
+        "receipts": [
+            {"kind": r.kind, "label": r.label, "observedAt": r.observed_at}
+            for r in decision.receipts
+        ],
+    }
+    _reject_addresses(value)
+    return value
