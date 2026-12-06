@@ -6,6 +6,40 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-06
+
+### Security
+- **Closed an arbitrary file read in the SPA fallback.** The catch-all route exposed its dist directory and index file as query parameters (`GET /anything?_index=/path`). Both are now bound in a closure, with containment and traversal tests.
+- **Response hardening.** CSP (same-origin scripts, no `eval`, `frame-ancestors 'none'`), `X-Frame-Options`, COOP and `Permissions-Policy` on every response, including early `403`/`413` rejections; hashed assets cache as immutable while `index.html` and `/api` stay uncached.
+- **Review no longer trusts the client's claim map.** `/drafts/review` regenerates the deterministic clause bank from confirmed facts and live evidence, and the signed digest now binds the claim manifest, `issuedAt` and `expiresAt`.
+
+### Added
+- `GET /api/v1/catalog/companies` and a `hub` match filter (Delhi NCR = New Delhi + Gurugram + Noida); the static snapshot ships the company list for offline mode.
+- India hub map and globe built from Natural Earth admin-0 boundaries (India point-of-view edition) by `scripts/build_geo_assets.py`, with keyboard-operable pins, live per-hub counts and a "rank this hub" deep link.
+- Workspace pages: drafts index, outreach tracker (status timeline, notes, `.eml` inspect/download, formula-safe CSV), data transparency page (count reconciliation and an interactive cost model), 404 page and lazy-loaded routes.
+- CV extraction proposes past employers ("role at Company"), matches hyphenated skills (`PostgreSQL-backed`) and derives readable project titles; per-kind caps keep projects from being crowded out.
+- Profile review grouped by fact kind with per-group and global confirm, duplicate skipping, drag-and-drop PDF input, editable projects and an evidence-readiness bar tied to the ranking weights.
+- Independent ranking labels (`data/eval/ranking_labels.json`), company-level Precision@5 / nDCG@5, warm latency percentiles and a `--fail-on-regression` CI gate.
+- `scripts/export_openapi.py --check` and `ruff format --check` in CI.
+
+### Changed
+- Evidence `source_family` must match its URL host; discovery listings are stored as separate rows; release IDs are content-addressed over LF-normalised CSV bytes (`rel_20261205_e78b9a6f`, 185 reviewed evidence rows).
+- Drafts are written in plain language: signals by kind, the candidate's projects quoted verbatim, skills named only when confirmed and shared with the company stack, and a 70–130 word fitter. Sentences that combine founder evidence and the candidate's facts are marked `[1][2]`.
+- Model or vector failures degrade the whole request to a labelled `lexical` mode with a `modeReason`; filters and preferences match whole words.
+- Workspace session storage moves to `unqueued_workspace_v2`, migrating the previous format.
+
+### Fixed
+- The PDF.js worker failed to load on Windows (`.mjs` served as `text/plain`) and crashed on its own handshake messages; line structure is now rebuilt so bullet-level projects are detected.
+- Citation markers no longer leak into the captured email body.
+- Reset, "load sample" and "start a new profile" ask before discarding drafts; dialog backdrops no longer expose an unlabeled second button; checkboxes no longer render as circles.
+- The draft editor grows with its text, and the review stepper shows capture as the active step once a draft is approved.
+
+### Measured
+- Ranking: Precision@5 0.68 and nDCG@5 0.736 on five independently labelled profiles. The 0.8 Precision@5 target is not yet met and is documented as such.
+- Tests: 99 `pytest` and 29 Vitest.
+
+## [0.3.0] - 2026-12-05
+
 ### Added
 - Full backend implementation under `backend/` (read-only SQLite catalog service, hybrid semantic/lexical ranker, grounded 3-angle draft builder, conservative claim diffing, HMAC approval token verifier, and RFC 5322 `.eml` capture builder).
 - Curated 30-startup, 54-affiliation Indian startup seed corpus under `data/seed/` across 8 cities (`66.7%` non-Bengaluru, `83.3%` non-YC) with 168 reviewed evidence records, 30 signals, and sanitized contact audit metadata.
@@ -13,8 +47,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Comprehensive test suite across backend (`51/51` `pytest` passing, including unit invariants, `10,000` randomized interval property checks, `486`-draft word-budget verification across all `54` affiliations × `3` angles, `40`-thread capture concurrency, in-process TCP SMTP sink verification, CSS cascade guard, manifest idempotency, CLI/capacity guards, and API safety) and frontend (`5/5` Vitest + React Testing Library UI, boundary-aware fact extraction & PDF worker guardrail, and CSV sanitization specs).
 - React 19 + Vite 6 + TypeScript frontend under `frontend/` featuring a lazy-loaded Three.js 3D globe (with `ResizeObserver` responsiveness and reduced-motion SVG fallback), scroll-controlled 4-chapter narrative, India hub map, browser `PDF.js` extraction Web Worker, explainable match breakdown drawer (`Escape`-dismissible), split-pane draft studio with live diff meter & cited sources, claim confirmation review with stale-token recovery, MIME inspector drawer, sanitized CSV export, and static replay snapshot fallback (`static-catalog.json`).
 - Public GitHub repository structure, CI pipeline, Render deployment manifest, architecture documentation, ADRs, runbooks, and release trackers.
-
-## [0.3.0] - 2026-12-05
 
 ### Changed
 - **Stateless Public API & Browser-Owned State**: Replaced server-side candidate profile, draft revision, and outbox database tables with a stateless FastAPI service and browser tab-scoped workspace state, eliminating multi-tenant PII storage on the server.

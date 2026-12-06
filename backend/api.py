@@ -15,6 +15,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.datastructures import MutableHeaders
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from backend import __version__
 from backend.capture import ApprovalCaptureService
 from backend.catalog import CatalogStore
 from backend.config import ROOT_DIR, Settings
@@ -127,7 +128,7 @@ def create_app(settings: Settings | None = None, spa_dist_dir: Path | None = Non
 
     application = FastAPI(
         title="unqueued. API",
-        version="0.3.0",
+        version=__version__,
         description="Stateless career-intelligence and grounded-outreach API.",
         docs_url="/docs",
         redoc_url="/redoc",
