@@ -184,7 +184,8 @@
 }
 
 .trail-body {
-  opacity: 0.4;
+  /* unlit steps stay readable (AA) even if the trail never scrolls into view */
+  opacity: 0.78;
   transition: opacity 450ms ease;
 }
 

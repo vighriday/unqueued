@@ -17,7 +17,7 @@ const STEPS = [
   },
   {
     title: 'Address format learned',
-    caption: 'Addresses the company has published for other staff all follow one pattern, so we learn it.',
+    caption: 'Addresses the company has published for other staff often follow one pattern, so we test that pattern.',
     detail: 'pattern {first name}, seen in 2 of 2 staff addresses',
   },
   {
