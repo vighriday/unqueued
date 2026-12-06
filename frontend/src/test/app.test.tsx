@@ -164,6 +164,9 @@ describe('DiscoverPage + MatchDrawer + Settings reset', () => {
 
     fireEvent.click(screen.getByRole('link', { name: 'Workspace settings' }));
     fireEvent.click(screen.getByRole('button', { name: 'Reset workspace' }));
+    expect(screen.getByRole('alertdialog')).toBeInTheDocument();
+    expect(window.sessionStorage.getItem('unqueued_workspace_v2')).not.toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Erase everything' }));
     expect(window.sessionStorage.getItem('unqueued_workspace_v2')).toBeNull();
   });
 });

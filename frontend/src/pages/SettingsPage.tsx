@@ -1,74 +1,97 @@
+import { useId, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { ConfirmDialog } from '../components/Drawer';
 import { WorkspaceLayout } from '../components/WorkspaceLayout';
+import { toneClass } from '../lib/labels';
 import { useWorkspace } from '../state/workspaceContext';
 
 export function SettingsPage() {
-  const {
-    health,
-    persistPersonalSession,
-    setPersistPersonalSession,
-    resetWorkspace,
-    profileMode,
-  } = useWorkspace();
+  const navigate = useNavigate();
+  const { health, persistPersonalSession, setPersistPersonalSession, resetWorkspace, profileMode, draftsByAff, outreachEvents } =
+    useWorkspace();
+  const [confirmingReset, setConfirmingReset] = useState(false);
+  const storageId = useId();
+  const storageHelpId = useId();
+  const draftCount = Object.keys(draftsByAff).length;
 
   return (
-    <WorkspaceLayout breadcrumb="Workspace / Settings" stagePill="Privacy & Runtime">
+    <WorkspaceLayout breadcrumb="Workspace / Settings" stagePill="Privacy & runtime">
       <div className="max-w-3xl flex flex-col gap-unit-6">
-        <h1 className="font-headline text-headline-lg">Workspace settings &amp; privacy</h1>
+        <h1 className="font-headline text-headline-lg-mobile sm:text-headline-lg">Settings &amp; privacy</h1>
 
-        <div className="p-unit-6 rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-unit-3">
-          <div className="flex justify-between items-center">
-            <div>
-              <strong className="block">Semantic retrieval &amp; ranking runtime</strong>
-              <span className="font-body text-body-sm text-light-on-surface-variant">
-                {health
-                  ? `Active mode: ${health.rankMode} · Model: ${health.modelVersion} · Release: ${health.catalogRelease}`
-                  : 'Checking API health...'}
-              </span>
-            </div>
-            <span
-              className={`px-unit-2.5 py-unit-1 rounded-full font-mono text-mono-sm ${
-                health?.semanticReady
-                  ? 'bg-success-container text-on-success-container'
-                  : 'bg-info-container text-on-info-container'
-              }`}
-            >
-              {health?.semanticReady ? 'Semantic Ready' : 'Lexical Mode'}
-            </span>
+        <section className="p-unit-6 rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-wrap justify-between items-start gap-unit-3">
+          <div className="min-w-0">
+            <h2 className="font-title text-title-md">Ranking runtime</h2>
+            <p className="font-body text-body-sm text-light-on-surface-variant break-words">
+              {health
+                ? `Mode ${health.rankMode} · model ${health.modelVersion} · catalog ${health.catalogRelease}`
+                : 'Checking the API…'}
+            </p>
+            {health && !health.semanticReady && (
+              <p className="font-body text-body-sm text-light-on-surface-variant mt-unit-1">
+                The embedding model isn&apos;t loaded, so ranking uses lexical matching. Scores stay explainable either way.
+              </p>
+            )}
           </div>
-        </div>
+          <span className={`px-unit-2.5 py-unit-1 rounded-full font-mono text-mono-sm ${toneClass(health?.semanticReady ? 'success' : 'info')}`}>
+            {health?.semanticReady ? 'Semantic ready' : 'Lexical mode'}
+          </span>
+        </section>
 
-        <div className="p-unit-6 rounded-md bg-light-surface-container-low border border-light-outline-variant flex items-center justify-between gap-unit-4">
+        <section className="p-unit-6 rounded-md bg-light-surface-container-low border border-light-outline-variant flex items-start justify-between gap-unit-4">
           <div>
-            <strong className="block">Opt-in tab storage for custom profiles</strong>
-            <span className="font-body text-body-sm text-light-on-surface-variant">
-              Sample mode caches non-sensitive sample data per tab. Custom personal profiles remain strictly in memory unless you opt into sessionStorage here.
-            </span>
+            <label htmlFor={storageId} className="font-title text-title-md block cursor-pointer">
+              Keep my own profile when this tab reloads
+            </label>
+            <p id={storageHelpId} className="font-body text-body-sm text-light-on-surface-variant">
+              {profileMode === 'sample'
+                ? 'The sample profile is always kept for this tab. This switch applies once you build your own profile.'
+                : 'Off by default: your profile, drafts and tracker live only in memory. On: they are saved in this tab’s sessionStorage and cleared when the tab closes. Nothing is ever sent to a server for storage.'}
+            </p>
           </div>
           <input
+            id={storageId}
             type="checkbox"
+            role="switch"
+            aria-describedby={storageHelpId}
             checked={persistPersonalSession}
             disabled={profileMode === 'sample'}
             onChange={(e) => setPersistPersonalSession(e.target.checked)}
-            className="h-5 w-5 rounded border-light-outline text-light-primary"
+            className="mt-unit-1 h-5 w-5 shrink-0 rounded-[4px] border-light-outline text-light-primary disabled:opacity-50"
           />
-        </div>
+        </section>
 
-        <div className="p-unit-6 rounded-md bg-light-surface-container-low border border-light-outline-variant flex items-center justify-between gap-unit-4">
-          <div>
-            <strong className="block">Reset browser workspace</strong>
-            <span className="font-body text-body-sm text-light-on-surface-variant">
-              Clears all confirmed profile facts, drafts, approval receipts, captured events, and session storage keys immediately.
-            </span>
+        <section className="p-unit-6 rounded-md bg-light-surface-container-low border border-error/40 flex flex-wrap items-center justify-between gap-unit-4">
+          <div className="min-w-0">
+            <h2 className="font-title text-title-md">Reset this workspace</h2>
+            <p className="font-body text-body-sm text-light-on-surface-variant">
+              Clears your profile, {draftCount} draft(s), approval receipts, {outreachEvents.length} tracker entr
+              {outreachEvents.length === 1 ? 'y' : 'ies'} and this tab&apos;s saved session.
+            </p>
           </div>
           <button
             type="button"
-            onClick={resetWorkspace}
+            onClick={() => setConfirmingReset(true)}
             className="px-unit-4 py-unit-2 rounded bg-error text-on-error font-label text-label-sm shrink-0"
           >
             Reset workspace
           </button>
-        </div>
+        </section>
       </div>
+
+      <ConfirmDialog
+        open={confirmingReset}
+        title="Reset the whole workspace?"
+        body="Your profile, drafts, approval receipts and tracker entries are erased from this tab. Download any .eml files you want to keep first. This can’t be undone."
+        confirmLabel="Erase everything"
+        tone="danger"
+        onCancel={() => setConfirmingReset(false)}
+        onConfirm={() => {
+          resetWorkspace();
+          setConfirmingReset(false);
+          navigate('/welcome');
+        }}
+      />
     </WorkspaceLayout>
   );
 }

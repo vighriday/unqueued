@@ -66,13 +66,8 @@ export function Drawer({ open, onClose, title, eyebrow, subtitle, children, foot
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
-      <button
-        type="button"
-        aria-label="Close panel"
-        tabIndex={-1}
-        className="absolute inset-0 bg-obsidian/45 cursor-default"
-        onClick={onClose}
-      />
+      {/* Pointer-only backdrop; keyboard and screen-reader users close via Escape or the labelled Close button. */}
+      <div aria-hidden="true" className="absolute inset-0 bg-obsidian/45" onClick={onClose} />
       <div
         ref={panelRef}
         role="dialog"
@@ -123,7 +118,7 @@ export function ConfirmDialog({ open, title, body, confirmLabel, tone = 'primary
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-unit-4">
-      <button type="button" tabIndex={-1} aria-label="Cancel" className="absolute inset-0 bg-obsidian/45 cursor-default" onClick={onCancel} />
+      <div aria-hidden="true" className="absolute inset-0 bg-obsidian/45" onClick={onCancel} />
       <div
         ref={panelRef}
         role="alertdialog"
