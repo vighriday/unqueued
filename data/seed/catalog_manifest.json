@@ -1,12 +1,12 @@
 {
-  "release_id": "rel_20261205_e78b9a6f",
-  "generated_at": "2026-12-05T21:17:37Z",
+  "release_id": "rel_20261206_7747fa4b",
+  "generated_at": "2026-12-06T13:57:02Z",
   "importer_version": "0.3.0",
   "file_sha256": {
     "companies.csv": "e2c04d8015c461003c1a6578f877d5b7eb6a9911947a207a65572afbf012fc3c",
     "founders.csv": "6b4eb57f717ab81f65ae6eabf9293008ebf8a95fb74a7ac20cea6a59bbc4fa43",
     "affiliations.csv": "ab0b5d01e7e32d84df10516ac377d7fc9275966b2dcbfbdd178ceb47a8b16ae5",
-    "evidence.csv": "27aa9cadaec2f657c7c99859fc1dc63a4f4a5b8ff2b73787e0127e340dc95dcf",
+    "evidence.csv": "0cd4c6f88651fdc6407759fa2d67ca5c4c2bdb27a6beccc4b4e1ac9a89bb697a",
     "signals.csv": "9fd0361928edcd703c816408bb1d45f28b27dc17502ece302d18fdf5815e6a34"
   },
   "counts": {
@@ -36,11 +36,104 @@
   "contact_audit_summary": {
     "is_measured": true,
     "attempted": 54,
-    "published_named": 2,
-    "published_shared": 15,
-    "unresolved": 37,
+    "published_named": 8,
+    "published_shared": 39,
+    "unresolved": 7,
     "invalid": 0,
-    "dns_valid_among_named": 2,
-    "median_minutes_per_attempt": 1.2
+    "dns_valid_among_named": 8,
+    "median_minutes_per_attempt": 0.46
+  },
+  "email_engine_summary": {
+    "is_measured": true,
+    "attempted": 54,
+    "tiers": {
+      "verified": 16,
+      "published": 7,
+      "likely": 8,
+      "guess": 20,
+      "shared": 1,
+      "none": 2,
+      "stale": 0
+    },
+    "found": 23,
+    "waterfall": [
+      {
+        "stage": "published_site",
+        "label": "Published on the company's website",
+        "resolved": 4
+      },
+      {
+        "stage": "published_dns",
+        "label": "Listed in the company's DNS records",
+        "resolved": 2
+      },
+      {
+        "stage": "researcher_note",
+        "label": "Found by manual research",
+        "resolved": 2
+      },
+      {
+        "stage": "format_verified",
+        "label": "Format inferred, mailbox confirmed",
+        "resolved": 15
+      },
+      {
+        "stage": "format_likely",
+        "label": "Format inferred from this company's addresses",
+        "resolved": 8
+      },
+      {
+        "stage": "prior_guess",
+        "label": "Pattern guess from other companies",
+        "resolved": 20
+      },
+      {
+        "stage": "shared_only",
+        "label": "Only a shared company address",
+        "resolved": 1
+      },
+      {
+        "stage": "none",
+        "label": "Nothing usable",
+        "resolved": 2
+      }
+    ],
+    "mailbox": {
+      "accepted": 17,
+      "rejected": 2,
+      "catch_all": 26,
+      "blocked": 8,
+      "not_tested": 1
+    },
+    "providers": {
+      "google": 24,
+      "microsoft": 5,
+      "proofpoint": 1
+    },
+    "catch_all_domains": 14,
+    "blocked_domains": 5,
+    "accuracy": {
+      "n": 8,
+      "top1": 6,
+      "top3": 7,
+      "founder_n": 8,
+      "founder_top1": 6
+    },
+    "accuracy_with_colleagues": {
+      "n": 8,
+      "top1": 6,
+      "top3": 7,
+      "founder_n": 8,
+      "founder_top1": 6
+    },
+    "calibration": {
+      "positive": "accepted",
+      "negative": "rejected",
+      "ambiguous": "catch_all"
+    },
+    "median_automated_seconds": 3.81,
+    "manual_minutes_total": 35.39,
+    "smtp_sessions": 30,
+    "cash_inr": 0
   }
 }
