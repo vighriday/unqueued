@@ -106,6 +106,7 @@ export async function computeStaticMatches(req: MatchesRequest): Promise<Matches
       evidenceIds: d.evidence.map((e) => e.id),
       hardUnknownFlags: [],
       contactCategory: d.contact.category,
+      contactTier: d.contact.tier ?? null,
     });
   }
 

@@ -4,6 +4,7 @@ import { useWorkspace } from '../state/workspaceContext';
 import type { FeatureScoreDetail } from '../types/api';
 import { Drawer } from './Drawer';
 import { FitMeter } from './FitMeter';
+import { TierChip } from './TierChip';
 
 const FEATURE_HELP: Record<string, string> = {
   skillsAndRole: 'Confirmed skills overlapping the company’s reviewed stack and fresh role tags.',
@@ -118,11 +119,16 @@ export function MatchDrawer() {
             </section>
           )}
 
-          <p className="font-body text-body-sm text-light-on-surface-variant bg-light-surface-container p-unit-4 rounded">
-            Contact route: <strong>{CONTACT_LABEL[m.contactCategory].label}</strong>. Contact availability never affects
-            the score. The score is an evidence bound, not a hiring probability; unknown factors widen the range instead
-            of counting as zero.
-          </p>
+          <div className="font-body text-body-sm text-light-on-surface-variant bg-light-surface-container p-unit-4 rounded flex flex-col gap-unit-2">
+            <p className="flex flex-wrap items-center gap-x-unit-2 gap-y-unit-1">
+              Contact route:
+              {m.contactTier ? <TierChip tier={m.contactTier} /> : <strong>{CONTACT_LABEL[m.contactCategory].label}</strong>}
+            </p>
+            <p>
+              Contact availability never affects the score. The score is an evidence bound, not a hiring probability;
+              unknown factors widen the range instead of counting as zero.
+            </p>
+          </div>
         </>
       )}
     </Drawer>

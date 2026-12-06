@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { MimeViewer } from '../components/MimeViewer';
+import { TierChip } from '../components/TierChip';
 import { WorkspaceLayout } from '../components/WorkspaceLayout';
+import { useCatalogCompanies } from '../hooks/useCatalogCompanies';
 import { copyText, downloadText, stripCitations } from '../lib/draftText';
 import { ApiClientError, api } from '../services/api';
 import { useWorkspace } from '../state/workspaceContext';
@@ -58,6 +60,7 @@ export function DraftReviewPage() {
   const { id } = useParams<{ id: string }>();
   const { facts, draftsByAff, saveDraft, setDraftApproval, recordCapturedEvent, outreachEvents } = useWorkspace();
   const draft = id ? draftsByAff[id] : undefined;
+  const { companies } = useCatalogCompanies();
 
   const [reviewing, setReviewing] = useState(false);
   const [capturing, setCapturing] = useState(false);
@@ -182,6 +185,7 @@ export function DraftReviewPage() {
     );
   }
 
+  const tier = companies.flatMap((c) => c.founders).find((f) => f.affiliationId === draft.affiliationId)?.contactTier;
   const step: Step = shownCapture ? 'captured' : draft.approval && !expired ? 'approved' : 'verify';
   const allChecked = unresolved.length > 0 && unresolved.every((c) => checked[c.text]);
   const mm = secondsLeft !== null ? String(Math.floor(secondsLeft / 60)).padStart(2, '0') : '--';
@@ -200,10 +204,15 @@ export function DraftReviewPage() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-unit-4">
           <div className="p-unit-4 rounded bg-light-surface-container-low border border-light-outline-variant">
-            <span className="font-mono text-mono-sm text-light-on-surface-variant block">WRITTEN FOR</span>
+            <span className="font-mono text-mono-sm text-light-on-surface-variant block">INTENDED RECIPIENT</span>
             <strong>
               {draft.founderName} · {draft.companyName}
             </strong>
+            {tier && (
+              <div className="mt-unit-1.5">
+                <TierChip tier={tier} />
+              </div>
+            )}
             <span className="block font-body text-body-sm text-light-on-surface-variant mt-unit-1">Not contacted by this app.</span>
           </div>
           <div className="p-unit-4 rounded bg-light-surface-container border border-light-primary/40">

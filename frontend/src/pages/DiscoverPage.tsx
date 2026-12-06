@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { FitMeter } from '../components/FitMeter';
+import { TierChip } from '../components/TierChip';
 import { WorkspaceLayout } from '../components/WorkspaceLayout';
 import { useCatalogCompanies } from '../hooks/useCatalogCompanies';
 import { HUBS } from '../lib/geo';
@@ -86,12 +87,16 @@ function MatchCard({ group, onExplain }: { group: CompanyGroup; onExplain: (m: M
             <div className="flex flex-wrap gap-unit-1.5 mt-unit-2">
               <span className="px-unit-2 py-unit-0.5 rounded bg-light-surface-container font-mono text-mono-sm">{p.sector}</span>
               <span className="px-unit-2 py-unit-0.5 rounded bg-light-surface-container font-mono text-mono-sm">{p.stage ?? 'Stage unknown'}</span>
-              <span
-                className={`px-unit-2 py-unit-0.5 rounded font-mono text-mono-sm ${CONTACT_BADGE[p.contactCategory] ?? CONTACT_BADGE.unresolved}`}
-                title={CONTACT_LABEL[p.contactCategory].detail}
-              >
-                {CONTACT_LABEL[p.contactCategory].label}
-              </span>
+              {p.contactTier ? (
+                <TierChip tier={p.contactTier} />
+              ) : (
+                <span
+                  className={`px-unit-2 py-unit-0.5 rounded font-mono text-mono-sm ${CONTACT_BADGE[p.contactCategory] ?? CONTACT_BADGE.unresolved}`}
+                  title={CONTACT_LABEL[p.contactCategory].detail}
+                >
+                  {CONTACT_LABEL[p.contactCategory].label}
+                </span>
+              )}
             </div>
           </div>
         </div>

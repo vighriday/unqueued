@@ -1,4 +1,4 @@
-import type { ContactCategory, DnsStatus, RankMode } from '../types/api';
+import type { ContactCategory, ContactTier, DnsStatus, MailboxStatus, RankMode } from '../types/api';
 
 /** Human labels for catalog enums, shared so every screen describes data the same way. */
 
@@ -31,6 +31,35 @@ export const CONTACT_LABEL: Record<ContactCategory, { label: string; detail: str
     label: 'Route invalid',
     detail: 'Mail configuration is invalid or the affiliation is retired; outreach is blocked.',
   },
+};
+
+/** Contact tiers, strongest first (the order is relied on by the data page). */
+export const TIER_LABEL: Record<ContactTier, string> = {
+  verified: 'Mailbox confirmed',
+  published: 'Published by the founder or company',
+  likely: 'Likely address',
+  guess: 'Best guess',
+  shared: 'Shared company inbox only',
+  none: 'No route found',
+  stale: 'Published address no longer accepted',
+};
+
+export const TIER_BADGE: Record<ContactTier, string> = {
+  verified: 'bg-light-primary text-light-on-primary',
+  published: 'bg-light-primary-container text-light-on-primary-container',
+  likely: 'bg-light-secondary-container text-light-on-secondary-container',
+  guess: 'bg-light-surface-container text-light-on-surface-variant border border-light-outline-variant',
+  shared: 'bg-light-surface-container text-light-on-surface-variant border border-light-outline-variant',
+  none: 'bg-unknown-container text-on-unknown-container',
+  stale: 'bg-error-container text-on-error-container',
+};
+
+export const MAILBOX_LABEL: Record<MailboxStatus, string> = {
+  accepted: 'Confirmed by the company’s mail server',
+  rejected: 'The mail server said it doesn’t exist',
+  catch_all: 'The server accepts every address, so it can’t be confirmed',
+  blocked: 'The mail server refused our check',
+  not_tested: 'Not checked',
 };
 
 export const DNS_LABEL: Record<DnsStatus, string> = {
