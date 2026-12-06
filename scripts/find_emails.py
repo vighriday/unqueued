@@ -1,0 +1,682 @@
+"""Operator-only founder email engine: run the waterfall over the seed catalog.
+
+Reads the seed CSVs, researcher notes and the suppression list. Writes private findings (full
+addresses, candidates, SMTP transcripts), rewrites the private audit CSV and, with --update-seed,
+the sanitized ``contact_category`` evidence rows plus manifest aggregates. Nothing here sends mail:
+the mailbox check only asks RCPT (see ``email_engine.verify``). Public files never get an address.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import difflib
+import io
+import json
+import re
+import statistics
+import sys
+import time
+from collections import Counter
+from collections.abc import Callable
+from dataclasses import asdict, dataclass, field
+from datetime import UTC, datetime, timedelta
+from functools import partial
+from pathlib import Path
+from time import perf_counter
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scripts.audit_contacts import check_domain_dns, compute_waterfall_metrics  # noqa: E402
+from scripts.email_engine.names import NameParts, classify_local, name_parts  # noqa: E402
+from scripts.email_engine.patterns import (  # noqa: E402
+    AccuracyReport,
+    Candidate,
+    candidates,
+    domain_formats,
+    leave_one_out,
+    priors,
+)
+from scripts.email_engine.sources import (  # noqa: E402
+    Found,
+    avatar_exists,
+    crawl,
+    dns_finds,
+    http_get,
+)
+from scripts.email_engine.tiers import Decision, decide, public_value  # noqa: E402
+from scripts.email_engine.verify import (  # noqa: E402
+    MIN_GAP_S,
+    DomainCheck,
+    calibrate,
+    check_domain,
+)
+
+FMT = "%Y-%m-%dT%H:%M:%SZ"
+METHOD = "engine_v1"
+TTL = timedelta(days=30)
+TIERS = ("verified", "published", "likely", "guess", "shared", "none", "stale")
+MAILBOX = ("accepted", "rejected", "catch_all", "blocked", "not_tested")
+STAGES = (  # first stage that produced the final tier's evidence
+    ("published_site", "Published on the company's website"),
+    ("published_dns", "Listed in the company's DNS records"),
+    ("researcher_note", "Found by manual research"),
+    ("format_verified", "Format inferred, mailbox confirmed"),
+    ("format_likely", "Format inferred from this company's addresses"),
+    ("prior_guess", "Pattern guess from other companies"),
+    ("shared_only", "Only a shared company address"),
+    ("none", "Nothing usable"),
+)
+_STAGE_ORDER = [s for s, _ in STAGES]
+_PUBLISHED_STAGE = {
+    "site_page": "published_site",
+    "grievance_officer": "published_site",
+    "dmarc": "published_dns",
+    "soa": "published_dns",
+    "researcher_note": "researcher_note",
+}
+_TIER_STAGE = {
+    "verified": "format_verified",
+    "likely": "format_likely",
+    "guess": "prior_guess",
+    "shared": "shared_only",
+    "none": "none",
+}
+_FAILURE = {
+    "published_named": "",
+    "published_shared": "shared_route_only",
+    "unresolved": "no_public_email_on_official_pages",
+}
+AUDIT_COLUMNS = [
+    "affiliation_id", "founder_name", "company_name", "canonical_domain", "city", "source_url",
+    "category", "observed_address", "dns_status", "checked_at", "minutes", "cash_inr",
+    "failure_reason", "tier", "mailbox", "automated_seconds",
+]  # fmt: skip
+_AUDIT_SUMMARY_KEYS = (  # what audit_contacts.py publishes as contact_audit_summary
+    "is_measured",
+    "attempted",
+    "published_named",
+    "published_shared",
+    "unresolved",
+    "invalid",
+    "dns_valid_among_named",
+    "median_minutes_per_attempt",
+)
+_NAME_RE = re.compile(r"[A-Z][a-z]+(?: [A-Z][a-z.]+){1,2}")  # a clean "First Last"; else prose
+
+
+@dataclass
+class EngineSummary:
+    is_measured: bool
+    attempted: int
+    tiers: dict[str, int]
+    found: int  # verified + published: founder-specific, never counts a guess
+    waterfall: list[dict[str, Any]]
+    mailbox: dict[str, int]
+    providers: dict[str, int]  # per domain
+    catch_all_domains: int
+    blocked_domains: int
+    accuracy: dict[str, int]  # prior-only leave-one-out, held-out domain excluded
+    accuracy_with_colleagues: dict[str, int]  # only the target address hidden
+    calibration: dict[str, str] | None
+    median_automated_seconds: float
+    manual_minutes_total: float
+    smtp_sessions: int
+    cash_inr: int = 0
+
+
+@dataclass
+class DomainRun:
+    """Everything observed about one domain this run (or restored from the last findings)."""
+
+    checked_at: str
+    dns_status: str = "not_checked"
+    finds: list[Found] = field(default_factory=list)
+    urls: list[str] = field(default_factory=list)
+    check: DomainCheck | None = None
+    avatar: dict[str, bool | None] = field(default_factory=dict)
+    seconds: dict[str, float] = field(default_factory=dict)
+
+    @classmethod
+    def from_json(cls, d: dict[str, Any]) -> DomainRun:
+        check = d.get("check")
+        if check:
+            check = DomainCheck(**{**check, "transcript": [tuple(t) for t in check["transcript"]]})
+        finds = [Found(**f) for f in d["finds"]]
+        return cls(
+            d["checked_at"], d["dns_status"], finds, d["urls"], check, d["avatar"], d["seconds"]
+        )
+
+
+@dataclass
+class Roster:
+    """One domain's addresses, sorted out by owner."""
+
+    published: dict[str, list[Found]]  # affiliation id -> founder-specific addresses
+    shared: list[Found]  # role routes (hello@, careers@ ...)
+    finds: list[Found]  # every address at the company domain: evidence for the domain's format
+    known: dict[str, NameParts]  # founders by affiliation id, named others as "x:<address>"
+
+
+# --- who owns an address ----------------------------------------------------------------------
+
+
+def _names_match(context: str | None, parts: NameParts) -> bool:
+    """Fuzzy: the founder's first and last name both sit among the first few words of the text."""
+    words = re.findall(r"[a-z]+", (context or "").lower())[:8]  # a name, not a paragraph
+    need = [t for t in (parts.first, parts.last) if t]
+    return bool(need) and all(difflib.get_close_matches(t, words, n=1, cutoff=0.8) for t in need)
+
+
+def _assign(
+    domain: str,
+    people: dict[str, NameParts],
+    finds: list[Found],
+    notes: list[tuple[str, Found]],
+) -> Roster:
+    """Sort finds and researcher notes (affiliation id, find) into founder addresses and routes.
+
+    Only addresses at exactly ``domain`` count: subdomains and vendors are ignored. A note is the
+    founder's address when its local part maps to them, or to nobody and is not a role word
+    (a nickname the researcher listed for them). A crawled address with an unrelated local part
+    is theirs only when the grievance-officer name beside it fuzzily contains their name.
+    """
+    owned = [(None, f) for f in finds] + notes
+    owned = [(aff, f) for aff, f in owned if f.address.endswith("@" + domain)]
+    extras: dict[str, NameParts] = {}  # named non-founders: more ground truth for accuracy
+    for _, f in owned:
+        name = (f.context_name or "").strip() if f.kind == "grievance_officer" else ""
+        if _NAME_RE.fullmatch(name) and not any(_names_match(name, p) for p in people.values()):
+            extras[f"x:{f.address}"] = name_parts(name)
+    known = {**people, **extras}
+    published: dict[str, list[Found]] = {aff: [] for aff in people}
+    shared: list[Found] = []
+    for owner, f in owned:
+        kind, key, _ = classify_local(f.address.rpartition("@")[0], known)
+        if kind == "role":
+            shared.append(f)
+        elif key in people:
+            published[key].append(f)
+        elif key is None and owner and f.kind == "researcher_note":
+            published[owner].append(f)
+        elif key is None and (
+            match := next((a for a, p in people.items() if _names_match(f.context_name, p)), None)
+        ):
+            published[match].append(f)
+    return Roster(published, shared, [f for _, f in owned], known)
+
+
+def _suppress(roster: Roster, domain: str, addrs: set[str]) -> tuple[set[str], set[str]]:
+    """Drop suppressed addresses; a founder with one suppressed is out entirely.
+
+    Returns (suppressed affiliation ids, every address removed).
+    """
+    people = {aff: roster.known[aff] for aff in roster.published}
+    out = {aff for aff, fs in roster.published.items() if any(f.address in addrs for f in fs)}
+    for a in addrs:
+        kind, key, _ = classify_local(a.rpartition("@")[0], people)
+        if a.endswith("@" + domain) and kind == "person_known":
+            out.add(key)
+    gone = addrs | {f.address for aff in out for f in roster.published[aff]}
+    for aff in roster.published:
+        roster.published[aff] = (
+            [] if aff in out else [f for f in roster.published[aff] if f.address not in gone]
+        )
+    roster.shared = [f for f in roster.shared if f.address not in gone]
+    roster.finds = [f for f in roster.finds if f.address not in gone]
+    return out, gone
+
+
+def _scrub(run: DomainRun, gone: set[str]) -> None:
+    """Suppressed addresses leave the stored observations too (cached finds, SMTP receipts)."""
+    run.finds = [f for f in run.finds if f.address not in gone]
+    run.avatar = {a: v for a, v in run.avatar.items() if a not in gone}
+    if run.check:
+        run.check.results = {a: r for a, r in run.check.results.items() if a not in gone}
+        run.check.transcript = [
+            t
+            for t in run.check.transcript
+            if not any(a in " ".join(map(str, t)).lower() for a in gone)
+        ]
+
+
+# --- planning ---------------------------------------------------------------------------------
+
+
+def _ordered(roster: Roster, cands: dict[str, list[Candidate]]) -> list[str]:
+    """RCPT order: published founder addresses, each founder's top candidate, shared routes
+    (they calibrate the checker and drop dead routes), then the next candidates round-robin.
+    shortcut: one session cannot stop per founder once one is accepted (spec 5.1), so the 10-RCPT
+    cap is simply spent in this fixed order."""
+    plan = [f.address for fs in roster.published.values() for f in fs]
+    plan += [cs[0].address for cs in cands.values() if cs]
+    plan += [f.address for f in roster.shared]
+    depth = max(map(len, cands.values()), default=0)
+    plan += [cs[i].address for i in range(1, depth) for cs in cands.values() if i < len(cs)]
+    return list(dict.fromkeys(plan))
+
+
+def _stage(decision: Decision, published: list[Found]) -> str:
+    stages = [_PUBLISHED_STAGE[f.kind] for f in published if f.address == decision.best_address]
+    return min(stages, key=_STAGE_ORDER.index) if stages else _TIER_STAGE[decision.tier]
+
+
+def _with_colleagues(
+    truth: list[tuple[str, NameParts, str]],
+    formats: dict[str, Counter[str]],
+    rosters: dict[str, Roster],
+) -> AccuracyReport:
+    """Like leave_one_out, but only the target address is hidden: its colleagues still teach the format."""
+    top1 = top3 = 0
+    misses: list[str] = []
+    for domain, parts, address in truth:
+        roster = rosters[domain]
+        counts = domain_formats([f for f in roster.finds if f.address != address], roster.known)
+        ranked = [
+            c.address for c in candidates(parts, domain, counts, priors(formats, exclude=domain))
+        ]
+        top1 += ranked[:1] == [address]
+        top3 += address in ranked[:3]
+        if ranked[:1] != [address]:
+            misses.append(address)
+    return AccuracyReport(len(truth), top1, top3, misses)
+
+
+# --- files ------------------------------------------------------------------------------------
+
+
+def _rows(path: Path, optional: bool = False) -> list[dict[str, str]]:
+    if optional and not path.exists():
+        return []
+    with path.open(encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def _write(path: Path, text: str) -> None:
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(text, encoding="utf-8", newline="")  # no newline translation: LF stays LF
+    tmp.replace(path)
+
+
+def _evidence_text(path: Path, updates: dict[str, tuple[dict[str, Any], str]]) -> str:
+    """The evidence CSV with only the given contact rows' value and dates replaced."""
+    with path.open(encoding="utf-8", newline="") as f:
+        rows = list(csv.reader(f))
+    col = {name: i for i, name in enumerate(rows[0])}
+    done: set[str] = set()
+    for row in rows[1:]:
+        if not row or row[col["predicate"]] != "contact_category":
+            continue
+        aff = row[col["subject_id"]]
+        if row[col["subject_type"]] == "affiliation" and aff in updates:
+            value, checked_at = updates[aff]
+            row[col["value_json"]] = json.dumps(value)
+            row[col["observed_at"]] = checked_at
+            row[col["expires_at"]] = (datetime.strptime(checked_at, FMT) + TTL).strftime(FMT)
+            done.add(aff)
+    if missing := sorted(set(updates) - done):
+        raise ValueError(f"evidence.csv has no contact_category row for: {', '.join(missing)}")
+    out = io.StringIO(newline="")
+    csv.writer(out, lineterminator="\n").writerows(rows)
+    return out.getvalue()
+
+
+# --- the engine -------------------------------------------------------------------------------
+
+
+def run_engine(
+    seed_dir: Path,
+    private_dir: Path,
+    *,
+    fetch: Callable[[str], tuple[int, str, str]] | None = None,
+    resolve: Callable[[str, str], list[str]] | None = None,
+    smtp_factory: Callable[[str], Any] | None = None,
+    mx_lookup: Callable[[str], list[str]] | None = None,
+    sleep: Callable[[float], None] = time.sleep,
+    now: str | None = None,
+    offline: bool = False,
+    smtp: bool = True,
+    update_seed: bool = False,
+    dns_check: Callable[[str, dict[str, str]], str] = check_domain_dns,
+) -> EngineSummary:
+    now = now or datetime.now(UTC).strftime(FMT)
+    fetch = fetch or partial(http_get, sleep=sleep)
+
+    # -- inputs
+    founders = {r["id"]: r["display_name"] for r in _rows(seed_dir / "founders.csv")}
+    companies = {r["id"]: r for r in _rows(seed_dir / "companies.csv")}
+    affs = sorted(_rows(seed_dir / "affiliations.csv"), key=lambda r: r["id"])
+    contact_rows = {
+        r["subject_id"]: r
+        for r in _rows(seed_dir / "evidence.csv")
+        if r["subject_type"] == "affiliation" and r["predicate"] == "contact_category"
+    }
+    old_audit = {r["affiliation_id"]: r for r in _rows(private_dir / "contact_audit.csv", True)}
+    meta: dict[str, dict[str, str]] = {}
+    people: dict[str, dict[str, NameParts]] = {}
+    for r in affs:
+        company = companies[r["company_id"]]
+        domain = company["canonical_domain"].strip().lower()
+        meta[r["id"]] = {
+            "founder": founders[r["founder_id"]],
+            "company": company["name"],
+            "city": company["city"],
+            "domain": domain,
+        }
+        people.setdefault(domain, {})[r["id"]] = name_parts(founders[r["founder_id"]])
+    domains = sorted(people)
+
+    notes: dict[str, list[tuple[str, Found]]] = {}
+    minutes: dict[str, float] = {}
+    ignored: list[str] = []
+    for r in _rows(private_dir / "contact_notes.csv", True):
+        aff, address = r["affiliation_id"].strip(), r["address"].strip().lower()
+        if aff not in meta:
+            continue
+        minutes[aff] = minutes.get(aff, 0.0) + float(r.get("minutes") or 0)
+        domain = meta[aff]["domain"]
+        if address.endswith("@" + domain) and address.count("@") == 1:
+            found = Found(address, "researcher_note", r["source_url"].strip(), None)
+            notes.setdefault(domain, []).append((aff, found))
+        elif address:
+            ignored.append(address)  # shortcut: only the company's own domain is checked or tiered
+
+    suppress_file = private_dir / "suppress.txt"
+    lines = suppress_file.read_text(encoding="utf-8").splitlines() if suppress_file.exists() else []
+    entries = {s for line in lines if (s := line.strip().lower()) and not s.startswith("#")}
+    sup_domains = {e for e in entries if "@" not in e}
+    sup_addrs = entries - sup_domains
+
+    cached: dict[str, Any] = {}
+    if offline:
+        try:
+            cached = json.loads((private_dir / "email_findings.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            cached = {}
+
+    # -- pass 1: discovery (a suppressed domain is never touched, not even by DNS)
+    dns_cache: dict[str, str] = {}
+    seed_dns = {
+        meta[aff]["domain"]: json.loads(row["value_json"]).get("dns_status", "not_checked")
+        for aff, row in contact_rows.items()
+        if aff in meta
+    }
+    runs: dict[str, DomainRun] = {}
+    for d in domains:
+        if d in sup_domains:
+            runs[d] = DomainRun(now)
+        elif offline and d in cached.get("domains", {}):
+            runs[d] = DomainRun.from_json(cached["domains"][d])
+        elif offline:
+            runs[d] = DomainRun(now, seed_dns.get(d, "not_checked"))
+        else:
+            run = runs[d] = DomainRun(now)
+            t = perf_counter()
+            run.finds, run.urls = crawl(d, fetch)
+            run.seconds["crawl"] = perf_counter() - t
+            t = perf_counter()
+            run.finds += dns_finds(d, resolve)
+            run.dns_status = dns_check(d, dns_cache)
+            run.seconds["dns"] = perf_counter() - t
+
+    rosters: dict[str, Roster] = {}
+    suppressed: set[str] = set()
+    for d in domains:
+        if d in sup_domains:  # no finds, no notes: nothing about this domain is read
+            rosters[d] = _assign(d, people[d], [], [])
+            suppressed |= set(people[d])
+            continue
+        rosters[d] = _assign(d, people[d], runs[d].finds, notes.get(d, []))
+        out, gone = _suppress(rosters[d], d, sup_addrs)
+        suppressed |= out
+        _scrub(runs[d], gone)
+
+    formats = {d: domain_formats(rosters[d].finds, rosters[d].known) for d in domains}
+    truth: list[tuple[str, NameParts, str]] = []
+    founder_truth: list[tuple[str, NameParts, str]] = []
+    for d in domains:
+        for address in sorted({f.address for f in rosters[d].finds}):
+            kind, key, _ = classify_local(address.rpartition("@")[0], rosters[d].known)
+            if kind == "person_known":
+                truth.append((d, rosters[d].known[key], address))
+                if key in people[d]:
+                    founder_truth.append(truth[-1])
+    solo = leave_one_out(truth, formats)
+    solo_founders = leave_one_out(founder_truth, formats)
+    colleagues = _with_colleagues(truth, formats, rosters)
+    colleagues_founders = _with_colleagues(founder_truth, formats, rosters)
+
+    # -- pass 2: candidates, one mailbox session per domain, avatar corroboration, tiers
+    decisions: dict[str, Decision] = {}
+    cands_by_aff: dict[str, list[Candidate]] = {}
+    gap = False  # a session was already asked for: keep MIN_GAP_S between domains
+    for d in domains:
+        run, roster = runs[d], rosters[d]
+        live = not offline and d not in sup_domains
+        prior = priors(formats, exclude=d)
+        cands = {
+            aff: [c for c in candidates(p, d, formats[d], prior) if c.address not in sup_addrs]
+            for aff, p in people[d].items()
+            if aff not in suppressed
+        }
+        if live:
+            ordered = _ordered(roster, cands)
+            ask = smtp and bool(ordered)
+            t = perf_counter()
+            if ask and gap:
+                sleep(MIN_GAP_S)
+            gap = gap or ask
+            run.check = check_domain(d, ordered, smtp_factory, mx_lookup, max_rcpt=10 if ask else 0)
+            run.seconds["smtp"] = perf_counter() - t
+            t = perf_counter()
+            # avatar = corroboration only, and only for the best guess where no mailbox can be confirmed
+            for aff, cs in cands.items():
+                top = cs[0].address if cs else ""
+                if (
+                    top
+                    and not roster.published[aff]
+                    and run.check.results.get(top) in ("catch_all", "blocked")
+                ):
+                    run.avatar[top] = avatar_exists(top, fetch)
+            run.seconds["avatar"] = perf_counter() - t
+        chk = run.check
+        for aff in people[d]:
+            cands_by_aff[aff] = cands.get(aff, [])
+            decisions[aff] = (
+                Decision("none", None, "unresolved", "not_tested", [])
+                if aff in suppressed
+                else decide(
+                    roster.published[aff],
+                    roster.shared,
+                    cands[aff],
+                    chk.results if chk else {},
+                    chk.catch_all if chk else None,
+                    run.checked_at,
+                    run.avatar,
+                )
+            )
+
+    # -- controlled checks of the verifier itself (a role address is the only safe positive)
+    calibration: dict[str, str] | None = cached.get("calibration") if offline else None
+    if smtp and not offline:
+        positive = next(
+            (
+                f.address
+                for d in domains
+                if (c := runs[d].check) and c.catch_all is False
+                for f in rosters[d].shared
+                if c.results.get(f.address) == "accepted"
+            ),
+            None,
+        )
+        catch_all = next((d for d in domains if (c := runs[d].check) and c.catch_all), None)
+        if positive and catch_all:
+            if gap:
+                sleep(MIN_GAP_S)
+            calibration = calibrate(positive, catch_all, smtp_factory, mx_lookup, sleep)
+
+    # -- per-affiliation results
+    audit_rows: list[dict[str, Any]] = []
+    values: dict[str, tuple[dict[str, Any], str]] = {}
+    records: dict[str, dict[str, Any]] = {}
+    for r in affs:
+        aff, m = r["id"], meta[r["id"]]
+        run, roster, decision = runs[m["domain"]], rosters[m["domain"]], decisions[r["id"]]
+        mailbox = run.check.results if run.check else {}
+        values[aff] = (
+            public_value(decision, run.dns_status, run.checked_at, METHOD),
+            run.checked_at,
+        )
+        seconds = round(sum(run.seconds.values()) / len(people[m["domain"]]), 2)
+        old = old_audit.get(aff, {})
+        manual = round(minutes[aff], 2) if aff in minutes else float(old.get("minutes") or 1.2)
+        observed = ""
+        if decision.category == "published_named":
+            observed = roster.published[aff][0].address
+        elif decision.category == "published_shared":
+            observed = next(
+                f.address for f in roster.shared if mailbox.get(f.address) != "rejected"
+            )
+        audit_rows.append(
+            {
+                "affiliation_id": aff,
+                "founder_name": m["founder"],
+                "company_name": m["company"],
+                "canonical_domain": m["domain"],
+                "city": m["city"],
+                "source_url": contact_rows[aff]["source_url"]
+                if aff in contact_rows
+                else old.get("source_url", ""),
+                "category": decision.category,
+                "observed_address": observed,
+                "dns_status": run.dns_status,
+                "checked_at": run.checked_at,
+                "minutes": manual,
+                "cash_inr": 0,
+                "failure_reason": _FAILURE[decision.category],
+                "tier": decision.tier,
+                "mailbox": decision.mailbox_status,
+                "automated_seconds": seconds,
+            }
+        )
+        records[aff] = {
+            "founder": m["founder"],
+            "domain": m["domain"],
+            "tier": decision.tier,
+            "best_address": decision.best_address,
+            "category": decision.category,
+            "mailbox": decision.mailbox_status,
+            "stage": _stage(decision, roster.published[aff]),
+            "published": [f.address for f in roster.published[aff]],
+            "shared": [f.address for f in roster.shared],
+            "candidates": [asdict(c) for c in cands_by_aff[aff]],
+            "receipts": [
+                {"kind": x.kind, "label": x.label, "observedAt": x.observed_at}
+                for x in decision.receipts
+            ],
+            "automated_seconds": seconds,
+            "minutes": manual,
+        }
+
+    # -- aggregates
+    metrics = compute_waterfall_metrics(audit_rows)
+    checks = [c for d in domains if (c := runs[d].check)]
+    stage_counts = Counter(rec["stage"] for rec in records.values())
+    tiers = {t: metrics.get("tiers", {}).get(t, 0) for t in TIERS}
+    opened = sum(1 for c in checks if c.transcript and c.transcript[0][0] != "connect")
+    seconds_all = [row["automated_seconds"] for row in audit_rows]
+    summary = EngineSummary(
+        is_measured=metrics["is_measured"],
+        attempted=metrics["attempted"],
+        tiers=tiers,
+        found=tiers["verified"] + tiers["published"],
+        waterfall=[
+            {"stage": s, "label": label, "resolved": stage_counts[s]} for s, label in STAGES
+        ],
+        mailbox={s: metrics.get("mailbox", {}).get(s, 0) for s in MAILBOX},
+        providers=dict(sorted(Counter(c.provider for c in checks).items())),
+        catch_all_domains=sum(1 for c in checks if c.catch_all),
+        blocked_domains=sum(
+            1 for c in checks if c.catch_all is None and "blocked" in c.results.values()
+        ),
+        accuracy=_accuracy(solo, solo_founders),
+        accuracy_with_colleagues=_accuracy(colleagues, colleagues_founders),
+        calibration=calibration,
+        median_automated_seconds=round(statistics.median(seconds_all), 2) if seconds_all else 0.0,
+        manual_minutes_total=round(sum(minutes.values()), 2),
+        smtp_sessions=opened + (2 if calibration else 0),  # calibrate() opens two
+    )
+
+    # -- outputs: private first, public last, and only after every public value passed the sanitizer
+    private_dir.mkdir(parents=True, exist_ok=True)
+    findings = {
+        "observed_at": now,
+        "offline": offline,
+        "domains": {d: {**asdict(runs[d]), "suppressed": d in sup_domains} for d in domains},
+        "affiliations": records,
+        "calibration": calibration,
+        "accuracy_misses": {"prior_only": solo.misses, "with_colleagues": colleagues.misses},
+        "ignored_notes": sorted(ignored),
+        "summary": asdict(summary),
+    }
+    _write(
+        private_dir / "email_findings.json", json.dumps(findings, sort_keys=True, indent=2) + "\n"
+    )
+    audit = io.StringIO(newline="")
+    writer = csv.DictWriter(audit, fieldnames=AUDIT_COLUMNS)
+    writer.writeheader()
+    writer.writerows(audit_rows)
+    _write(private_dir / "contact_audit.csv", audit.getvalue())
+    if update_seed:
+        evidence = _evidence_text(seed_dir / "evidence.csv", values)
+        manifest_path = seed_dir / "catalog_manifest.json"
+        manifest = (
+            json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
+        )
+        manifest["contact_audit_summary"] = {k: metrics[k] for k in _AUDIT_SUMMARY_KEYS}
+        manifest["email_engine_summary"] = asdict(summary)
+        _write(seed_dir / "evidence.csv", evidence)
+        _write(manifest_path, json.dumps(manifest, indent=2) + "\n")
+    return summary
+
+
+def _accuracy(everyone: AccuracyReport, founders: AccuracyReport) -> dict[str, int]:
+    return {
+        "n": everyone.n,
+        "top1": everyone.top1,
+        "top3": everyone.top3,
+        "founder_n": founders.n,
+        "founder_top1": founders.top1,
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Run the founder email waterfall (operator only).")
+    parser.add_argument(
+        "--offline", action="store_true", help="no network: reuse the last findings"
+    )
+    parser.add_argument(
+        "--no-smtp", action="store_true", help="crawl and DNS only, no mailbox checks"
+    )
+    parser.add_argument(
+        "--update-seed", action="store_true", help="rewrite the sanitized public rows"
+    )
+    parser.add_argument("--seed-dir", type=Path, default=ROOT / "data" / "seed")
+    parser.add_argument("--private-dir", type=Path, default=ROOT / "data" / "private")
+    args = parser.parse_args(argv)
+    summary = run_engine(
+        args.seed_dir,
+        args.private_dir,
+        offline=args.offline,
+        smtp=not args.no_smtp,
+        update_seed=args.update_seed,
+    )
+    print(json.dumps(asdict(summary), indent=2))  # aggregates only: no address in here
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
