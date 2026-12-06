@@ -101,7 +101,8 @@ describe('PersonDossierPage contact card', () => {
     renderAt('/people/aff_acme_riya_rao', [['/people/:id', <PersonDossierPage />]]);
 
     expect(await screen.findByText('Mailbox confirmed')).toBeInTheDocument();
-    expect(screen.getByText('Mailbox').nextElementSibling).toHaveTextContent("The company's mail server confirmed this mailbox exists");
+    // stated once, in the trail, not again as a row
+    expect(screen.queryByText('Mailbox')).toBeNull();
     // the attribution axis sits beside the tier: where the route came from, not how sure we are
     expect(screen.getByText("Company's published route").nextElementSibling).toHaveTextContent('Shared team route');
 

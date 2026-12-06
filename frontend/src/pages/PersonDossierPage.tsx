@@ -273,7 +273,8 @@ export function PersonDossierPage() {
                       <dd className="font-body text-body-sm text-light-on-surface">{CONTACT_LABEL[dossier.contact.category].label}</dd>
                     </>
                   )}
-                  {dossier.contact.mailbox && (
+                  {/* the receipt trail already states the mailbox outcome */}
+                  {dossier.contact.mailbox && receipts.length === 0 && (
                     <>
                       <dt>Mailbox</dt>
                       <dd className="font-body text-body-sm text-light-on-surface">{MAILBOX_LABEL[dossier.contact.mailbox]}</dd>
