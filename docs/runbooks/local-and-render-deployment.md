@@ -26,7 +26,7 @@ Render configuration is defined in `render.yaml`:
 - **Health Check**: `GET /api/v1/health`.
 
 ### Free Tier Caveats
-- Render free instances sleep after `15` minutes of inactivity (cold start includes loading `BAAI/bge-small-en-v1.5` into memory). Keep the live instance awake with an uptime monitor: HTTP(s) or keyword monitor, `GET https://unqueued.onrender.com/api/v1/health` every `5` minutes, keyword `"ready":true`. Use GET, not HEAD (the route answers HEAD with `405`). One always-on free service uses about 720 of the 750 free instance-hours per month, so keep it the only free service in the workspace.
+- Render free instances sleep after `15` minutes of inactivity (cold start includes loading `BAAI/bge-small-en-v1.5` into memory). Keep the live instance awake with an uptime monitor: an HTTP(s) monitor on `https://unqueued.onrender.com/api/v1/health` every `5` minutes works with the default method, since the route answers both GET and HEAD with `200` (HEAD has no body). A keyword monitor for `"ready":true` needs GET, because it reads the body. One always-on free service uses about 720 of the 750 free instance-hours per month, so keep it the only free service in the workspace.
 - Outbound standard SMTP ports are blocked on free web services; Unqueued's HTTP API uses in-process `.eml` MIME capture and requires zero outbound SMTP.
 - If the target container faces strict RAM limits during model load, set `UNQUEUED_RANK_MODE=lexical` to operate cleanly in zero-ONNX lexical mode (`rankMode: "lexical"`).
 

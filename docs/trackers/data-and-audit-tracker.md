@@ -1,10 +1,10 @@
 # Data Curation & Contact Audit Tracker
 
-> **Privacy Notice**: Only aggregate metrics and sanitized contact categories (`published_named`, `published_shared`, `unresolved`, `invalid`) are published here. Raw audit spreadsheets reside solely in gitignored `data/private/`.
+> **Privacy Notice**: Only aggregate metrics, sanitized contact categories and contact tiers are published here. Addresses, candidates, SMTP transcripts and raw audit spreadsheets reside solely in gitignored `data/private/`.
 
 ## 1. Curated Startup Corpus Summary
 
-*Measured directly from `rel_20261205_e78b9a6f` (`scripts/import_catalog.py --build-vectors --strict`).*
+*Measured directly from `rel_20261206_45a85d22` (`scripts/import_catalog.py --build-vectors --strict`).*
 
 | Metric | Target | Measured Value |
 |---|---|---|
@@ -20,25 +20,41 @@
 
 ---
 
-## 2. Sanitized Contact Audit Pilot
+## 2. Founder Email Engine Results
 
-*Executed via `uv run python scripts/audit_contacts.py --update-manifest` across all `54` active founder affiliations on `2026-12-05`.*
+*Measured by `uv run python scripts/find_emails.py --update-seed` across all `54` current founder affiliations on `2026-12-06` (`email_engine_summary` in `data/seed/catalog_manifest.json`). Method: [email engine notes](../architecture/email-engine.md).*
 
-| Outcome Category | Count | Share (%) | Meaning |
+| Tier | Count | Share (%) | Meaning |
 |---|---|---|---|
-| `A` — Published Named + Domain Valid | `2` | `3.7%` | Official public page links named work address to founder; syntax + DNS MX validated |
-| `S` — Published Shared Route | `15` | `27.8%` | Official `careers@`, `founders@`, `humans@`, or `info@` company route |
-| `U` — Unresolved | `37` | `68.5%` | Valid domain MX (`30/30` domains `valid_mx`), but no public email literal published on official pages (portal/contact forms only) |
-| `I` — Invalid / Stale | `0` | `0.0%` | Invalid syntax, RFC 7505 null MX, or retired affiliation |
-| **Total Attempted (`N = A+S+U+I`)** | **`54`** | **`100%`** | Minimum pilot floor `>= 15` exceeded |
+| `verified` | `18` | `33.3%` | The company's mail server (not catch-all) confirmed the mailbox exists |
+| `published` | `7` | `13.0%` | The company or founder published the address; the server did not reject it |
+| `likely` | `8` | `14.8%` | Unconfirmed; `6` match the company's own published format, `2` have a public profile picture registered to the address |
+| `guess` | `20` | `37.0%` | Unconfirmed; a format borrowed from other catalog companies |
+| `shared` | `1` | `1.9%` | Only a shared company inbox |
+| `none` / `stale` | `0` | `0.0%` | |
+| **Found (`verified + published`)** | **`25`** | **`46.3%`** | Pre-engine baseline (manual check of official pages, `2026-12-05`): `2 / 54` (`3.7%`) |
+
+| Mailbox outcome (per founder row) | Count | Mail domains |
+|---|---|---|
+| `accepted` | `19` (`18` verified + `1` shared route) | |
+| `catch_all` | `26` | `15` |
+| `blocked` (`5.7.1` client-IP block from a home connection; all Microsoft-hosted) | `8` | `5` |
+| `not_tested` (10-`RCPT` session cap reached) | `1` | |
+| `rejected` | `0` | |
+
+- **SMTP sessions:** `32` (30 company domains + 2 alternate mail domains), `0` messages sent. Providers by session: Google `26`, Microsoft `5`, Proofpoint `1`.
+- **Format accuracy (leave-one-out, company's own addresses hidden):** first guess right for `6 / 8` known founder addresses, top 3 for `7 / 8`.
+- **Calibration from the run's own sessions:** positive `accepted`, negative `rejected`, ambiguous `catch_all`.
+- **Source categories** (`contact_audit_summary`): `published_named` `8`, `published_shared` `39`, `unresolved` `7`, `invalid` `0`; all `30` domains `valid_mx`.
 
 ---
 
-## 3. Unit Economics & Cost-per-1,000 Waterfall
+## 3. Unit Economics & Cost-per-1,000
 
-| Scenario | Formula Basis | Cash API Cost | Measured / Assumed Basis |
+| Scenario | Formula | Paid API cost | Result |
 |---|---|---|---|
-| Keyless Hybrid (Per 1,000 Attempts) | `1000 * (1.2 / 60) * 300 INR` | `INR 0` | Measured median time assumption `1.2 min/attempt` at assumed `INR 300/hr` -> `INR 6,000` labor |
-| Keyless Hybrid (Per 1,000 Named Results at Measured `3.7%` Yield) | `27,000 * 6.00 INR` | `INR 0` | `ceil(1000 / (2/54)) = 27,000` attempts -> `INR 162,000` labor; demonstrates why keyless public web lookup alone is insufficient at scale |
-| Hybrid + Shared Routes (`A + S = 17/54 = 31.5%`) | `ceil(1000 / 0.3148) * 6.00 INR` | `INR 0` | `3,177` attempts -> `INR 19,062` labor when shared team/careers routes are actionable |
-| Tail-Enrichment Benchmark (Illustrative Only) | Local Stage 0–3 first + commercial lookup only on `U` (`685/1000`) | Plan dependent | Compare full subscription minimum + labor + verification against actual yielded named contacts before purchasing |
+| Research time per 1,000 founders | `35.39 min / 54 x 1,000 / 60 x INR 300/hr` | `INR 0` | `10.9 h` -> `INR 3,277` (time measured, rate assumed) |
+| Engine machine time per 1,000 founders | `4.38 s (median) x 1,000` | `INR 0` | `73 min` |
+| Per 1,000 founders researched, with a clean-IP host | `INR 3,277 + INR 0 + INR 500/month (assumed)` | `INR 0` | `INR 3,777` |
+| Per 1,000 founders found (`25 / 54 = 46.3%`) | `INR 3,777 x 54 / 25` | `INR 0` | `2,160` founders researched -> `INR 8,158` |
+| Pre-engine baseline at `2 / 54` (`3.7%`) | `ceil(1000 / (2 / 54))` | `INR 0` | `27,000` founders researched per 1,000 found |

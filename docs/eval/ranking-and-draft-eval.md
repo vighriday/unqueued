@@ -1,6 +1,6 @@
 # Ranking & Draft Grounding Evaluation
 
-*Measured with `uv run python scripts/eval_rank.py --output docs/eval/latest-report.json` against catalog release `rel_20261205_e78b9a6f` (30 companies, 54 current founder affiliations; Python 3.12.9, FastEmbed `BAAI/bge-small-en-v1.5`, Windows 11 laptop CPU). Raw output: [`latest-report.json`](latest-report.json).*
+*Measured with `uv run python scripts/eval_rank.py --output docs/eval/latest-report.json` against catalog release `rel_20261206_45a85d22` (30 companies, 54 current founder affiliations; Python 3.12.9, FastEmbed `BAAI/bge-small-en-v1.5`, Windows 11 laptop CPU shared with other jobs during the run). Raw output: [`latest-report.json`](latest-report.json).*
 
 ## 1. Protocol
 
@@ -18,9 +18,11 @@
 
 | Mode | Mean P@5 | Mean nDCG@5 | Warm median (ms) | Warm p95 (ms) |
 |---|---|---|---|---|
-| `hybrid_semantic` | `0.68` | **`0.736`** | `17.1` | `20.5` |
-| `lexical` | `0.68` | `0.736` | `4.8` | `8.4` |
-| `exact_tag_only` | `0.60` | `0.592` | `3.2` | `4.1` |
+| `hybrid_semantic` | `0.68` | **`0.736`** | `26.0` | `54.6` |
+| `lexical` | `0.68` | `0.736` | `9.0` | `12.2` |
+| `exact_tag_only` | `0.60` | `0.592` | `7.4` | `12.1` |
+
+Quality is identical to the previous release (`rel_20261205_e78b9a6f`): the contact data changed, and contact never affects ranking. Latency is higher than that run's (`17.1` ms semantic median); the laptop was also running other work during this run, so the two sets of timings are not directly comparable.
 
 Per-profile nDCG@5 (semantic / lexical / exact-tag):
 
@@ -51,8 +53,8 @@ BGE-small cosine similarities for these profiles cluster between `0.50` and `0.7
 
 | Catalog size | Median (ms) | p95 (ms) |
 |---|---|---|
-| `N = 100` affiliations | `9.1` | `10.8` |
-| `N = 1,000` affiliations | `102.6` | `132.8` |
+| `N = 100` affiliations | `18.1` | `28.5` |
+| `N = 1,000` affiliations | `175.9` | `252.5` |
 
 Exact scoring stays well under the 500 ms p95 target at 1,000 affiliations; no vector index is needed at this scale.
 

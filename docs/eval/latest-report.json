@@ -1,5 +1,5 @@
 {
-  "catalog_release": "rel_20261205_e78b9a6f",
+  "catalog_release": "rel_20261206_45a85d22",
   "affiliation_count": 54,
   "label_source": "data/eval/ranking_labels.json",
   "ranking_modes": {
@@ -7,8 +7,8 @@
       "profiles_evaluated": 5,
       "mean_precision_at_5": 0.68,
       "mean_ndcg_at_5": 0.7361,
-      "warm_median_ms": 17.11,
-      "warm_p95_ms": 20.54,
+      "warm_median_ms": 26.04,
+      "warm_p95_ms": 54.6,
       "per_profile": [
         {
           "profile": "prof_backend_finops",
@@ -181,8 +181,8 @@
       "profiles_evaluated": 5,
       "mean_precision_at_5": 0.68,
       "mean_ndcg_at_5": 0.7358,
-      "warm_median_ms": 4.75,
-      "warm_p95_ms": 8.44,
+      "warm_median_ms": 8.99,
+      "warm_p95_ms": 12.15,
       "per_profile": [
         {
           "profile": "prof_backend_finops",
@@ -355,8 +355,8 @@
       "profiles_evaluated": 5,
       "mean_precision_at_5": 0.6,
       "mean_ndcg_at_5": 0.5918,
-      "warm_median_ms": 3.16,
-      "warm_p95_ms": 4.1,
+      "warm_median_ms": 7.39,
+      "warm_p95_ms": 12.06,
       "per_profile": [
         {
           "profile": "prof_backend_finops",
@@ -589,9 +589,9 @@
     }
   ],
   "synthetic_scale_benchmark": {
-    "n100_median_ms": 9.06,
-    "n100_p95_ms": 10.81,
-    "n1000_median_ms": 102.59,
-    "n1000_p95_ms": 132.84
+    "n100_median_ms": 18.06,
+    "n100_p95_ms": 28.49,
+    "n1000_median_ms": 175.87,
+    "n1000_p95_ms": 252.51
   }
 }
