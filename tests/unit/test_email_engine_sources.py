@@ -11,12 +11,14 @@ import pytest
 from scripts.email_engine import sources
 from scripts.email_engine.sources import (
     CRAWL_PATHS,
+    MAIL_EXCLUDED,
     Found,
     avatar_exists,
     crawl,
     decode_cfemail,
     dns_finds,
     extract_from_html,
+    extract_offsite,
     http_get,
     parse_dmarc,
     parse_soa_rname,
@@ -62,6 +64,45 @@ def test_html_keeps_subdomains_drops_lookalikes_and_assets():
     assert _addresses(extract_from_html(html, "https://acme.in/", "acme.in")) == [
         "a@mail.acme.in",
         "d@acme.in",
+    ]
+
+
+def test_offsite_addresses_are_a_separate_list_and_company_finds_are_unchanged():
+    html = (
+        '<a href="mailto:hi@acme.in">hi</a> <a href="mailto:team@acmetech.in">t</a> '
+        "ops@mail.acme.in lookalike@notacme.in team@acmetech.in"
+    )
+    url = "https://acme.in/contact"
+    assert _addresses(extract_from_html(html, url, "acme.in")) == ["hi@acme.in", "ops@mail.acme.in"]
+    off = extract_offsite(html, url, "acme.in")
+    assert _addresses(off) == ["team@acmetech.in", "lookalike@notacme.in"]  # deduped, in page order
+    assert (off[0].kind, off[0].source_url, off[0].context_name) == ("site_page", url, None)
+
+
+def test_offsite_free_mail_and_vendor_domains_are_excluded_with_subdomains():
+    html = (
+        "a@gmail.com b@Outlook.com c@o4.ingest.sentry.io d@zoho.com e@mail.dmarcian.com "
+        "f@xtech.in g@zohomail.in"  # zohomail.in is not zoho.com: nothing special-cases it
+    )
+    assert _addresses(extract_offsite(html, "https://acme.in/", "acme.in")) == [
+        "f@xtech.in",
+        "g@zohomail.in",
+    ]
+    assert {
+        "gmail.com",
+        "googlemail.com",
+        "outlook.com",
+        "hotmail.com",
+        "live.com",
+    } <= MAIL_EXCLUDED
+    assert {"yahoo.com", "icloud.com", "proton.me", "zoho.com", "rediffmail.com"} <= MAIL_EXCLUDED
+
+
+def test_offsite_grievance_officer_keeps_its_kind_and_name():
+    html = "<p>Grievance Officer: Mina Das, email: mina.das@xtech.in</p>"
+    off = extract_offsite(html, "https://acme.in/privacy", "acme.in")
+    assert [(f.address, f.kind, f.context_name) for f in off] == [
+        ("mina.das@xtech.in", "grievance_officer", "Mina Das")
     ]
 
 
@@ -203,13 +244,30 @@ def test_crawl_respects_robots_and_skips_errors():
             ),
         }
     )
-    finds, urls = crawl("acme.in", fetch=fake)
+    finds, urls, _ = crawl("acme.in", fetch=fake)
     assert "https://acme.in/team" not in urls and "https://acme.in/team" not in fake.calls
     assert "https://acme.in/about" in urls  # requested, but its 500 body is ignored
     assert _addresses(finds) == ["hi@acme.in"]
     assert finds[0].source_url == "https://acme.in/contact"
     assert fake.calls.count("https://acme.in/robots.txt") == 1
     assert len(urls) == len(CRAWL_PATHS) - 1
+
+
+def test_crawl_returns_offsite_addresses_beside_the_company_finds():
+    fake = _fake_fetch(
+        {
+            "https://acme.in/robots.txt": (404, "", ""),
+            "https://acme.in/contact": (200, "text/html", "hi@acme.in pr@xtech.in x@gmail.com"),
+            "https://acme.in/about": (200, "text/html", "pr@xtech.in"),
+            "https://acme.in/team": (200, "image/png", "never@xtech.in"),
+        }
+    )
+    finds, urls, offsite = crawl("acme.in", fetch=fake)
+    assert _addresses(finds) == ["hi@acme.in"]
+    assert [(f.address, f.source_url) for f in offsite] == [
+        ("pr@xtech.in", "https://acme.in/about"),  # first page in crawl order, deduped
+    ]
+    assert len(urls) == len(CRAWL_PATHS)  # off-site addresses cost no extra request
 
 
 @pytest.mark.parametrize("status", [500, 503, 0])
@@ -220,7 +278,7 @@ def test_crawl_fetches_nothing_when_robots_errors_or_unreachable(status):
             "https://acme.in/": (200, "text/html", "hi@acme.in"),
         }
     )
-    assert crawl("acme.in", fetch=fake) == ([], [])
+    assert crawl("acme.in", fetch=fake) == ([], [], [])
     assert fake.calls == ["https://acme.in/robots.txt"]
 
 
@@ -231,7 +289,7 @@ def test_crawl_allows_everything_when_robots_is_404():
             "https://acme.in/": (200, "text/html", "hi@acme.in"),
         }
     )
-    finds, urls = crawl("acme.in", fetch=fake)
+    finds, urls, _ = crawl("acme.in", fetch=fake)
     assert urls == [f"https://acme.in{p}" for p in CRAWL_PATHS]
     assert _addresses(finds) == ["hi@acme.in"]
 
@@ -248,7 +306,7 @@ def test_crawl_dedupes_across_pages_and_reads_plain_text_pages():
             ),
         }
     )
-    finds, _ = crawl("acme.in", fetch=fake)
+    finds, _, _ = crawl("acme.in", fetch=fake)
     assert _addresses(finds) == ["hi@acme.in", "security@acme.in"]
 
 
@@ -260,7 +318,7 @@ def test_oversize_non_html_skipped():
             "https://acme.in/team": (0, "", ""),  # default fetcher's oversize / network error
         }
     )
-    finds, urls = crawl("acme.in", fetch=fake)
+    finds, urls, _ = crawl("acme.in", fetch=fake)
     assert finds == [] and len(urls) == len(CRAWL_PATHS)
 
 

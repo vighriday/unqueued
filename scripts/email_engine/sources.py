@@ -41,6 +41,40 @@ CRAWL_PATHS: tuple[str, ...] = (
     "/.well-known/security.txt",
 )
 
+# Domains an off-site address never makes an alternate mail domain: free mail, and email/DMARC/
+# transactional vendors (or error trackers) that show up on a company's pages without hosting its mail.
+MAIL_EXCLUDED: frozenset[str] = frozenset(
+    {
+        "gmail.com",
+        "googlemail.com",
+        "outlook.com",
+        "hotmail.com",
+        "live.com",
+        "yahoo.com",
+        "yahoo.co.in",
+        "icloud.com",
+        "proton.me",
+        "protonmail.com",
+        "zoho.com",
+        "rediffmail.com",
+        "dmarcian.com",
+        "valimail.com",
+        "easydmarc.com",
+        "powerdmarc.com",
+        "agari.com",
+        "proofpoint.com",
+        "mimecast.com",
+        "sendgrid.net",
+        "mailchimp.com",
+        "mandrillapp.com",
+        "amazonses.com",
+        "postmarkapp.com",
+        "mailgun.org",
+        "sentry.io",
+        "example.com",
+    }
+)
+
 USER_AGENT = "unqueued-research/0.5 (+https://github.com/vighriday/unqueued)"
 _ROBOTS_TOKEN = "unqueued-research"
 _TIMEOUT_S = 10
@@ -101,13 +135,19 @@ def _to_text(html: str) -> str:
     return re.sub(r"\s+", " ", unescape(_TAG_RE.sub(" ", s))).strip()
 
 
-def extract_from_html(html: str, url: str, domain: str) -> list[Found]:
-    """Addresses at ``domain`` (or a subdomain); an address right after "Grievance Officer" is tagged."""
+def _extract(html: str, url: str, domain: str) -> tuple[list[Found], list[Found]]:
+    """(addresses at ``domain`` or a subdomain, addresses elsewhere minus MAIL_EXCLUDED).
+
+    An address right after "Grievance Officer" is tagged, whichever side it falls on.
+    """
     text = _to_text(html)
-    finds: list[Found] = []
+    ours: list[Found] = []
+    offsite: list[Found] = []
     for m in _EMAIL_RE.finditer(text):
         address = m.group().lower()
-        if not _at_domain(address.rsplit("@", 1)[1], domain):
+        host = address.rsplit("@", 1)[1]
+        mine = _at_domain(host, domain)
+        if not mine and any(_at_domain(host, d) for d in MAIL_EXCLUDED):
             continue
         kind: FoundKind = "site_page"
         name: str | None = None
@@ -119,8 +159,18 @@ def extract_from_html(html: str, url: str, domain: str) -> list[Found]:
             if not others:  # only the first address after the marker (mailto + text repeat it)
                 kind = "grievance_officer"
                 name = _NAME_TAIL_RE.sub("", _NAME_LEAD_RE.sub("", between)) or None
-        finds.append(Found(address, kind, url, name))
-    return _dedupe(finds)
+        (ours if mine else offsite).append(Found(address, kind, url, name))
+    return _dedupe(ours), _dedupe(offsite)
+
+
+def extract_from_html(html: str, url: str, domain: str) -> list[Found]:
+    """Addresses at ``domain`` (or a subdomain); an address right after "Grievance Officer" is tagged."""
+    return _extract(html, url, domain)[0]
+
+
+def extract_offsite(html: str, url: str, domain: str) -> list[Found]:
+    """Addresses at any other domain except free-mail and vendors: alternate-mail-domain evidence."""
+    return _extract(html, url, domain)[1]
 
 
 def parse_dmarc(txt: str, domain: str) -> list[Found]:
@@ -200,19 +250,23 @@ def _dns_resolve(name: str, rtype: str) -> list[str]:
 # --- orchestration ------------------------------------------------------------------------------
 
 
-def crawl(domain: str, fetch: Fetch | None = None) -> tuple[list[Found], list[str]]:
-    """Fetch the fixed page list, robots.txt obeyed (none if it errors); returns (finds, URLs requested)."""
+def crawl(domain: str, fetch: Fetch | None = None) -> tuple[list[Found], list[str], list[Found]]:
+    """Fetch the fixed page list, robots.txt obeyed (none if it errors).
+
+    Returns (finds at the domain, URLs requested, off-site finds on the same pages).
+    """
     fetch = fetch or http_get
     base = f"https://{domain}"
     status, _, body = fetch(f"{base}/robots.txt")
     # RFC 9309: robots.txt unreachable (status 0) or erroring (5xx) -> assume disallow
     if status == 0 or status >= 500:
-        return [], []
+        return [], [], []
     # shortcut: urllib.robotparser ignores wildcard (*, $) rules and Crawl-delay; upgrade to a
     # full RFC 9309 parser if crawling beyond the catalog
     robots = RobotFileParser()
     robots.parse(body.splitlines() if status == 200 else [])  # 4xx (e.g. 404) -> allow all
     finds: list[Found] = []
+    offsite: list[Found] = []
     urls: list[str] = []
     for path in CRAWL_PATHS:
         url = base + path
@@ -224,8 +278,10 @@ def crawl(domain: str, fetch: Fetch | None = None) -> tuple[list[Found], list[st
         if status == 200 and (
             content_type.startswith("text/") or content_type == "application/xhtml+xml"
         ):
-            finds += extract_from_html(text, url, domain)
-    return _dedupe(finds), urls
+            ours, elsewhere = _extract(text, url, domain)
+            finds += ours
+            offsite += elsewhere
+    return _dedupe(finds), urls, _dedupe(offsite)
 
 
 def dns_finds(domain: str, resolve: Resolve | None = None) -> list[Found]:

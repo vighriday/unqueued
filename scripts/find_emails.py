@@ -520,7 +520,7 @@ def run_engine(
         else:
             run = runs[d] = DomainRun(now)
             with clock.stage(run.seconds, "crawl"):
-                run.finds, run.urls = crawl(d, fetch)
+                run.finds, run.urls, _ = crawl(d, fetch)
             with clock.stage(run.seconds, "dns"):
                 run.finds += dns_finds(d, resolve)
                 run.dns_status = dns_check(d, dns_cache)
