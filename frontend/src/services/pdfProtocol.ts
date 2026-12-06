@@ -8,6 +8,8 @@ import type { PendingExtractionItem } from '../types/api';
  * result we send is therefore tagged so the client can ignore those internal messages.
  */
 export const PDF_RESULT_KIND = 'unqueued:pdf-extraction-result' as const;
+/** The worker reads at most this many pages of a CV. */
+export const MAX_PDF_PAGES = 10;
 
 export type PdfExtractionStatus = 'ok' | 'unreadable_or_scanned' | 'error';
 

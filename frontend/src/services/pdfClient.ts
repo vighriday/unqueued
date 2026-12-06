@@ -96,5 +96,5 @@ export async function extractPdfLocally(
 export function extractProposalsFromPastedText(rawText: string): PendingExtractionItem[] {
   const cleaned = rawText.trim();
   if (!cleaned) return [];
-  return extractProposalsFromPages([{ page: 1, text: cleaned }], 'paste', 20);
+  return extractProposalsFromPages([{ page: 1, text: cleaned }], 'paste');
 }

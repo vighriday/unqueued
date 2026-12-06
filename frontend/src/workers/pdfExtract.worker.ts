@@ -2,6 +2,7 @@ import * as pdfjsLib from 'pdfjs-dist';
 import type { TextItem } from 'pdfjs-dist/types/src/display/api';
 import { extractProposalsFromPages } from '../services/factExtractor';
 import {
+  MAX_PDF_PAGES,
   failure,
   PDF_RESULT_KIND,
   type PdfExtractionOutput,
@@ -14,7 +15,6 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
   import.meta.url,
 ).toString();
 
-const MAX_PAGES = 10;
 const MIN_TEXT_CHARS = 60;
 
 function reply(out: PdfExtractionOutput): void {
@@ -74,7 +74,7 @@ self.onmessage = async (event: MessageEvent<{ buffer?: ArrayBuffer; fileName?: s
       disableStream: true,
       isEvalSupported: false,
     }).promise;
-    const totalPages = Math.min(pdf.numPages, MAX_PAGES);
+    const totalPages = Math.min(pdf.numPages, MAX_PDF_PAGES);
     const pages: Array<{ page: number; text: string }> = [];
     let totalChars = 0;
 
@@ -99,7 +99,7 @@ self.onmessage = async (event: MessageEvent<{ buffer?: ArrayBuffer; fileName?: s
       return;
     }
 
-    const proposals = extractProposalsFromPages(pages, 'ext', 24);
+    const proposals = extractProposalsFromPages(pages, 'ext');
     reply({
       status: 'ok',
       pageCount: pdf.numPages,
@@ -107,8 +107,8 @@ self.onmessage = async (event: MessageEvent<{ buffer?: ArrayBuffer; fileName?: s
       rawTextPreview: pages.map((p) => `[Page ${p.page}]\n${p.text}`).join('\n\n').slice(0, 1600),
       proposals,
       message:
-        pdf.numPages > MAX_PAGES
-          ? `Read the first ${MAX_PAGES} of ${pdf.numPages} pages locally and proposed ${proposals.length} fact(s).`
+        pdf.numPages > MAX_PDF_PAGES
+          ? `Read the first ${MAX_PDF_PAGES} of ${pdf.numPages} pages locally and proposed ${proposals.length} fact(s).`
           : `Read ${pdf.numPages} page(s) locally in your browser and proposed ${proposals.length} fact(s) to confirm.`,
     });
   } catch (err) {

@@ -7,18 +7,33 @@ export const KNOWN_SKILLS = [
   'Rust',
   'Go',
   'Java',
+  'C++',
   'FastAPI',
+  'Django',
   'React',
   'Next.js',
   'Node.js',
   'PostgreSQL',
   'SQL',
+  'Redis',
+  'Kafka',
   'Kubernetes',
   'Docker',
+  'Terraform',
+  'AWS',
+  'GCP',
   'PyTorch',
+  'TensorFlow',
+  'Machine Learning',
+  'Computer Vision',
+  'NLP',
   'LLMs',
+  'MLOps',
+  'DevOps',
   'Retrieval',
   'WebRTC',
+  'WebGPU',
+  'IoT',
   'Linux',
   'FinOps',
 ] as const;
@@ -36,106 +51,144 @@ export const INTEREST_KEYWORDS = [
   'payments',
 ] as const;
 
-const INSTITUTION_REGEX =
-  /\b(?:(?:IIT|IIIT|NIT|BITS)\s+[A-Z][A-Za-z]{2,24}|IISc(?:\s+(?:Bangalore|Bengaluru))?|Anna\s+University|Jadavpur\s+University|Delhi\s+Technological\s+University)\b/g;
+/** Per-kind caps, so a skill-heavy CV never crowds out projects or employers. */
+const KIND_CAP: Record<PendingExtractionItem['kind'], number> = {
+  skill: 24,
+  employer: 6,
+  institution: 4,
+  project: 6,
+  interest: 8,
+};
+
+const INSTITUTION_PATTERN =
+  '\\b(?:(?:IIT|IIIT|NIT|BITS)\\s+[A-Z][A-Za-z]{2,24}|IISc(?:\\s+(?:Bangalore|Bengaluru))?|Anna\\s+University|Jadavpur\\s+University|Delhi\\s+Technological\\s+University)\\b';
+const INSTITUTION_REGEX = new RegExp(INSTITUTION_PATTERN, 'g');
+const IS_INSTITUTION = new RegExp(INSTITUTION_PATTERN);
+
+// "Backend Intern at Razorpay", "SDE @ Zoho". shortcut: misses "Company — Role" header lines; add a section parser if CVs need it.
+const ROLE_AT_COMPANY_REGEX =
+  /\b(?:intern(?:ship)?|engineer(?:ing)?|developer|analyst|associate|scientist|designer|consultant|researcher|sde|swe|founder|lead|manager)\b[^\n,;:()|]{0,40}?\s(?:at|@)\s+([^\n,;:()|]{2,60})/gi;
+const EMPLOYER_STOPWORDS = new Set([
+  'Present', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Sept', 'Oct', 'Nov', 'Dec',
+]);
+
+const PROJECT_VERBS = 'built|engineered|developed|implemented|created|designed|architected|shipped|launched|trained|automated';
+const PROJECT_VERB_REGEX = new RegExp(`\\b(?:${PROJECT_VERBS})\\b`, 'i');
+const TITLE_SEPARATOR = /\s*[:|–—]\s+|\s+-\s+/;
+const SECTION_LABEL_REGEX =/^(?:skills|technical skills|interests|education|experience|languages|tools)\s*:/i;
 
 function escapeRegex(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 function findTokenIndex(text: string, token: string): number {
-  const pattern = new RegExp(`(?:^|[^A-Za-z0-9_+#-])(${escapeRegex(token)})(?=$|[^A-Za-z0-9_+#-])`, 'i');
+  // Tokens of 4+ chars may run into a hyphen ("PostgreSQL-backed"); short ones may not ("Go-to").
+  const after = token.length >= 4 ? '[^A-Za-z0-9_+#]' : '[^A-Za-z0-9_+#-]';
+  // Short tokens are case-sensitive so "ready to go live" never proposes Go.
+  const pattern = new RegExp(`(?:^|[^A-Za-z0-9_+#-])(${escapeRegex(token)})(?=$|${after})`, token.length <= 3 ? '' : 'i');
   const match = pattern.exec(text);
   if (!match) return -1;
   return match.index + match[0].length - match[1].length;
 }
 
+function excerptAround(text: string, idx: number, length: number): string {
+  const start = Math.max(0, idx - 28);
+  const end = Math.min(text.length, idx + length + 40);
+  return `"...${text.slice(start, end).replace(/\s+/g, ' ').trim()}..."`;
+}
+
+/** Leading capitalised words of the text after "at": "Razorpay in Bengaluru" -> "Razorpay". */
+export function employerFrom(raw: string): string {
+  const words: string[] = [];
+  for (const word of raw.trim().replace(/^the\s+/i, '').split(/\s+/)) {
+    const clean = word.replace(/[.,'’-]+$/, '');
+    if (!/^[A-Z0-9&]/.test(clean) || EMPLOYER_STOPWORDS.has(clean) || /^\d{4}$/.test(clean)) break;
+    words.push(clean);
+    if (words.length === 4) break;
+  }
+  return words.join(' ');
+}
+
+/** Short, readable project title: a "Title:" prefix when present, else the noun phrase after the build verb. */
+export function deriveProjectTitle(line: string): string {
+  const prefix = line.split(TITLE_SEPARATOR)[0]?.replace(/\s*\([^)]*\)\s*$/, '').trim() ?? '';
+  if (prefix && prefix !== line.trim() && prefix.split(/\s+/).length <= 8 && !PROJECT_VERB_REGEX.test(prefix)) {
+    return prefix.slice(0, 80);
+  }
+  const afterVerb = line.replace(new RegExp(`^.*?\\b(?:${PROJECT_VERBS})\\s+(?:an?\\s+|the\\s+)?`, 'i'), '');
+  const phrase =
+    afterVerb.split(
+      /\s+(?:for|with|using|to|that|which|on|in|across|by|from|reducing|improving|cutting|increasing|enabling|serving)\s+|[,.;:(]/i,
+    )[0] ?? '';
+  const title = phrase.trim().split(/\s+/).filter(Boolean).slice(0, 6).join(' ').slice(0, 80);
+  return title ? title.charAt(0).toUpperCase() + title.slice(1) : 'Untitled project';
+}
+
 export function extractProposalsFromPages(
   pages: Array<{ page: number; text: string }>,
   prefix: 'ext' | 'paste' = 'ext',
-  maxItems = 16,
 ): PendingExtractionItem[] {
   const proposals: PendingExtractionItem[] = [];
   const seen = new Set<string>();
+  const counts: Record<string, number> = {};
+
+  const propose = (item: Omit<PendingExtractionItem, 'id'>, key: string) => {
+    if (seen.has(key) || (counts[item.kind] ?? 0) >= KIND_CAP[item.kind]) return;
+    seen.add(key);
+    counts[item.kind] = (counts[item.kind] ?? 0) + 1;
+    proposals.push({ ...item, id: `${prefix}_${item.kind}_${proposals.length + 1}` });
+  };
 
   for (const { page, text } of pages) {
     for (const skill of KNOWN_SKILLS) {
       const idx = findTokenIndex(text, skill);
-      const key = `skill:${skill.toLowerCase()}`;
-      if (idx !== -1 && !seen.has(key)) {
-        seen.add(key);
-        const start = Math.max(0, idx - 28);
-        const end = Math.min(text.length, idx + skill.length + 40);
-        proposals.push({
-          id: `${prefix}_sk_${proposals.length + 1}`,
-          kind: 'skill',
-          label: skill,
-          excerpt: `"...${text.slice(start, end).replace(/\s+/g, ' ').trim()}..."`,
-          page,
-        });
+      if (idx !== -1) {
+        propose({ kind: 'skill', label: skill, excerpt: excerptAround(text, idx, skill.length), page }, `skill:${skill.toLowerCase()}`);
       }
     }
 
-    const instMatches = text.matchAll(INSTITUTION_REGEX);
-    for (const m of instMatches) {
+    for (const m of text.matchAll(INSTITUTION_REGEX)) {
       const inst = m[0].replace(/\s+/g, ' ').trim();
-      const key = `inst:${inst.toLowerCase()}`;
-      if (inst && !seen.has(key)) {
-        seen.add(key);
-        const idx = m.index ?? 0;
-        const start = Math.max(0, idx - 24);
-        const end = Math.min(text.length, idx + inst.length + 36);
-        proposals.push({
-          id: `${prefix}_ed_${proposals.length + 1}`,
-          kind: 'institution',
-          label: inst,
-          excerpt: `"...${text.slice(start, end).replace(/\s+/g, ' ').trim()}..."`,
-          page,
-        });
-      }
+      propose(
+        { kind: 'institution', label: inst, excerpt: excerptAround(text, m.index ?? 0, inst.length), page },
+        `inst:${inst.toLowerCase()}`,
+      );
+    }
+
+    for (const m of text.matchAll(ROLE_AT_COMPANY_REGEX)) {
+      const employer = employerFrom(m[1]);
+      if (employer.length < 2 || IS_INSTITUTION.test(employer)) continue;
+      propose(
+        { kind: 'employer', label: employer, excerpt: excerptAround(text, m.index ?? 0, m[0].length - m[1].length + employer.length), page },
+        `emp:${employer.toLowerCase()}`,
+      );
     }
 
     for (const intr of INTEREST_KEYWORDS) {
       const idx = findTokenIndex(text, intr);
-      const key = `int:${intr}`;
-      if (idx !== -1 && !seen.has(key)) {
-        seen.add(key);
-        const start = Math.max(0, idx - 28);
-        const end = Math.min(text.length, idx + intr.length + 40);
-        proposals.push({
-          id: `${prefix}_in_${proposals.length + 1}`,
-          kind: 'interest',
-          label: intr,
-          excerpt: `"...${text.slice(start, end).replace(/\s+/g, ' ').trim()}..."`,
-          page,
-        });
+      if (idx !== -1) {
+        propose({ kind: 'interest', label: intr, excerpt: excerptAround(text, idx, intr.length), page }, `int:${intr}`);
       }
     }
 
-    const lines = text.split(/\n|•|\u2022/);
-    for (const rawLine of lines) {
+    for (const rawLine of text.split(/\n|•|•/)) {
       const line = rawLine.replace(/\s+/g, ' ').trim();
-      if (
-        line.length >= 24 &&
-        line.length <= 240 &&
-        /\b(built|engineered|developed|implemented|created|designed|architected)\b/i.test(line)
-      ) {
-        const key = `prj:${line.slice(0, 48).toLowerCase()}`;
-        if (!seen.has(key) && proposals.filter((p) => p.kind === 'project').length < 4) {
-          seen.add(key);
-          const shortTitle = line.split(/[:\-–]/)[0].slice(0, 56).trim() || 'Extracted Project';
-          proposals.push({
-            id: `${prefix}_prj_${proposals.length + 1}`,
-            kind: 'project',
-            label: shortTitle,
-            detail: line,
-            excerpt: `"${line.slice(0, 120)}${line.length > 120 ? '...' : ''}"`,
-            page,
-          });
-        }
-      }
+      if (line.length < 24 || line.length > 280 || SECTION_LABEL_REGEX.test(line) || !PROJECT_VERB_REGEX.test(line)) continue;
+      const title = deriveProjectTitle(line);
+      const titled = line.split(TITLE_SEPARATOR);
+      const summary = titled.length > 1 && titled[0].trim().startsWith(title) ? titled.slice(1).join(' - ') : line;
+      propose(
+        {
+          kind: 'project',
+          label: title,
+          detail: summary,
+          excerpt: `"${line.slice(0, 140)}${line.length > 140 ? '...' : ''}"`,
+          page,
+        },
+        `prj:${line.slice(0, 48).toLowerCase()}`,
+      );
     }
   }
 
-  return proposals.slice(0, maxItems);
+  return proposals;
 }
