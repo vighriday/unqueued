@@ -315,7 +315,7 @@ export default function EarthGlobe() {
         )}
       </div>
       <div
-        className="w-full max-w-[460px] flex items-center justify-between gap-unit-3 px-unit-4 py-unit-2 rounded bg-dark-surface-container-low border border-dark-outline-variant"
+        className="material-glass w-full max-w-[460px] flex items-center justify-between gap-unit-3 px-unit-5 py-unit-2.5 rounded-full"
         aria-live="off"
       >
         <span className="font-mono text-mono-sm text-dark-on-surface-variant truncate">

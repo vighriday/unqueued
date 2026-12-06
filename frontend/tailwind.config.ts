@@ -94,7 +94,7 @@ export default {
         'unit-24': '96px',
       },
       fontFamily: {
-        display: ['"Plus Jakarta Sans"', 'sans-serif'],
+        display: ['"Instrument Serif"', 'Georgia', 'serif'],
         headline: ['"Plus Jakarta Sans"', 'sans-serif'],
         title: ['"Inter"', 'sans-serif'],
         body: ['"Inter"', 'sans-serif'],
@@ -102,6 +102,10 @@ export default {
         mono: ['"IBM Plex Mono"', 'monospace'],
       },
       fontSize: {
+        // Instrument Serif ships one weight: these stay at 400 so the browser never fakes a bold.
+        'serif-xl': ['clamp(3.25rem, 1.6rem + 5.6vw, 6.75rem)', { lineHeight: '0.96', letterSpacing: '-0.02em', fontWeight: '400' }],
+        'serif-lg': ['clamp(2.5rem, 1.5rem + 3.4vw, 4.25rem)', { lineHeight: '1.02', letterSpacing: '-0.015em', fontWeight: '400' }],
+        'serif-md': ['clamp(1.875rem, 1.4rem + 1.2vw, 2.5rem)', { lineHeight: '1.08', letterSpacing: '-0.01em', fontWeight: '400' }],
         'display-xl': ['72px', { lineHeight: '76px', letterSpacing: '-2.2px', fontWeight: '600' }],
         'display-xl-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.8px', fontWeight: '600' }],
         'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.6px', fontWeight: '600' }],

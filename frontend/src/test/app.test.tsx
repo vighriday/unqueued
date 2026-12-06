@@ -23,7 +23,7 @@ describe('LandingPage', () => {
         </MemoryRouter>
       </WorkspaceProvider>,
     );
-    expect(screen.getByText("Don't wait for the opening.")).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: "Don't wait for the opening." })).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/Assignment demonstration/i);
 
     fireEvent.click(screen.getByText("Find the companies shaping what's next."));

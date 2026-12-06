@@ -78,7 +78,7 @@ export function Drawer({ open, onClose, title, eyebrow, subtitle, children, foot
         <header className="flex items-start justify-between gap-unit-4 border-b border-light-outline-variant px-unit-6 py-unit-5">
           <div className="min-w-0">
             {eyebrow && <span className="font-mono text-mono-sm text-light-primary block">{eyebrow}</span>}
-            <h2 id={titleId} className="font-headline text-headline-md text-light-on-surface mt-unit-1 break-words">
+            <h2 id={titleId} className="font-display text-[1.75rem] leading-tight text-light-on-surface mt-unit-1 break-words">
               {title}
             </h2>
             {subtitle && <div className="font-body text-body-sm text-light-on-surface-variant mt-unit-1">{subtitle}</div>}

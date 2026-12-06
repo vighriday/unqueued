@@ -2,20 +2,24 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { BrandMark } from '../components/BrandMark';
 import { EcosystemMapSection } from '../components/EcosystemMapSection';
+import { FounderTrailSection } from '../components/FounderTrailSection';
 import { NarrativeSection } from '../components/NarrativeSection';
+import { Reveal } from '../components/Reveal';
 import { useCatalogCompanies } from '../hooks/useCatalogCompanies';
+import { api } from '../services/api';
 import { useWorkspace } from '../state/workspaceContext';
+import type { EmailEngineSummary } from '../types/api';
 
 const EarthGlobe = lazy(() => import('../components/EarthGlobe'));
 
 export function LandingPage() {
-  const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const navigate = useNavigate();
   const { facts, loadSampleProfile } = useWorkspace();
   const { companies } = useCatalogCompanies();
   const founderCount = companies.reduce((n, c) => n + c.founders.length, 0);
   const cityCount = new Set(companies.map((c) => c.city)).size;
+  const [engine, setEngine] = useState<EmailEngineSummary | null>(null);
 
   // The demo always has something to rank: load the sample profile if the workspace is empty.
   const openDemo = (event: React.MouseEvent) => {
@@ -25,70 +29,63 @@ export function LandingPage() {
     navigate('/discover');
   };
 
+  // Contact-search numbers come from the live API, else the bundled snapshot; absent or unmeasured means none shown.
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  useEffect(() => {
-    const els = document.querySelectorAll('.scroll-reveal');
-    if (!('IntersectionObserver' in window)) return;
-    const obs = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((en) => {
-          if (en.isIntersecting) {
-            en.target.classList.remove('is-pre');
-            en.target.classList.add('is-visible');
-            obs.unobserve(en.target);
-          }
-        });
-      },
-      { threshold: 0.12 },
-    );
-    els.forEach((el) => {
-      if (el.getBoundingClientRect().top > window.innerHeight * 0.95) {
-        el.classList.add('is-pre');
-      }
-      obs.observe(el);
-    });
-    return () => obs.disconnect();
+    let alive = true;
+    api
+      .getCatalogStats()
+      .catch(() => api.staticFallback.getStats())
+      .then((stats) => {
+        const e = stats.emailEngine;
+        if (alive) setEngine(e?.isMeasured && e.attempted > 0 ? e : null);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
   }, []);
 
   return (
     <div className="min-h-screen bg-light-surface text-light-on-surface overflow-x-clip">
-      <header
-        className={`fixed top-0 inset-x-0 z-50 transition-all duration-transition ease-transition ${
-          scrolled ? 'bg-dark-surface/90 backdrop-blur-md border-b border-dark-outline-variant' : ''
-        }`}
-      >
+      <div aria-hidden="true" className="grain" />
+      <header className="fixed top-0 inset-x-0 z-50 px-unit-3 sm:px-unit-6 pt-unit-3">
         <div
-          className={`max-w-[1280px] mx-auto px-unit-4 sm:px-unit-8 flex items-center justify-between gap-unit-4 transition-all duration-transition ${
-            scrolled ? 'py-unit-3' : 'py-unit-5'
-          }`}
+          className="material-glass bg-obsidian/90 mx-auto max-w-[1180px] rounded-full flex items-center justify-between gap-unit-4 pl-unit-4 sm:pl-unit-5 pr-unit-2 py-unit-2"
         >
           <BrandMark variant="dark" to="/" />
 
-          <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-unit-8">
-            <a href="#narrative" className="font-label text-label-md text-dark-on-surface-variant hover:text-dark-on-surface transition-colors">
-              How it works
-            </a>
-            <a href="#ecosystem" className="font-label text-label-md text-dark-on-surface-variant hover:text-dark-on-surface transition-colors">
-              Discover
-            </a>
-            <a href="#principles" className="font-label text-label-md text-dark-on-surface-variant hover:text-dark-on-surface transition-colors">
-              Our approach
-            </a>
-            <Link to="/data" className="font-label text-label-md text-dark-on-surface-variant hover:text-dark-on-surface transition-colors">
+          <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-unit-1">
+            {[
+              ['#narrative', 'How it works'],
+              ['#founder-email', 'Founder emails'],
+              ['#ecosystem', 'Discover'],
+              ['#principles', 'Our approach'],
+            ].map(([href, label]) => (
+              <a
+                key={href}
+                href={href}
+                className="px-unit-3 py-unit-1.5 rounded-full font-label text-label-md text-dark-on-surface-variant hover:text-dark-on-surface hover:bg-warm-ivory/5 transition-colors"
+              >
+                {label}
+              </a>
+            ))}
+            <Link
+              to="/data"
+              className="px-unit-3 py-unit-1.5 rounded-full font-label text-label-md text-dark-on-surface-variant hover:text-dark-on-surface hover:bg-warm-ivory/5 transition-colors"
+            >
               Data transparency
             </Link>
           </nav>
 
-          <div className="hidden md:flex items-center gap-unit-3">
-            <Link to="/discover" onClick={openDemo} className="px-unit-3 py-unit-2 rounded font-label text-label-md text-dark-on-surface-variant hover:text-dark-on-surface">
+          <div className="hidden lg:flex items-center gap-unit-1">
+            <Link
+              to="/discover"
+              onClick={openDemo}
+              className="px-unit-4 py-unit-2 rounded-full font-label text-label-md text-dark-on-surface-variant hover:text-dark-on-surface transition-colors"
+            >
               Try the demo
             </Link>
-            <Link to="/welcome" className="px-unit-4 py-unit-2 rounded bg-signal-mint text-obsidian hover:bg-signal-mint/90 font-label text-label-md">
+            <Link to="/welcome" className="btn-glow px-unit-5 py-unit-2 rounded-full bg-signal-mint text-obsidian hover:bg-[#c9f8dc] font-label text-label-md">
               Get started
             </Link>
           </div>
@@ -97,19 +94,22 @@ export function LandingPage() {
             type="button"
             onClick={() => setMobileMenuOpen((v) => !v)}
             aria-expanded={mobileMenuOpen}
-            aria-label="Open menu"
-            className="md:hidden inline-flex items-center justify-center w-unit-10 h-unit-10 rounded border border-dark-outline-variant text-dark-on-surface"
+            aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+            className="lg:hidden inline-flex items-center justify-center w-unit-10 h-unit-10 rounded-full border border-warm-ivory/10 text-dark-on-surface"
           >
             <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-              menu
+              {mobileMenuOpen ? 'close' : 'menu'}
             </span>
           </button>
         </div>
 
         {mobileMenuOpen && (
-          <div className="md:hidden bg-dark-surface border-t border-dark-outline-variant px-unit-6 py-unit-5 flex flex-col gap-unit-4">
+          <div className="lg:hidden material-glass bg-obsidian/90 mt-unit-2 rounded-xl px-unit-5 py-unit-5 flex flex-col gap-unit-4">
             <a href="#narrative" onClick={() => setMobileMenuOpen(false)} className="font-label text-label-lg text-dark-on-surface">
               How it works
+            </a>
+            <a href="#founder-email" onClick={() => setMobileMenuOpen(false)} className="font-label text-label-lg text-dark-on-surface">
+              Founder emails
             </a>
             <a href="#ecosystem" onClick={() => setMobileMenuOpen(false)} className="font-label text-label-lg text-dark-on-surface">
               Discover
@@ -123,14 +123,14 @@ export function LandingPage() {
             <Link
               to="/discover"
               onClick={openDemo}
-              className="w-full text-center px-unit-4 py-unit-2.5 rounded border border-dark-outline-variant text-dark-on-surface font-label text-label-md"
+              className="w-full text-center px-unit-4 py-unit-2.5 rounded-full border border-warm-ivory/15 text-dark-on-surface font-label text-label-md"
             >
               Try the demo (sample data)
             </Link>
             <Link
               to="/welcome"
               onClick={() => setMobileMenuOpen(false)}
-              className="w-full text-center px-unit-4 py-unit-2.5 rounded bg-signal-mint text-obsidian font-label text-label-md"
+              className="btn-glow w-full text-center px-unit-4 py-unit-2.5 rounded-full bg-signal-mint text-obsidian font-label text-label-md"
             >
               Get started
             </Link>
@@ -143,19 +143,18 @@ export function LandingPage() {
         <section className="relative min-h-screen bg-dark-surface text-dark-on-surface hero-atmosphere pt-unit-24 pb-unit-16 flex items-center overflow-hidden">
           <div className="max-w-[1280px] mx-auto px-unit-4 sm:px-unit-8 w-full grid grid-cols-1 lg:grid-cols-12 gap-unit-8 items-center relative z-10">
             <div className="lg:col-span-6 min-w-0 flex flex-col gap-unit-6">
-              <p className="font-mono text-mono-sm text-signal-mint tracking-wide">
-                00 · PERSONAL OPPORTUNITY INTELLIGENCE
-              </p>
-              <h1 className="font-headline text-display-xl-mobile sm:text-display-xl text-dark-on-surface text-balance">
-                Don&apos;t wait for the opening.
+              <p className="font-mono text-mono-sm text-dark-on-surface-variant">For early-career candidates in India</p>
+              <h1 className="font-display text-serif-xl text-dark-on-surface text-balance">
+                Don&apos;t wait for <em className="text-signal-mint">the opening.</em>
               </h1>
-              <p className="font-body text-body-lg text-dark-on-surface-variant max-w-prose text-pretty">
-                Discover startups worth working for. Find the people building them. Start conversations that move your career forward.
+              <p className="font-body text-body-lg text-dark-on-surface-variant max-w-[34rem] text-pretty">
+                Find startups worth working at, reach the founders building them, and write a first email grounded in work you have actually
+                done.
               </p>
-              <div className="flex flex-wrap items-center gap-unit-4 pt-unit-2">
+              <div className="flex flex-wrap items-center gap-unit-3 pt-unit-2">
                 <Link
                   to="/welcome"
-                  className="inline-flex items-center gap-unit-2 px-unit-6 py-unit-3.5 rounded bg-signal-mint text-obsidian hover:bg-signal-mint/90 font-label text-label-lg"
+                  className="btn-glow inline-flex items-center gap-unit-2 px-unit-6 py-unit-3.5 rounded-full bg-signal-mint text-obsidian hover:bg-[#c9f8dc] font-label text-label-lg"
                 >
                   <span>Find my opportunities</span>
                   <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
@@ -165,22 +164,22 @@ export function LandingPage() {
                 <Link
                   to="/discover"
                   onClick={openDemo}
-                  className="inline-flex items-center gap-unit-2 px-unit-5 py-unit-3.5 rounded border border-dark-outline-variant bg-dark-surface-container-low text-dark-on-surface hover:bg-dark-surface-container font-label text-label-lg"
+                  className="inline-flex items-center gap-unit-2 px-unit-5 py-unit-3.5 rounded-full border border-warm-ivory/15 bg-warm-ivory/[0.03] text-dark-on-surface hover:bg-warm-ivory/[0.07] font-label text-label-lg transition-colors"
                 >
                   <span>Explore live demo</span>
                   <span className="font-mono text-mono-sm text-dark-on-surface-variant">(sample)</span>
                 </Link>
               </div>
-              <dl className="grid grid-cols-2 sm:grid-cols-4 gap-x-unit-6 gap-y-unit-3 pt-unit-4 border-t border-dark-outline-variant/60 max-w-xl">
+              <dl className="grid grid-cols-2 sm:grid-cols-4 gap-x-unit-5 gap-y-unit-5 mt-unit-4 pt-unit-6 border-t border-warm-ivory/10">
                 {[
                   { k: 'Curated startups', v: companies.length || '—' },
                   { k: 'Verified founders', v: founderCount || '—' },
+                  engine ? { k: 'Founders with an address found', v: engine.found } : { k: 'Founder emails sent', v: 0 },
                   { k: 'Indian cities', v: cityCount || '—' },
-                  { k: 'Founder emails sent', v: 0 },
                 ].map((item) => (
-                  <div key={item.k} className="flex flex-col justify-between gap-unit-0.5">
+                  <div key={item.k} className="flex flex-col-reverse justify-end gap-unit-1.5">
                     <dt className="font-mono text-mono-sm text-dark-on-surface-variant">{item.k}</dt>
-                    <dd className="font-headline text-title-lg text-dark-on-surface tabular-nums">{item.v}</dd>
+                    <dd className="font-display text-[2.75rem] leading-none text-dark-on-surface tabular-nums">{item.v}</dd>
                   </div>
                 ))}
               </dl>
@@ -203,17 +202,15 @@ export function LandingPage() {
         {/* Problem vs Unqueued Shift */}
         <section className="bg-light-surface text-light-on-surface py-unit-20 border-t border-light-outline-variant">
           <div className="max-w-[1280px] mx-auto px-unit-4 sm:px-unit-8">
-            <div className="max-w-2xl mb-unit-10 scroll-reveal">
-              <span className="font-mono text-mono-sm text-light-on-surface-variant block mb-unit-2">
-                01 · THE SHIFT
-              </span>
-              <h2 className="font-headline text-display-lg-mobile sm:text-display-lg text-light-on-surface text-balance">
-                Escape the application queue.
+            <Reveal className="max-w-2xl mb-unit-10">
+              <span className="font-mono text-mono-sm text-light-on-surface-variant block mb-unit-3">The shift</span>
+              <h2 className="font-display text-serif-lg text-light-on-surface text-balance">
+                Escape the <em className="text-light-primary">application queue.</em>
               </h2>
-            </div>
+            </Reveal>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-unit-8 items-stretch">
-              <div className="lg:col-span-5 min-w-0 bg-light-surface-container border border-light-outline-variant rounded-lg p-unit-6 flex flex-col justify-between gap-unit-5 scroll-reveal">
+              <Reveal className="lg:col-span-5 min-w-0 bg-light-surface-container border border-light-outline-variant rounded-lg p-unit-6 flex flex-col justify-between gap-unit-5">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-mono-sm text-light-on-surface-variant">CROWDED PORTAL QUEUE</span>
                   <span className="font-mono text-mono-sm text-light-on-surface-variant">Bottleneck</span>
@@ -235,9 +232,9 @@ export function LandingPage() {
                 <p className="font-body text-body-sm text-light-on-surface-variant">
                   High volume, zero signal, and no proof of why your work matters.
                 </p>
-              </div>
+              </Reveal>
 
-              <div className="lg:col-span-7 min-w-0 bg-light-primary text-light-on-primary rounded-lg p-unit-6 sm:p-unit-8 flex flex-col justify-between gap-unit-6 scroll-reveal">
+              <Reveal delay={60} className="lg:col-span-7 min-w-0 bg-light-primary text-light-on-primary rounded-lg p-unit-6 sm:p-unit-8 flex flex-col justify-between gap-unit-6">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-mono-sm text-signal-mint">THE UNQUEUED PATH</span>
                   <span className="px-unit-2.5 py-unit-0.5 rounded-full bg-dark-surface text-signal-mint font-mono text-mono-sm">
@@ -275,20 +272,22 @@ export function LandingPage() {
                     Open workspace →
                   </Link>
                 </div>
-              </div>
+              </Reveal>
             </div>
           </div>
         </section>
+
+        <FounderTrailSection engine={engine} />
 
         <EcosystemMapSection />
 
         {/* Principles */}
         <section id="principles" className="bg-light-surface py-unit-20 border-t border-light-outline-variant">
           <div className="max-w-[1280px] mx-auto px-unit-4 sm:px-unit-8">
-            <h2 className="font-headline text-headline-lg-mobile sm:text-headline-lg text-light-on-surface mb-unit-8">
-              Four non-negotiable rules
+            <h2 className="font-display text-serif-lg text-light-on-surface mb-unit-10 text-balance">
+              Four <em className="text-light-primary">non-negotiable</em> rules
             </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-l border-light-outline-variant bg-light-surface-container-low scroll-reveal">
+            <Reveal className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-l border-light-outline-variant bg-light-surface-container-low">
               <article className="p-unit-6 border-r border-b border-light-outline-variant flex flex-col gap-unit-3">
                 <span className="font-mono text-mono-sm text-light-primary">01 · EVIDENCE</span>
                 <h3 className="font-title text-title-md">Dated sources only.</h3>
@@ -317,21 +316,25 @@ export function LandingPage() {
                   CVs extract in your browser worker; public catalogs contain zero personal emails.
                 </p>
               </article>
-            </div>
+            </Reveal>
           </div>
         </section>
 
         {/* Final CTA */}
-        <section className="bg-dark-surface text-dark-on-surface py-unit-20">
-          <div className="max-w-[1280px] mx-auto px-unit-4 sm:px-unit-8 text-center flex flex-col items-center gap-unit-6">
-            <h2 className="font-headline text-display-lg-mobile sm:text-display-lg max-w-3xl text-balance">
-              Your next opportunity might not have a job description yet.
+        <section className="bg-dark-surface text-dark-on-surface py-unit-24 hero-atmosphere">
+          <div className="max-w-[1280px] mx-auto px-unit-4 sm:px-unit-8 text-center flex flex-col items-center gap-unit-8">
+            <h2 className="font-display text-serif-lg max-w-4xl text-balance">
+              Your next opportunity might not have <em className="text-signal-mint">a job description yet.</em>
             </h2>
-            <div className="flex flex-wrap justify-center gap-unit-4">
-              <Link to="/welcome" className="px-unit-6 py-unit-3.5 rounded bg-signal-mint text-obsidian font-label text-label-lg">
+            <div className="flex flex-wrap justify-center gap-unit-3">
+              <Link to="/welcome" className="btn-glow px-unit-6 py-unit-3.5 rounded-full bg-signal-mint text-obsidian hover:bg-[#c9f8dc] font-label text-label-lg">
                 Find my opportunities
               </Link>
-              <Link to="/discover" onClick={openDemo} className="px-unit-5 py-unit-3.5 rounded border border-dark-outline-variant text-dark-on-surface font-label text-label-lg">
+              <Link
+                to="/discover"
+                onClick={openDemo}
+                className="px-unit-5 py-unit-3.5 rounded-full border border-warm-ivory/15 text-dark-on-surface hover:bg-warm-ivory/[0.06] font-label text-label-lg transition-colors"
+              >
                 Explore live demo (sample)
               </Link>
             </div>

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ConfirmDialog, Drawer } from '../components/Drawer';
 import { MimeViewer } from '../components/MimeViewer';
+import { PageHeader } from '../components/PageHeader';
 import { WorkspaceLayout } from '../components/WorkspaceLayout';
 import { downloadText } from '../lib/draftText';
 import { EMAIL_RE, gmailComposeLink, mailtoLink, parseMime } from '../lib/mime';
@@ -229,20 +230,24 @@ export function OutreachPage() {
   return (
     <WorkspaceLayout breadcrumb="Workspace / Outreach tracker" stagePill="Step 4 · Track">
       <div className="flex flex-col gap-unit-6">
-        <div className="flex flex-wrap items-end justify-between gap-unit-4">
-          <div className="max-w-2xl">
-            <h1 className="font-headline text-headline-lg-mobile sm:text-headline-lg">Outreach tracker</h1>
-            <p className="font-body text-body-md text-light-on-surface-variant mt-unit-1">
+        <PageHeader
+          eyebrow="Track outcomes"
+          title="Outreach"
+          accent="tracker"
+          description={
+            <>
               Test captures and real outcomes stay separate. A founder only counts as contacted when you mark a note{' '}
               <strong>Sent by me</strong> after sending it from your own email.
-            </p>
-          </div>
-          {outreachEvents.length > 0 && (
-            <button type="button" onClick={exportCsv} className="px-unit-4 py-unit-2 rounded border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm hover:bg-light-surface-container">
-              Export CSV
-            </button>
-          )}
-        </div>
+            </>
+          }
+          actions={
+            outreachEvents.length > 0 ? (
+              <button type="button" onClick={exportCsv} className="px-unit-4 py-unit-2 rounded border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm hover:bg-light-surface-container">
+                Export CSV
+              </button>
+            ) : undefined
+          }
+        />
 
         {profileMode === 'custom' && !persistPersonalSession && outreachEvents.length > 0 && (
           <div className="p-unit-4 rounded bg-info-container/60 text-on-info-container font-body text-body-sm flex flex-wrap items-center justify-between gap-unit-3">
@@ -257,7 +262,7 @@ export function OutreachPage() {
           {byStage.map((s) => (
             <div key={s.id} className="p-unit-4 rounded-md bg-light-surface-container-low border border-light-outline-variant">
               <dt className="font-mono text-mono-sm text-light-on-surface-variant">{s.label}</dt>
-              <dd className="font-headline text-headline-md tabular-nums">{s.count}</dd>
+              <dd className="font-display text-[1.875rem] leading-none tabular-nums">{s.count}</dd>
             </div>
           ))}
         </dl>

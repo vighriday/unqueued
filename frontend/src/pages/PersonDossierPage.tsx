@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { PageHeader } from '../components/PageHeader';
 import { TierChip } from '../components/TierChip';
 import { WorkspaceLayout } from '../components/WorkspaceLayout';
 import {
@@ -103,33 +104,38 @@ export function PersonDossierPage() {
             </p>
           )}
 
-          <div className="flex flex-wrap items-end justify-between gap-unit-4">
-            <div className="min-w-0">
-              <Link to="/discover" className="font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface">
+          <PageHeader
+            eyebrow="Founder dossier"
+            title={dossier.displayName}
+            back={
+              <Link to="/discover" className="self-start font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface">
                 ← Discover
               </Link>
-              <h1 className="font-headline text-headline-lg-mobile sm:text-headline-lg mt-unit-1">{dossier.displayName}</h1>
-              <p className="font-body text-body-md text-light-on-surface-variant">
+            }
+            description={
+              <>
                 {dossier.role} at{' '}
                 <a href={`https://${dossier.company.canonicalDomain}`} target="_blank" rel="noopener noreferrer" className="text-light-on-surface font-medium hover:text-light-primary">
                   {dossier.company.name} ↗
                 </a>
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-unit-2">
-              <button
-                type="button"
-                onClick={() => id && toggleShortlist(id)}
-                aria-pressed={starred}
-                className={`px-unit-4 py-unit-2.5 rounded border font-label text-label-md ${starred ? 'border-light-primary text-light-primary bg-light-primary-container/40' : 'border-light-outline-variant hover:bg-light-surface-container'}`}
-              >
-                {starred ? '★ Shortlisted' : '☆ Shortlist'}
-              </button>
-              <Link to={`/drafts/${dossier.affiliationId}`} className="px-unit-5 py-unit-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-md">
-                {id && draftsByAff[id] ? 'Continue draft →' : 'Draft a grounded note →'}
-              </Link>
-            </div>
-          </div>
+              </>
+            }
+            actions={
+              <>
+                <button
+                  type="button"
+                  onClick={() => id && toggleShortlist(id)}
+                  aria-pressed={starred}
+                  className={`px-unit-4 py-unit-2.5 rounded border font-label text-label-md ${starred ? 'border-light-primary text-light-primary bg-light-primary-container/40' : 'border-light-outline-variant hover:bg-light-surface-container'}`}
+                >
+                  {starred ? '★ Shortlisted' : '☆ Shortlist'}
+                </button>
+                <Link to={`/drafts/${dossier.affiliationId}`} className="px-unit-5 py-unit-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-md">
+                  {id && draftsByAff[id] ? 'Continue draft →' : 'Draft a grounded note →'}
+                </Link>
+              </>
+            }
+          />
 
           <div
             className={`p-unit-4 rounded-md border font-body text-body-sm ${openRole ? 'bg-success-container/40 border-success/30' : 'bg-light-surface-container border-light-outline-variant'}`}

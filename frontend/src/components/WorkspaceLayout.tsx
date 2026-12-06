@@ -73,7 +73,7 @@ export function WorkspaceLayout({ breadcrumb, stagePill, children }: WorkspaceLa
       <a href="#main" className="skip-link px-unit-4 py-unit-2 rounded bg-light-primary text-light-on-primary font-label text-label-md">
         Skip to main content
       </a>
-      <aside className="w-full lg:w-[248px] shrink-0 bg-light-surface-container-low border-b lg:border-b-0 lg:border-r border-light-outline-variant flex flex-col justify-between lg:sticky lg:top-0 lg:h-screen">
+      <aside className="material-glass-light w-full lg:w-[248px] shrink-0 border-b lg:border-b-0 lg:border-r border-light-outline-variant flex flex-col justify-between lg:sticky lg:top-0 lg:h-screen">
         <div>
           <div className="px-unit-5 py-unit-4 border-b border-light-outline-variant flex items-center justify-between">
             <BrandMark variant="light" to="/" />
@@ -154,7 +154,7 @@ export function WorkspaceLayout({ breadcrumb, stagePill, children }: WorkspaceLa
       </aside>
 
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="bg-light-surface-container-low border-b border-light-outline-variant px-unit-4 sm:px-unit-8 py-unit-3 flex flex-wrap items-center justify-between gap-unit-3">
+        <header className="material-glass-light lg:sticky lg:top-0 z-30 border-b border-light-outline-variant px-unit-4 sm:px-unit-8 py-unit-3 flex flex-wrap items-center justify-between gap-unit-3">
           <div className="flex flex-wrap items-center gap-unit-3 min-w-0">
             <span className="font-mono text-mono-sm text-light-on-surface-variant">{breadcrumb}</span>
             <span className="px-unit-2.5 py-unit-0.5 rounded-full bg-light-surface-container border border-light-outline-variant font-mono text-mono-sm text-light-primary">

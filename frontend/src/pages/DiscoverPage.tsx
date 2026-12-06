@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { FitMeter } from '../components/FitMeter';
+import { PageHeader } from '../components/PageHeader';
 import { TierChip } from '../components/TierChip';
 import { WorkspaceLayout } from '../components/WorkspaceLayout';
 import { useCatalogCompanies } from '../hooks/useCatalogCompanies';
@@ -300,42 +301,44 @@ export function DiscoverPage() {
   return (
     <WorkspaceLayout breadcrumb="Workspace / Discover" stagePill="Step 2 · Ranked feed">
       <div className="flex flex-col gap-unit-6">
-        <div className="flex flex-wrap items-end justify-between gap-unit-4">
-          <div className="min-w-0">
-            <h1 className="font-headline text-headline-lg-mobile sm:text-headline-lg">
-              {candidateName.trim() ? `Ranked for ${candidateName.trim().split(/\s+/)[0]}` : 'Your ranked founders'}
-            </h1>
-            <p className="font-body text-body-sm text-light-on-surface-variant mt-unit-1">
+        <PageHeader
+          eyebrow="Find founders"
+          title={candidateName.trim() ? 'Ranked for' : 'Your ranked'}
+          accent={candidateName.trim() ? candidateName.trim().split(/\s+/)[0] : 'founders'}
+          description={
+            <>
               {profileMode === 'sample' ? 'Sample profile' : 'Your profile'} · {facts.skills.length} skills · {facts.projects.length} projects ·{' '}
               <Link to="/profile" className="text-light-primary hover:underline">
                 edit
               </Link>
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-unit-3">
-            {activeData && (
-              <span
-                className={`px-unit-2.5 py-unit-1 rounded-full font-mono text-mono-sm ${
-                  activeData.mode === 'hybrid_semantic' ? 'bg-success-container text-on-success-container' : 'bg-info-container text-on-info-container'
-                }`}
-                title={activeData.modeReason ?? `Catalog ${activeData.catalogRelease}`}
+            </>
+          }
+          actions={
+            <>
+              {activeData && (
+                <span
+                  className={`px-unit-2.5 py-unit-1 rounded-full font-mono text-mono-sm ${
+                    activeData.mode === 'hybrid_semantic' ? 'bg-success-container text-on-success-container' : 'bg-info-container text-on-info-container'
+                  }`}
+                  title={activeData.modeReason ?? `Catalog ${activeData.catalogRelease}`}
+                >
+                  {staticReplay ? 'Snapshot replay' : rankModeLabel(activeData.mode)} · {activeData.totalEligible} eligible
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setStaticReplay(null);
+                  void runMatches();
+                }}
+                disabled={matchesLoading || profileEmpty}
+                className="px-unit-4 py-unit-2 rounded bg-light-primary text-light-on-primary font-label text-label-sm disabled:opacity-60"
               >
-                {staticReplay ? 'Snapshot replay' : rankModeLabel(activeData.mode)} · {activeData.totalEligible} eligible
-              </span>
-            )}
-            <button
-              type="button"
-              onClick={() => {
-                setStaticReplay(null);
-                void runMatches();
-              }}
-              disabled={matchesLoading || profileEmpty}
-              className="px-unit-4 py-unit-2 rounded bg-light-primary text-light-on-primary font-label text-label-sm disabled:opacity-60"
-            >
-              {matchesLoading ? 'Ranking…' : 'Refresh'}
-            </button>
-          </div>
-        </div>
+                {matchesLoading ? 'Ranking…' : 'Refresh'}
+              </button>
+            </>
+          }
+        />
 
         {activeData?.modeReason && !staticReplay && (
           <p className="p-unit-3 rounded bg-info-container/60 text-on-info-container font-body text-body-sm" role="status">
