@@ -657,7 +657,7 @@ def run_engine(
             "mailbox": decision.mailbox_status,
             "stage": _stage(decision, roster.published[aff]),
             "published": [f.address for f in roster.published[aff]],
-            "shared": [f.address for f in roster.shared],
+            "shared": list(dict.fromkeys(f.address for f in roster.shared)),  # one entry per route
             "candidates": [asdict(c) for c in cands_by_aff[aff]],
             "receipts": [
                 {"kind": x.kind, "label": x.label, "observedAt": x.observed_at}

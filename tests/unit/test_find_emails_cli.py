@@ -281,10 +281,10 @@ def test_end_to_end_fake_network(dirs):
     }
     assert s.mailbox == {
         "accepted": 4,
-        "rejected": 1,
+        "rejected": 2,  # kiran's published address, and nora: the server refused every candidate
         "catch_all": 1,
         "blocked": 1,
-        "not_tested": 1,
+        "not_tested": 0,
     }
     assert s.providers == {"google": 5, "microsoft": 1}
     assert (s.catch_all_domains, s.blocked_domains) == (1, 1)
@@ -302,6 +302,26 @@ def test_end_to_end_fake_network(dirs):
     assert max(Counter(net.connected).values()) == 1  # never two sessions to one host
     assert not {"dmarc@acme.in", "billing@acme.in", "anita.das@acme.in"} & set(net.rcpts)
     assert not any("@" in str(v) for v in (s.tiers, s.waterfall, s.mailbox, s.calibration))
+
+
+def test_refused_candidates_are_rejected_not_untested_and_shared_routes_listed_once(dirs):
+    with (dirs[1] / "contact_notes.csv").open("a") as f:  # the same route again, as a note
+        f.write("aff_tara,info@shared.io,https://example.com/talk3,1,also in a talk\n")
+    _run(dirs, update_seed=True)
+    nora, tara = _contact(dirs[0], "nora"), _contact(dirs[0], "tara")
+    assert (nora["tier"], nora["mailbox"]) == ("none", "rejected")
+    assert [r["kind"] for r in nora["receipts"]] == ["mailbox_rejected"]
+    assert nora["receipts"][0]["label"] == "The mail server said none of the likely addresses exist"
+    assert (tara["tier"], tara["mailbox"]) == ("shared", "accepted")  # info@'s own status
+    assert [r["kind"] for r in tara["receipts"]] == [
+        "site_page",
+        "researcher_note",
+        "mailbox_accepted",
+        "mailbox_rejected",
+    ]
+    data = json.loads((dirs[1] / "email_findings.json").read_text(encoding="utf-8"))
+    assert data["affiliations"]["aff_tara"]["shared"] == ["info@shared.io"]
+    assert "@" not in json.dumps([nora, tara])
 
 
 def test_published_and_pattern_receipts(dirs):

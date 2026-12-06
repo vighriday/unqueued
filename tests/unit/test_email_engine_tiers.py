@@ -260,3 +260,50 @@ def test_public_value_rejects_a_leak_in_a_receipt_kind():
     d.receipts.append(Receipt("x@y.co", "fine", T))  # type: ignore[arg-type]
     with pytest.raises(ValueError):
         public_value(d, "valid_mx", T, "engine_v1")
+
+
+def test_every_candidate_rejected_is_reported_as_rejected_not_untested():
+    mailbox = {ASHA: "rejected", PRIOR.address: "rejected"}
+    d = decide([], [], [FORMAT, PRIOR], mailbox, False, T)
+    assert (d.tier, d.best_address, d.category, d.mailbox_status) == (
+        "none",
+        None,
+        "unresolved",
+        "rejected",
+    )
+    assert kinds(d) == ["mailbox_rejected"]
+    assert d.receipts[0].label == "The mail server said none of the likely addresses exist"
+    v = public_value(d, "valid_mx", T, "engine_v1")
+    assert (v["tier"], v["mailbox"]) == ("none", "rejected")
+    assert [r["kind"] for r in v["receipts"]] == ["mailbox_rejected"]
+    assert "@" not in json.dumps(v)
+
+
+def test_rejected_candidates_explain_why_a_shared_route_is_shown():
+    mailbox = {ASHA: "rejected", HELLO.address: "accepted"}
+    d = decide([], [HELLO], [FORMAT], mailbox, False, T)
+    assert (d.tier, d.best_address, d.category) == ("shared", HELLO.address, "published_shared")
+    assert d.mailbox_status == "accepted"  # the route's own status
+    assert kinds(d) == ["site_page", "mailbox_accepted", "mailbox_rejected"]
+    assert d.receipts[-1].label == "The mail server said none of the likely addresses exist"
+    assert "@" not in json.dumps(public_value(d, "valid_mx", T, "engine_v1"))
+
+
+def test_no_rejected_claim_unless_the_server_rejected_every_candidate():
+    # an unchecked candidate is still a candidate: tier guess, no claim about the server
+    d = decide([], [HELLO], [FORMAT, PRIOR], {ASHA: "rejected"}, False, T)
+    assert (d.tier, d.best_address) == ("guess", PRIOR.address)
+    assert "mailbox_rejected" not in kinds(d)
+    # no candidates at all: nothing was asked
+    d = decide([], [HELLO], [], {}, False, T)
+    assert (d.tier, "mailbox_rejected" in kinds(d)) == ("shared", False)
+    d = decide([], [], [], {}, False, T)
+    assert (d.mailbox_status, d.receipts) == ("not_tested", [])
+
+
+def test_duplicate_shared_input_is_a_single_route():
+    again = Found(HELLO.address, "site_page", "https://acme.in/about", None)
+    note = Found(HELLO.address, "researcher_note", "https://example.com/x", None)
+    d = decide([], [HELLO, again, note], [], {HELLO.address: "accepted"}, False, T)
+    assert (d.tier, d.best_address) == ("shared", HELLO.address)
+    assert kinds(d) == ["site_page", "researcher_note", "mailbox_accepted"]  # one receipt per kind

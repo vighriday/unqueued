@@ -42,6 +42,7 @@ _LABELS: dict[str, str] = {
     "blocked": "The mail server refused our check (home-network IP), so the mailbox is unconfirmed",
     "avatar": "A public profile picture is registered to this address",
 }
+_NONE_EXIST = "The mail server said none of the likely addresses exist"  # kind: mailbox_rejected
 _MAILBOX_RECEIPT = {
     "accepted": "mailbox_accepted",
     "rejected": "mailbox_rejected",
@@ -103,6 +104,9 @@ def decide(
             tier = "guess"
         options.append((tier, c.address, c))
 
+    # candidates were asked about and the server refused every one: say so, don't call it untested
+    refused = bool(cands) and not options and not published
+
     best: str | None
     cand: Candidate | None
     if options:
@@ -114,16 +118,18 @@ def decide(
     else:
         tier, best, cand = "none", None, None
 
-    state = status(best) if best else "not_tested"
+    state = status(best) if best else ("rejected" if refused else "not_tested")
     kinds = list(dict.fromkeys(f.kind for f in (*founder_published, *routes) if f.address == best))
     if cand and cand.basis == "domain_format":
         kinds.append("format_evidence")
-    if state in _MAILBOX_RECEIPT:
+    if best and state in _MAILBOX_RECEIPT:  # no best address: the refused-all receipt below
         kinds.append(_MAILBOX_RECEIPT[state])
     if cand and tier != "verified" and avatar.get(cand.address) is True:
         kinds.append("avatar")
     n = cand.evidence_count if cand else 0
     receipts = [Receipt(k, _LABELS[k].format(n=n), observed_at) for k in kinds]
+    if refused:  # also explains why a shared route is shown instead of a founder address
+        receipts.append(Receipt("mailbox_rejected", _NONE_EXIST, observed_at))
 
     category: Category = (
         "published_named" if published else "published_shared" if routes else "unresolved"
