@@ -72,11 +72,18 @@ STAGES = (  # first stage that produced the final tier's evidence
     ("researcher_note", "Found by manual research"),
     ("format_verified", "Format inferred, mailbox confirmed"),
     ("format_likely", "Format inferred from this company's addresses"),
+    ("avatar_likely", "Pattern guess backed by a public profile picture"),
     ("prior_guess", "Pattern guess from other companies"),
     ("shared_only", "Only a shared company address"),
     ("none", "Nothing usable"),
 )
 _STAGE_ORDER = [s for s, _ in STAGES]
+BASELINE = {  # the pre-engine manual audit, kept for comparison (spec 5.3)
+    "found": 2,
+    "attempted": 54,
+    "method": "manual check of official pages",
+    "date": "2026-12-05",
+}
 _PUBLISHED_STAGE = {
     "site_page": "published_site",
     "grievance_officer": "published_site",
@@ -132,6 +139,7 @@ class EngineSummary:
     manual_minutes_total: float
     smtp_sessions: int
     cash_inr: int = 0
+    baseline: dict[str, Any] = field(default_factory=lambda: dict(BASELINE))
 
 
 @dataclass
@@ -281,7 +289,11 @@ def _ordered(roster: Roster, cands: dict[str, list[Candidate]]) -> list[str]:
 
 def _stage(decision: Decision, published: list[Found]) -> str:
     stages = [_PUBLISHED_STAGE[f.kind] for f in published if f.address == decision.best_address]
-    return min(stages, key=_STAGE_ORDER.index) if stages else _TIER_STAGE[decision.tier]
+    if stages:
+        return min(stages, key=_STAGE_ORDER.index)
+    if decision.tier == "likely" and any(r.kind == "format_prior" for r in decision.receipts):
+        return "avatar_likely"  # a prior alone is no evidence: only the profile picture lifted it
+    return _TIER_STAGE[decision.tier]
 
 
 def _with_colleagues(
@@ -466,8 +478,13 @@ def run_engine(
             continue
         minutes[aff] = minutes.get(aff, 0.0) + float(r.get("minutes") or 0)
         domain = meta[aff]["domain"]
-        if address.endswith("@" + domain) and address.count("@") == 1:
-            found = Found(address, "researcher_note", r["source_url"].strip(), None)
+        source_url = (r.get("source_url") or "").strip()
+        own = address.endswith("@" + domain) and address.count("@") == 1
+        if own and not source_url:
+            warnings.append(f"contact_notes.csv line {line_no}: no source_url for {aff!r}, ignored")
+            print("warning:", warnings[-1], file=sys.stderr)  # a find needs a receipt
+        elif own:
+            found = Found(address, "researcher_note", source_url, None)
             notes.setdefault(domain, []).append((aff, found))
         elif address:
             ignored.append(address)  # shortcut: only the company's own domain is checked or tiered

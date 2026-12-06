@@ -14,6 +14,7 @@ import pytest
 from scripts import find_emails
 from scripts.email_engine.names import name_parts
 from scripts.email_engine.sources import Found
+from scripts.email_engine.tiers import Decision, Receipt
 from scripts.email_engine.verify import MIN_GAP_S
 from scripts.find_emails import main, run_engine
 
@@ -274,7 +275,8 @@ def test_end_to_end_fake_network(dirs):
         "published_dns": 0,
         "researcher_note": 1,
         "format_verified": 1,
-        "format_likely": 2,
+        "format_likely": 0,
+        "avatar_likely": 2,  # both candidates are prior-only: the profile picture lifted them
         "prior_guess": 0,
         "shared_only": 1,
         "none": 1,
@@ -415,6 +417,12 @@ def test_manifest_reconciles(dirs):
     assert list(e)[:3] == ["is_measured", "attempted", "tiers"]
     assert e["tiers"]["verified"] == 3 and e["found"] == 3 and e["smtp_sessions"] == 5
     assert e["median_automated_seconds"] == 0.0
+    assert e["baseline"] == {
+        "found": 2,
+        "attempted": 54,
+        "method": "manual check of official pages",
+        "date": "2026-12-05",
+    }
 
 
 def test_audit_csv_extends_the_old_columns(dirs):
@@ -595,6 +603,35 @@ def test_notes_for_unknown_affiliations_warn_but_do_not_fail(dirs, capsys):
     assert "@" not in data["warnings"][0]
     assert "aff_ghost" in capsys.readouterr().err
     assert s.manual_minutes_total == 7.5  # the ghost's 9 minutes belong to nobody
+
+
+def test_researcher_note_without_a_source_url_is_not_a_find(dirs, capsys):
+    with (dirs[1] / "contact_notes.csv").open("a") as f:
+        f.write("aff_tara,tara@shared.io,,3,no link kept\n")
+    s, _ = _run(dirs, update_seed=True)
+    tara = _contact(dirs[0], "tara")
+    assert tara["tier"] == "shared" and "researcher_note" not in {
+        r["kind"] for r in tara["receipts"]
+    }
+    data = json.loads((dirs[1] / "email_findings.json").read_text(encoding="utf-8"))
+    assert data["affiliations"]["aff_tara"]["published"] == []
+    assert len(data["warnings"]) == 1 and "source_url" in data["warnings"][0]
+    assert "aff_tara" in data["warnings"][0] and "@" not in data["warnings"][0]
+    assert "source_url" in capsys.readouterr().err
+    assert s.manual_minutes_total == 10.5  # the three minutes were still spent
+
+
+def test_stage_names_what_lifted_a_likely_founder():
+    def likely(*kinds):
+        receipts = [Receipt(k, "x", T) for k in kinds]
+        return Decision("likely", "a@acme.in", "unresolved", "catch_all", receipts)
+
+    assert (
+        find_emails._stage(likely("format_evidence", "catch_all", "avatar"), []) == "format_likely"
+    )
+    assert find_emails._stage(likely("format_prior", "catch_all", "avatar"), []) == "avatar_likely"
+    order = [s for s, _ in find_emails.STAGES]
+    assert order.index("format_likely") < order.index("avatar_likely") < order.index("prior_guess")
 
 
 def test_manifest_guard_refuses_an_address_and_writes_nothing_public(dirs, monkeypatch):

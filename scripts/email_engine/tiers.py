@@ -22,6 +22,7 @@ ReceiptKind = Literal[
     "soa",
     "researcher_note",
     "format_evidence",
+    "format_prior",
     "mailbox_accepted",
     "mailbox_rejected",
     "catch_all",
@@ -34,12 +35,13 @@ _LABELS: dict[str, str] = {
     "grievance_officer": "Listed as the company's grievance officer contact",
     "dmarc": "Listed in the company's DMARC (email authentication) record",
     "soa": "Listed as the contact in the company's domain (DNS) records",
-    "researcher_note": "Found by manual research from a public source",
+    "researcher_note": "Found by researching public pages",
     "format_evidence": "Address format learned from {n} other address(es) at this company",
+    "format_prior": "Address pattern common at other Indian startups",
     "mailbox_accepted": "The company's mail server confirmed this mailbox exists",
     "mailbox_rejected": "The company's mail server said this mailbox does not exist",
     "catch_all": "This server accepts every address, so the mailbox can't be confirmed",
-    "blocked": "The mail server refused our check (home-network IP), so the mailbox is unconfirmed",
+    "blocked": "The mail server refused our check, so the mailbox is unconfirmed",
     "avatar": "A public profile picture is registered to this address",
 }
 _NONE_EXIST = "The mail server said none of the likely addresses exist"  # kind: mailbox_rejected
@@ -120,8 +122,8 @@ def decide(
 
     state = status(best) if best else ("rejected" if refused else "not_tested")
     kinds = list(dict.fromkeys(f.kind for f in (*founder_published, *routes) if f.address == best))
-    if cand and cand.basis == "domain_format":
-        kinds.append("format_evidence")
+    if cand:  # how the address was guessed: from this company's own addresses, or only a prior
+        kinds.append("format_evidence" if cand.basis == "domain_format" else "format_prior")
     if best and state in _MAILBOX_RECEIPT:  # no best address: the refused-all receipt below
         kinds.append(_MAILBOX_RECEIPT[state])
     if cand and tier != "verified" and avatar.get(cand.address) is True:

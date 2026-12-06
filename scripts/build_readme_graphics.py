@@ -18,7 +18,7 @@ MANIFEST = ROOT / "data" / "seed" / "catalog_manifest.json"
 m = json.loads(MANIFEST.read_text(encoding="utf-8"))["email_engine_summary"]
 T = m["tiers"]
 N, FOUND = m["attempted"], m["found"]
-BEFORE_FOUND = 2  # founders with a known address before the engine (pre-engine manual audit)
+BEFORE_FOUND = m.get("baseline", {}).get("found", 2)  # pre-engine manual audit; 2 if absent
 SMTP, CATCH, BLOCK = m["smtp_sessions"], m["catch_all_domains"], m["blocked_domains"]
 CASH = m["cash_inr"]
 assert sum(T.values()) == N and T["verified"] + T["published"] == FOUND

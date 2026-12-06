@@ -44,6 +44,8 @@ def test_prior_accepted_on_a_real_server_is_verified():
     d = decide([], [], [PRIOR], {PRIOR.address: "accepted"}, False, T)
     assert (d.tier, d.category) == ("verified", "unresolved")
     assert "format_evidence" not in kinds(d)  # a prior is never evidence
+    assert kinds(d) == ["format_prior", "mailbox_accepted"]  # but the trail says it was a guess
+    assert d.receipts[0].label == "Address pattern common at other Indian startups"
 
 
 def test_accepted_candidate_beats_published_but_unconfirmed_address():
@@ -82,12 +84,13 @@ def test_prior_only_unverifiable_is_guess():
         d = decide([], [], [PRIOR], mailbox, catch_all, T)
         assert (d.tier, d.category) == ("guess", "unresolved")
         assert "format_evidence" not in kinds(d)
+        assert kinds(d)[0] == "format_prior"
 
 
 def test_prior_with_avatar_rises_to_likely_not_verified():
     d = decide([], [], [PRIOR], {PRIOR.address: "catch_all"}, True, T, {PRIOR.address: True})
     assert (d.tier, d.mailbox_status) == ("likely", "catch_all")
-    assert kinds(d) == ["catch_all", "avatar"]
+    assert kinds(d) == ["format_prior", "catch_all", "avatar"]
     assert d.receipts[-1].label == "A public profile picture is registered to this address"
 
 
@@ -307,3 +310,24 @@ def test_duplicate_shared_input_is_a_single_route():
     d = decide([], [HELLO, again, note], [], {HELLO.address: "accepted"}, False, T)
     assert (d.tier, d.best_address) == ("shared", HELLO.address)
     assert kinds(d) == ["site_page", "researcher_note", "mailbox_accepted"]  # one receipt per kind
+
+
+def test_format_prior_only_for_a_prior_candidate_and_never_for_a_published_address():
+    assert "format_prior" not in kinds(decide([], [], [FORMAT], {ASHA: "accepted"}, False, T))
+    same = Candidate(DEV, "{first}", "prior", 0)
+    d = decide([PRESS], [], [same], {DEV: "accepted"}, False, T)
+    assert kinds(d) == [
+        "researcher_note",
+        "mailbox_accepted",
+    ]  # the address was published, not guessed
+    d = decide([], [HELLO], [], {}, None, T)
+    assert "format_prior" not in kinds(d)
+
+
+def test_receipt_copy_does_not_blame_a_cause_or_call_agent_research_manual():
+    d = decide([], [], [FORMAT], {ASHA: "blocked"}, None, T)
+    assert (
+        d.receipts[-1].label == "The mail server refused our check, so the mailbox is unconfirmed"
+    )
+    d = decide([PRESS], [], [], {}, None, T)
+    assert d.receipts[0].label == "Found by researching public pages"
