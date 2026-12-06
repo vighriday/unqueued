@@ -28,6 +28,7 @@ ReceiptKind = Literal[
     "catch_all",
     "blocked",
     "avatar",
+    "mail_domain",
 ]
 
 _LABELS: dict[str, str] = {
@@ -43,6 +44,7 @@ _LABELS: dict[str, str] = {
     "catch_all": "This server accepts every address, so the mailbox can't be confirmed",
     "blocked": "The mail server refused our check, so the mailbox is unconfirmed",
     "avatar": "A public profile picture is registered to this address",
+    "mail_domain": "The company's own pages publish email on a different domain from its website",
 }
 _NONE_EXIST = "The mail server said none of the likely addresses exist"  # kind: mailbox_rejected
 _MAILBOX_RECEIPT = {
@@ -75,18 +77,27 @@ def decide(
     shared: list[Found],
     cands: list[Candidate],
     mailbox: dict[str, MailboxResult],
-    catch_all: bool | None,
+    catch_all: bool | None | dict[str, bool | None],
     observed_at: str,
     avatar: dict[str, bool | None] | None = None,
+    mail_domain: bool = False,
 ) -> Decision:
-    """One tier per affiliation. ``cands`` arrive best first; ties on tier keep that order."""
+    """One tier per affiliation. ``cands`` arrive best first (website domain, then alternates); ties
+    on tier keep that order. ``catch_all`` is one answer, or per mail domain when a company has an
+    alternate one. ``mail_domain``: an alternate mail domain was found for the company, so the trail
+    says so on every founder there, whichever address ended up best."""
     avatar = avatar or {}
 
+    def catches(address: str) -> bool | None:
+        return (
+            catch_all.get(address.rpartition("@")[2]) if isinstance(catch_all, dict) else catch_all
+        )
+
     def status(address: str) -> MailboxResult:
-        return mailbox.get(address) or ("catch_all" if catch_all else "not_tested")
+        return mailbox.get(address) or ("catch_all" if catches(address) else "not_tested")
 
     def accepted(address: str) -> bool:  # an every-address server confirms nothing
-        return status(address) == "accepted" and catch_all is not True
+        return status(address) == "accepted" and catches(address) is not True
 
     published = list(dict.fromkeys(f.address for f in founder_published))
     routes = [f for f in shared if status(f.address) != "rejected"]  # a dead role route is no route
@@ -121,7 +132,8 @@ def decide(
         tier, best, cand = "none", None, None
 
     state = status(best) if best else ("rejected" if refused else "not_tested")
-    kinds = list(dict.fromkeys(f.kind for f in (*founder_published, *routes) if f.address == best))
+    kinds = ["mail_domain"] if mail_domain else []
+    kinds += dict.fromkeys(f.kind for f in (*founder_published, *routes) if f.address == best)
     if cand:  # how the address was guessed: from this company's own addresses, or only a prior
         kinds.append("format_evidence" if cand.basis == "domain_format" else "format_prior")
     if best and state in _MAILBOX_RECEIPT:  # no best address: the refused-all receipt below

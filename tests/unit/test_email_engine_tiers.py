@@ -331,3 +331,55 @@ def test_receipt_copy_does_not_blame_a_cause_or_call_agent_research_manual():
     )
     d = decide([PRESS], [], [], {}, None, T)
     assert d.receipts[0].label == "Found by researching public pages"
+
+
+# --- alternate mail domain --------------------------------------------------------------------
+
+ALT = Candidate("asha.rao@xtech.in", "{first}.{last}", "domain_format", 1)
+MAIL_DOMAIN_LABEL = "The company's own pages publish email on a different domain from its website"
+
+
+def test_mail_domain_receipt_is_fixed_copy_and_only_when_asked():
+    plain = decide([], [], [FORMAT], {ASHA: "accepted"}, False, T)
+    assert "mail_domain" not in kinds(plain)
+    d = decide([], [], [FORMAT], {ASHA: "accepted"}, False, T, mail_domain=True)
+    assert kinds(d) == ["mail_domain", "format_evidence", "mailbox_accepted"]  # context leads
+    assert d.receipts[0].label == MAIL_DOMAIN_LABEL
+    assert (d.tier, d.best_address) == (plain.tier, plain.best_address)  # context, never a tier
+    v = public_value(d, "valid_mx", T, "engine_v1")
+    assert "@" not in json.dumps(v) and "xtech" not in json.dumps(v)  # no domain name
+
+
+def test_mail_domain_receipt_also_explains_a_company_with_nothing_usable():
+    d = decide([], [], [], {}, None, T, mail_domain=True)
+    assert (d.tier, kinds(d)) == ("none", ["mail_domain"])
+    refused = {ASHA: "rejected", ALT.address: "rejected"}
+    d = decide([], [], [FORMAT, ALT], refused, False, T, mail_domain=True)
+    assert kinds(d) == ["mail_domain", "mailbox_rejected"]  # then the refused-all line
+
+
+def test_an_accepted_address_at_the_alternate_domain_is_the_decisive_one():
+    mailbox = {ASHA: "rejected", ALT.address: "accepted"}
+    both = {"acme.in": False, "xtech.in": False}
+    d = decide([], [], [FORMAT, ALT], mailbox, both, T, mail_domain=True)
+    assert (d.tier, d.best_address, d.mailbox_status) == ("verified", ALT.address, "accepted")
+    assert kinds(d) == ["mail_domain", "format_evidence", "mailbox_accepted"]
+
+
+def test_catch_all_is_judged_per_mail_domain():
+    # the website domain accepts everything, the alternate does not: only the alternate confirms
+    mailbox = {ASHA: "catch_all", ALT.address: "accepted"}
+    d = decide([], [], [FORMAT, ALT], mailbox, {"acme.in": True, "xtech.in": False}, T)
+    assert (d.tier, d.best_address) == ("verified", ALT.address)
+    # and the reverse: an accepted answer on a catch-all alternate confirms nothing
+    d = decide([], [], [ALT], {ALT.address: "accepted"}, {"acme.in": False, "xtech.in": True}, T)
+    assert d.tier == "likely"
+    # an address with no answer takes its own domain's catch-all, not another's
+    d = decide([], [], [FORMAT, ALT], {}, {"acme.in": False, "xtech.in": True}, T)
+    assert d.mailbox_status == "not_tested" and d.best_address == FORMAT.address
+
+
+def test_website_domain_wins_a_tier_tie_over_the_alternate():
+    mailbox = {ASHA: "catch_all", ALT.address: "catch_all"}
+    d = decide([], [], [FORMAT, ALT], mailbox, {"acme.in": True, "xtech.in": True}, T)
+    assert (d.tier, d.best_address) == ("likely", ASHA)
