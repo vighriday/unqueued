@@ -4,9 +4,11 @@
 
 <h3>Find Indian startups worth working at, meet the people building them,<br>and write each founder a short email where every sentence is true.</h3>
 
+<a href="https://unqueued.onrender.com"><b>Try it live → unqueued.onrender.com</b></a>
+
 [![CI](https://github.com/vighriday/unqueued/actions/workflows/ci.yml/badge.svg)](https://github.com/vighriday/unqueued/actions/workflows/ci.yml) ![Tests](https://img.shields.io/badge/tests-134%20passing-194B3B) ![API keys](https://img.shields.io/badge/API%20keys-none%20needed-194B3B) ![Emails sent to founders](https://img.shields.io/badge/emails%20sent%20to%20founders-0-194B3B) [![License: MIT](https://img.shields.io/badge/license-MIT-194B3B)](LICENSE)
 
-[**See it**](#see-it-in-30-seconds) · [**Run it**](#run-it-on-your-computer) · [**How it works**](#how-it-works) · [**The startup data**](#where-the-startup-data-comes-from) · [**Founder emails**](#how-founder-emails-are-found-and-checked) · [**Costs**](#what-it-costs) · [**Limits**](#limits-and-trade-offs)
+[**Try it live**](https://unqueued.onrender.com) · [**See it**](#see-it-in-30-seconds) · [**Run it**](#run-it-on-your-computer) · [**How it works**](#how-it-works) · [**The startup data**](#where-the-startup-data-comes-from) · [**Founder emails**](#how-founder-emails-are-found-and-checked) · [**Costs**](#what-it-costs) · [**Limits**](#limits-and-trade-offs)
 
 </div>
 
@@ -71,7 +73,7 @@ uv run python scripts/import_catalog.py --build-vectors   # 2. build the startup
 uv run python scripts/run.py                              # 3. start the app
 ```
 
-Then open **http://127.0.0.1:8000** and click **Explore live demo** to load a sample candidate, or **Get started** to use your own CV.
+Then open **http://127.0.0.1:8000** and click **Explore live demo** to load a sample candidate, or **Get started** to use your own CV. Prefer not to install anything? The same app runs at **[unqueued.onrender.com](https://unqueued.onrender.com)**.
 
 > [!TIP]
 > Step 2 downloads one small open-source model (66 MB) that compares your projects with what each startup builds. On a machine with very little memory, start the app with `UNQUEUED_RANK_MODE=lexical` to leave it unloaded; ranking then compares words instead of meaning, and says so on screen.
@@ -80,7 +82,7 @@ Then open **http://127.0.0.1:8000** and click **Explore live demo** to load a sa
 <summary><b>Put it online for free</b></summary>
 <br>
 
-The repository includes a [`render.yaml`](render.yaml) for Render's free web service. Connect the repository on Render and it builds the frontend, the database and the model into one service with a health check. Free services sleep after 15 minutes idle, so the first visit after a pause takes longer.
+The repository includes a [`render.yaml`](render.yaml) Blueprint for Render's free web service; it is what runs **[unqueued.onrender.com](https://unqueued.onrender.com)**. On Render choose **New → Blueprint**, connect the repository and apply: it builds the frontend, the database and the model into one service with a health check at `/api/v1/health`, and redeploys on every push to `main`. Free services sleep after 15 minutes idle; an uptime monitor that requests the health check every 5 minutes keeps it awake.
 
 </details>
 
