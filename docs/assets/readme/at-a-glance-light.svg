@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 120" width="900" height="120" role="img" aria-labelledby="t d">
-<title id="t">23 of 54 founders found, 16 mailboxes confirmed, 0 emails sent, ₹0 in paid APIs</title>
-<desc id="d">At a glance: unqueued found an address for 23 of 54 founders. 16 mailboxes were confirmed by the company's own mail server. No emails were sent and no money was spent on paid APIs.</desc>
+<title id="t">25 of 54 founders found, 18 mailboxes confirmed, 0 emails sent, ₹0 in paid APIs</title>
+<desc id="d">At a glance: unqueued found an address for 25 of 54 founders. 18 mailboxes were confirmed by the company's own mail server. No emails were sent and no money was spent on paid APIs.</desc>
 <style>
 text{font-family:ui-sans-serif,-apple-system,"Segoe UI",Inter,Roboto,sans-serif;font-variant-numeric:tabular-nums}
 .eb{font-size:10.5px;font-weight:600;letter-spacing:.14em;fill:#194B3B}
@@ -24,11 +24,11 @@ text{font-family:ui-sans-serif,-apple-system,"Segoe UI",Inter,Roboto,sans-serif;
 
 <rect x="2" y="4" width="215" height="112" rx="14" fill="#194B3B" stroke="#B8F4D1" stroke-opacity=".25"/>
 <rect class="g d1" x="24" y="22" width="22" height="3" rx="1.5" fill="#B8F4D1"/>
-<text x="24" y="68" class="big" style="fill:#B8F4D1">23<tspan class="of" style="fill:#B8F4D1;fill-opacity:.7"> / 54</tspan></text>
+<text x="24" y="68" class="big" style="fill:#B8F4D1">25<tspan class="of" style="fill:#B8F4D1;fill-opacity:.7"> / 54</tspan></text>
 <text x="24" y="89" class="m" style="font-size:11.5px;fill:#F8F8F3">founders found</text>
 <rect x="229" y="4" width="215" height="112" rx="14" fill="#F8F8F3" stroke="#DCDDD3" stroke-opacity="1"/>
 <rect class="g d2" x="251" y="22" width="22" height="3" rx="1.5" fill="#194B3B"/>
-<text x="251" y="68" class="big" style="fill:#111614">16</text>
+<text x="251" y="68" class="big" style="fill:#111614">18</text>
 <text x="251" y="89" class="m" style="font-size:11.5px;fill:#566059">mailboxes confirmed by</text>
 <text x="251" y="104" class="m" style="font-size:11.5px;fill:#566059">the company's own server</text>
 <rect x="456" y="4" width="215" height="112" rx="14" fill="#F8F8F3" stroke="#DCDDD3" stroke-opacity="1"/>

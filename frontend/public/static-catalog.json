@@ -1,10 +1,10 @@
 {
   "static_replay": true,
-  "generated_at": "2026-12-06T15:06:24Z",
-  "catalogRelease": "rel_20261206_e2d9d945",
+  "generated_at": "2026-12-06T15:56:28Z",
+  "catalogRelease": "rel_20261206_45a85d22",
   "stats": {
-    "catalogRelease": "rel_20261206_e2d9d945",
-    "generatedAt": "2026-12-06T15:06:24Z",
+    "catalogRelease": "rel_20261206_45a85d22",
+    "generatedAt": "2026-12-06T15:56:28Z",
     "counts": {
       "companies": 30,
       "founders": 54,
@@ -75,15 +75,15 @@
       "isMeasured": true,
       "attempted": 54,
       "tiers": {
-        "verified": 16,
+        "verified": 18,
         "published": 7,
         "likely": 8,
         "guess": 20,
         "shared": 1,
-        "none": 2,
+        "none": 0,
         "stale": 0
       },
-      "found": 23,
+      "found": 25,
       "waterfall": [
         {
           "stage": "published_site",
@@ -103,17 +103,17 @@
         {
           "stage": "format_verified",
           "label": "Mailbox confirmed by the company's mail server",
-          "resolved": 15
+          "resolved": 17
         },
         {
           "stage": "format_likely",
           "label": "Format inferred from this company's addresses",
-          "resolved": 6
+          "resolved": 8
         },
         {
           "stage": "avatar_likely",
           "label": "Pattern guess backed by a public profile picture",
-          "resolved": 2
+          "resolved": 0
         },
         {
           "stage": "prior_guess",
@@ -128,22 +128,22 @@
         {
           "stage": "none",
           "label": "Nothing usable",
-          "resolved": 2
+          "resolved": 0
         }
       ],
       "mailbox": {
-        "accepted": 17,
-        "rejected": 2,
+        "accepted": 19,
+        "rejected": 0,
         "catchAll": 26,
         "blocked": 8,
         "notTested": 1
       },
       "providers": {
-        "google": 24,
+        "google": 26,
         "microsoft": 5,
         "proofpoint": 1
       },
-      "catchAllDomains": 14,
+      "catchAllDomains": 15,
       "blockedDomains": 5,
       "accuracy": {
         "n": 8,
@@ -164,9 +164,9 @@
         "negative": "rejected",
         "ambiguous": "catch_all"
       },
-      "medianAutomatedSeconds": 3.81,
+      "medianAutomatedSeconds": 4.38,
       "manualMinutesTotal": 35.39,
-      "smtpSessions": 30,
+      "smtpSessions": 32,
       "cashInr": 0,
       "baseline": {
         "found": 2,
@@ -1201,14 +1201,14 @@
           "displayName": "Jai Nanavati",
           "role": "Co-Founder & CTO",
           "contactCategory": "unresolved",
-          "contactTier": "none"
+          "contactTier": "verified"
         },
         {
           "affiliationId": "aff_navana_raoul_nanavati",
           "displayName": "Raoul Nanavati",
           "role": "Co-Founder & CEO",
           "contactCategory": "unresolved",
-          "contactTier": "none"
+          "contactTier": "verified"
         }
       ],
       "primarySignal": {
@@ -1966,11 +1966,6 @@
         "mailbox": "catch_all",
         "receipts": [
           {
-            "kind": "format_prior",
-            "label": "Common address pattern (not learned from this company)",
-            "observedAt": "2026-12-06T13:42:43Z"
-          },
-          {
             "kind": "catch_all",
             "label": "This server accepts every address, so the mailbox can't be confirmed",
             "observedAt": "2026-12-06T13:42:43Z"
@@ -2113,11 +2108,6 @@
         "mailbox": "catch_all",
         "receipts": [
           {
-            "kind": "format_prior",
-            "label": "Common address pattern (not learned from this company)",
-            "observedAt": "2026-12-06T13:42:43Z"
-          },
-          {
             "kind": "catch_all",
             "label": "This server accepts every address, so the mailbox can't be confirmed",
             "observedAt": "2026-12-06T13:42:43Z"
@@ -2258,11 +2248,6 @@
         "mailbox": "catch_all",
         "receipts": [
           {
-            "kind": "format_prior",
-            "label": "Common address pattern (not learned from this company)",
-            "observedAt": "2026-12-06T13:42:43Z"
-          },
-          {
             "kind": "catch_all",
             "label": "This server accepts every address, so the mailbox can't be confirmed",
             "observedAt": "2026-12-06T13:42:43Z"
@@ -2390,11 +2375,6 @@
         "mailbox": "catch_all",
         "receipts": [
           {
-            "kind": "format_prior",
-            "label": "Common address pattern (not learned from this company)",
-            "observedAt": "2026-12-06T13:42:43Z"
-          },
-          {
             "kind": "catch_all",
             "label": "This server accepts every address, so the mailbox can't be confirmed",
             "observedAt": "2026-12-06T13:42:43Z"
@@ -2520,11 +2500,6 @@
         "tier": "guess",
         "mailbox": "catch_all",
         "receipts": [
-          {
-            "kind": "format_prior",
-            "label": "Common address pattern (not learned from this company)",
-            "observedAt": "2026-12-06T13:42:43Z"
-          },
           {
             "kind": "catch_all",
             "label": "This server accepts every address, so the mailbox can't be confirmed",
@@ -2663,15 +2638,10 @@
         "dnsStatus": "valid_mx",
         "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "A common address pattern, backed by a public profile picture; the mailbox couldn't be confirmed.",
+        "guidance": "Address format learned from this company's own addresses; the mailbox couldn't be confirmed.",
         "tier": "likely",
         "mailbox": "catch_all",
         "receipts": [
-          {
-            "kind": "format_prior",
-            "label": "Common address pattern (not learned from this company)",
-            "observedAt": "2026-12-06T13:42:43Z"
-          },
           {
             "kind": "catch_all",
             "label": "This server accepts every address, so the mailbox can't be confirmed",
@@ -3109,11 +3079,6 @@
         "mailbox": "catch_all",
         "receipts": [
           {
-            "kind": "format_prior",
-            "label": "Common address pattern (not learned from this company)",
-            "observedAt": "2026-12-06T13:42:43Z"
-          },
-          {
             "kind": "catch_all",
             "label": "This server accepts every address, so the mailbox can't be confirmed",
             "observedAt": "2026-12-06T13:42:43Z"
@@ -3240,11 +3205,6 @@
         "mailbox": "catch_all",
         "receipts": [
           {
-            "kind": "format_prior",
-            "label": "Common address pattern (not learned from this company)",
-            "observedAt": "2026-12-06T13:42:43Z"
-          },
-          {
             "kind": "catch_all",
             "label": "This server accepts every address, so the mailbox can't be confirmed",
             "observedAt": "2026-12-06T13:42:43Z"
@@ -3370,13 +3330,8 @@
         "mailbox": "blocked",
         "receipts": [
           {
-            "kind": "format_prior",
-            "label": "Common address pattern (not learned from this company)",
-            "observedAt": "2026-12-06T13:42:43Z"
-          },
-          {
             "kind": "blocked",
-            "label": "The mail server refused our check, so the mailbox is unconfirmed",
+            "label": "The mail server refused our check (home-network IP), so the mailbox is unconfirmed",
             "observedAt": "2026-12-06T13:42:43Z"
           }
         ]
@@ -3499,11 +3454,6 @@
         "tier": "guess",
         "mailbox": "catch_all",
         "receipts": [
-          {
-            "kind": "format_prior",
-            "label": "Common address pattern (not learned from this company)",
-            "observedAt": "2026-12-06T13:42:43Z"
-          },
           {
             "kind": "catch_all",
             "label": "This server accepts every address, so the mailbox can't be confirmed",
@@ -3913,15 +3863,10 @@
         "dnsStatus": "valid_mx",
         "checkedAt": "2026-12-06T13:42:43Z",
         "isStale": false,
-        "guidance": "A common address pattern, backed by a public profile picture; the mailbox couldn't be confirmed.",
+        "guidance": "Address format learned from this company's own addresses; the mailbox couldn't be confirmed.",
         "tier": "likely",
         "mailbox": "catch_all",
         "receipts": [
-          {
-            "kind": "format_prior",
-            "label": "Common address pattern (not learned from this company)",
-            "observedAt": "2026-12-06T13:42:43Z"
-          },
           {
             "kind": "catch_all",
             "label": "This server accepts every address, so the mailbox can't be confirmed",
@@ -4065,11 +4010,6 @@
         "tier": "guess",
         "mailbox": "catch_all",
         "receipts": [
-          {
-            "kind": "format_prior",
-            "label": "Common address pattern (not learned from this company)",
-            "observedAt": "2026-12-06T13:42:43Z"
-          },
           {
             "kind": "catch_all",
             "label": "This server accepts every address, so the mailbox can't be confirmed",
@@ -4351,7 +4291,7 @@
         "receipts": [
           {
             "kind": "researcher_note",
-            "label": "Found by researching public pages",
+            "label": "Found by manual research from a public source",
             "observedAt": "2026-12-06T13:42:43Z"
           },
           {
@@ -4493,11 +4433,6 @@
         "mailbox": "accepted",
         "receipts": [
           {
-            "kind": "format_prior",
-            "label": "Common address pattern (not learned from this company)",
-            "observedAt": "2026-12-06T13:42:43Z"
-          },
-          {
             "kind": "mailbox_accepted",
             "label": "The company's mail server confirmed this mailbox exists",
             "observedAt": "2026-12-06T13:42:43Z"
@@ -4623,11 +4558,6 @@
         "tier": "verified",
         "mailbox": "accepted",
         "receipts": [
-          {
-            "kind": "format_prior",
-            "label": "Common address pattern (not learned from this company)",
-            "observedAt": "2026-12-06T13:42:43Z"
-          },
           {
             "kind": "mailbox_accepted",
             "label": "The company's mail server confirmed this mailbox exists",
@@ -4759,7 +4689,7 @@
           },
           {
             "kind": "researcher_note",
-            "label": "Found by researching public pages",
+            "label": "Found by manual research from a public source",
             "observedAt": "2026-12-06T13:42:43Z"
           },
           {
@@ -4905,13 +4835,8 @@
         "mailbox": "blocked",
         "receipts": [
           {
-            "kind": "format_prior",
-            "label": "Common address pattern (not learned from this company)",
-            "observedAt": "2026-12-06T13:42:43Z"
-          },
-          {
             "kind": "blocked",
-            "label": "The mail server refused our check, so the mailbox is unconfirmed",
+            "label": "The mail server refused our check (home-network IP), so the mailbox is unconfirmed",
             "observedAt": "2026-12-06T13:42:43Z"
           }
         ]
@@ -5047,13 +4972,8 @@
         "mailbox": "blocked",
         "receipts": [
           {
-            "kind": "format_prior",
-            "label": "Common address pattern (not learned from this company)",
-            "observedAt": "2026-12-06T13:42:43Z"
-          },
-          {
             "kind": "blocked",
-            "label": "The mail server refused our check, so the mailbox is unconfirmed",
+            "label": "The mail server refused our check (home-network IP), so the mailbox is unconfirmed",
             "observedAt": "2026-12-06T13:42:43Z"
           }
         ]
@@ -5187,11 +5107,6 @@
         "tier": "guess",
         "mailbox": "catch_all",
         "receipts": [
-          {
-            "kind": "format_prior",
-            "label": "Common address pattern (not learned from this company)",
-            "observedAt": "2026-12-06T13:42:43Z"
-          },
           {
             "kind": "catch_all",
             "label": "This server accepts every address, so the mailbox can't be confirmed",
@@ -5328,11 +5243,6 @@
         "tier": "guess",
         "mailbox": "catch_all",
         "receipts": [
-          {
-            "kind": "format_prior",
-            "label": "Common address pattern (not learned from this company)",
-            "observedAt": "2026-12-06T13:42:43Z"
-          },
           {
             "kind": "catch_all",
             "label": "This server accepts every address, so the mailbox can't be confirmed",
@@ -5619,7 +5529,7 @@
           },
           {
             "kind": "researcher_note",
-            "label": "Found by researching public pages",
+            "label": "Found by manual research from a public source",
             "observedAt": "2026-12-06T13:42:43Z"
           },
           {
@@ -5760,11 +5670,6 @@
         "mailbox": "accepted",
         "receipts": [
           {
-            "kind": "format_prior",
-            "label": "Common address pattern (not learned from this company)",
-            "observedAt": "2026-12-06T13:42:43Z"
-          },
-          {
             "kind": "mailbox_accepted",
             "label": "The company's mail server confirmed this mailbox exists",
             "observedAt": "2026-12-06T13:42:43Z"
@@ -5902,11 +5807,6 @@
         "mailbox": "accepted",
         "receipts": [
           {
-            "kind": "format_prior",
-            "label": "Common address pattern (not learned from this company)",
-            "observedAt": "2026-12-06T13:42:43Z"
-          },
-          {
             "kind": "mailbox_accepted",
             "label": "The company's mail server confirmed this mailbox exists",
             "observedAt": "2026-12-06T13:42:43Z"
@@ -6043,11 +5943,6 @@
         "mailbox": "accepted",
         "receipts": [
           {
-            "kind": "format_prior",
-            "label": "Common address pattern (not learned from this company)",
-            "observedAt": "2026-12-06T13:42:43Z"
-          },
-          {
             "kind": "mailbox_accepted",
             "label": "The company's mail server confirmed this mailbox exists",
             "observedAt": "2026-12-06T13:42:43Z"
@@ -6170,13 +6065,7 @@
         "guidance": "Best guess from formats common at other startups; unconfirmed.",
         "tier": "guess",
         "mailbox": "not_tested",
-        "receipts": [
-          {
-            "kind": "format_prior",
-            "label": "Common address pattern (not learned from this company)",
-            "observedAt": "2026-12-06T13:42:43Z"
-          }
-        ]
+        "receipts": []
       },
       "evidence": [
         {
@@ -6290,16 +6179,26 @@
       "contact": {
         "category": "unresolved",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-06T13:42:43Z",
+        "checkedAt": "2026-12-06T15:54:45Z",
         "isStale": false,
-        "guidance": "No usable route found in public sources.",
-        "tier": "none",
-        "mailbox": "rejected",
+        "guidance": "The company's mail server confirmed this mailbox exists. The address is kept private; test emails go to a capture sink.",
+        "tier": "verified",
+        "mailbox": "accepted",
         "receipts": [
           {
-            "kind": "mailbox_rejected",
-            "label": "The mail server said none of the likely addresses exist",
-            "observedAt": "2026-12-06T13:42:43Z"
+            "kind": "mail_domain",
+            "label": "The company's own pages publish email on a different domain from its website",
+            "observedAt": "2026-12-06T15:54:45Z"
+          },
+          {
+            "kind": "format_evidence",
+            "label": "Address format learned from 1 other address(es) at this company",
+            "observedAt": "2026-12-06T15:54:45Z"
+          },
+          {
+            "kind": "mailbox_accepted",
+            "label": "The company's mail server confirmed this mailbox exists",
+            "observedAt": "2026-12-06T15:54:45Z"
           }
         ]
       },
@@ -6307,12 +6206,12 @@
         {
           "id": "ev_aff_navana_jai_nanavati_contact",
           "predicate": "contact_category",
-          "summary": "Contact: No route found \u00b7 checked 2026-12-06",
+          "summary": "Contact: Mailbox confirmed \u00b7 checked 2026-12-06",
           "sourceUrl": "https://navana.ai/",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-06T13:42:43Z",
+          "observedAt": "2026-12-06T15:54:45Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-05T13:42:43Z",
+          "expiresAt": "2027-01-05T15:54:45Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -6427,16 +6326,26 @@
       "contact": {
         "category": "unresolved",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-06T13:42:43Z",
+        "checkedAt": "2026-12-06T15:54:45Z",
         "isStale": false,
-        "guidance": "No usable route found in public sources.",
-        "tier": "none",
-        "mailbox": "rejected",
+        "guidance": "The company's mail server confirmed this mailbox exists. The address is kept private; test emails go to a capture sink.",
+        "tier": "verified",
+        "mailbox": "accepted",
         "receipts": [
           {
-            "kind": "mailbox_rejected",
-            "label": "The mail server said none of the likely addresses exist",
-            "observedAt": "2026-12-06T13:42:43Z"
+            "kind": "mail_domain",
+            "label": "The company's own pages publish email on a different domain from its website",
+            "observedAt": "2026-12-06T15:54:45Z"
+          },
+          {
+            "kind": "format_evidence",
+            "label": "Address format learned from 1 other address(es) at this company",
+            "observedAt": "2026-12-06T15:54:45Z"
+          },
+          {
+            "kind": "mailbox_accepted",
+            "label": "The company's mail server confirmed this mailbox exists",
+            "observedAt": "2026-12-06T15:54:45Z"
           }
         ]
       },
@@ -6444,12 +6353,12 @@
         {
           "id": "ev_aff_navana_raoul_nanavati_contact",
           "predicate": "contact_category",
-          "summary": "Contact: No route found \u00b7 checked 2026-12-06",
+          "summary": "Contact: Mailbox confirmed \u00b7 checked 2026-12-06",
           "sourceUrl": "https://navana.ai/",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-06T13:42:43Z",
+          "observedAt": "2026-12-06T15:54:45Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-05T13:42:43Z",
+          "expiresAt": "2027-01-05T15:54:45Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -6580,7 +6489,7 @@
           },
           {
             "kind": "blocked",
-            "label": "The mail server refused our check, so the mailbox is unconfirmed",
+            "label": "The mail server refused our check (home-network IP), so the mailbox is unconfirmed",
             "observedAt": "2026-12-06T13:42:43Z"
           }
         ]
@@ -6728,7 +6637,7 @@
           },
           {
             "kind": "blocked",
-            "label": "The mail server refused our check, so the mailbox is unconfirmed",
+            "label": "The mail server refused our check (home-network IP), so the mailbox is unconfirmed",
             "observedAt": "2026-12-06T13:42:43Z"
           }
         ]
@@ -6865,11 +6774,6 @@
         "mailbox": "catch_all",
         "receipts": [
           {
-            "kind": "format_prior",
-            "label": "Common address pattern (not learned from this company)",
-            "observedAt": "2026-12-06T13:42:43Z"
-          },
-          {
             "kind": "catch_all",
             "label": "This server accepts every address, so the mailbox can't be confirmed",
             "observedAt": "2026-12-06T13:42:43Z"
@@ -6994,11 +6898,6 @@
         "tier": "guess",
         "mailbox": "catch_all",
         "receipts": [
-          {
-            "kind": "format_prior",
-            "label": "Common address pattern (not learned from this company)",
-            "observedAt": "2026-12-06T13:42:43Z"
-          },
           {
             "kind": "catch_all",
             "label": "This server accepts every address, so the mailbox can't be confirmed",
@@ -7130,7 +7029,7 @@
           },
           {
             "kind": "blocked",
-            "label": "The mail server refused our check, so the mailbox is unconfirmed",
+            "label": "The mail server refused our check (home-network IP), so the mailbox is unconfirmed",
             "observedAt": "2026-12-06T13:42:43Z"
           }
         ]
@@ -7277,7 +7176,7 @@
           },
           {
             "kind": "blocked",
-            "label": "The mail server refused our check, so the mailbox is unconfirmed",
+            "label": "The mail server refused our check (home-network IP), so the mailbox is unconfirmed",
             "observedAt": "2026-12-06T13:42:43Z"
           }
         ]
@@ -7415,11 +7314,6 @@
         "mailbox": "accepted",
         "receipts": [
           {
-            "kind": "format_prior",
-            "label": "Common address pattern (not learned from this company)",
-            "observedAt": "2026-12-06T13:42:43Z"
-          },
-          {
             "kind": "mailbox_accepted",
             "label": "The company's mail server confirmed this mailbox exists",
             "observedAt": "2026-12-06T13:42:43Z"
@@ -7547,11 +7441,6 @@
         "mailbox": "accepted",
         "receipts": [
           {
-            "kind": "format_prior",
-            "label": "Common address pattern (not learned from this company)",
-            "observedAt": "2026-12-06T13:42:43Z"
-          },
-          {
             "kind": "mailbox_accepted",
             "label": "The company's mail server confirmed this mailbox exists",
             "observedAt": "2026-12-06T13:42:43Z"
@@ -7669,7 +7558,7 @@
       "contact": {
         "category": "unresolved",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-06T13:42:43Z",
+        "checkedAt": "2026-12-06T15:54:45Z",
         "isStale": false,
         "guidance": "The company's mail server confirmed this mailbox exists. The address is kept private; test emails go to a capture sink.",
         "tier": "verified",
@@ -7678,12 +7567,12 @@
           {
             "kind": "format_prior",
             "label": "Common address pattern (not learned from this company)",
-            "observedAt": "2026-12-06T13:42:43Z"
+            "observedAt": "2026-12-06T15:54:45Z"
           },
           {
             "kind": "mailbox_accepted",
             "label": "The company's mail server confirmed this mailbox exists",
-            "observedAt": "2026-12-06T13:42:43Z"
+            "observedAt": "2026-12-06T15:54:45Z"
           }
         ]
       },
@@ -7694,9 +7583,9 @@
           "summary": "Contact: Mailbox confirmed \u00b7 checked 2026-12-06",
           "sourceUrl": "https://www.saaslabs.co/about",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-06T13:42:43Z",
+          "observedAt": "2026-12-06T15:54:45Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-05T13:42:43Z",
+          "expiresAt": "2027-01-05T15:54:45Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -7820,7 +7709,7 @@
         "receipts": [
           {
             "kind": "researcher_note",
-            "label": "Found by researching public pages",
+            "label": "Found by manual research from a public source",
             "observedAt": "2026-12-06T13:42:43Z"
           },
           {
@@ -7962,11 +7851,6 @@
         "mailbox": "accepted",
         "receipts": [
           {
-            "kind": "format_prior",
-            "label": "Common address pattern (not learned from this company)",
-            "observedAt": "2026-12-06T13:42:43Z"
-          },
-          {
             "kind": "mailbox_accepted",
             "label": "The company's mail server confirmed this mailbox exists",
             "observedAt": "2026-12-06T13:42:43Z"
@@ -8091,11 +7975,6 @@
         "tier": "verified",
         "mailbox": "accepted",
         "receipts": [
-          {
-            "kind": "format_prior",
-            "label": "Common address pattern (not learned from this company)",
-            "observedAt": "2026-12-06T13:42:43Z"
-          },
           {
             "kind": "mailbox_accepted",
             "label": "The company's mail server confirmed this mailbox exists",
@@ -8472,21 +8351,26 @@
       "contact": {
         "category": "unresolved",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-06T13:42:43Z",
+        "checkedAt": "2026-12-06T15:54:45Z",
         "isStale": false,
         "guidance": "Best guess from formats common at other startups; unconfirmed.",
         "tier": "guess",
         "mailbox": "catch_all",
         "receipts": [
           {
+            "kind": "mail_domain",
+            "label": "The company's own pages publish email on a different domain from its website",
+            "observedAt": "2026-12-06T15:54:45Z"
+          },
+          {
             "kind": "format_prior",
             "label": "Common address pattern (not learned from this company)",
-            "observedAt": "2026-12-06T13:42:43Z"
+            "observedAt": "2026-12-06T15:54:45Z"
           },
           {
             "kind": "catch_all",
             "label": "This server accepts every address, so the mailbox can't be confirmed",
-            "observedAt": "2026-12-06T13:42:43Z"
+            "observedAt": "2026-12-06T15:54:45Z"
           }
         ]
       },
@@ -8497,9 +8381,9 @@
           "summary": "Contact: Best guess \u00b7 checked 2026-12-06",
           "sourceUrl": "https://www.squadstack.ai/",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-06T13:42:43Z",
+          "observedAt": "2026-12-06T15:54:45Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-05T13:42:43Z",
+          "expiresAt": "2027-01-05T15:54:45Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -8602,21 +8486,26 @@
       "contact": {
         "category": "unresolved",
         "dnsStatus": "valid_mx",
-        "checkedAt": "2026-12-06T13:42:43Z",
+        "checkedAt": "2026-12-06T15:54:45Z",
         "isStale": false,
         "guidance": "Best guess from formats common at other startups; unconfirmed.",
         "tier": "guess",
         "mailbox": "catch_all",
         "receipts": [
           {
+            "kind": "mail_domain",
+            "label": "The company's own pages publish email on a different domain from its website",
+            "observedAt": "2026-12-06T15:54:45Z"
+          },
+          {
             "kind": "format_prior",
             "label": "Common address pattern (not learned from this company)",
-            "observedAt": "2026-12-06T13:42:43Z"
+            "observedAt": "2026-12-06T15:54:45Z"
           },
           {
             "kind": "catch_all",
             "label": "This server accepts every address, so the mailbox can't be confirmed",
-            "observedAt": "2026-12-06T13:42:43Z"
+            "observedAt": "2026-12-06T15:54:45Z"
           }
         ]
       },
@@ -8627,9 +8516,9 @@
           "summary": "Contact: Best guess \u00b7 checked 2026-12-06",
           "sourceUrl": "https://www.squadstack.ai/",
           "sourceFamily": "company_official",
-          "observedAt": "2026-12-06T13:42:43Z",
+          "observedAt": "2026-12-06T15:54:45Z",
           "publishedAt": null,
-          "expiresAt": "2027-01-05T13:42:43Z",
+          "expiresAt": "2027-01-05T15:54:45Z",
           "isStale": false,
           "reviewStatus": "reviewed",
           "reuseStatus": "official_public_paraphrase"
@@ -8741,11 +8630,6 @@
         "tier": "verified",
         "mailbox": "accepted",
         "receipts": [
-          {
-            "kind": "format_prior",
-            "label": "Common address pattern (not learned from this company)",
-            "observedAt": "2026-12-06T13:42:43Z"
-          },
           {
             "kind": "mailbox_accepted",
             "label": "The company's mail server confirmed this mailbox exists",
@@ -8870,11 +8754,6 @@
         "tier": "verified",
         "mailbox": "accepted",
         "receipts": [
-          {
-            "kind": "format_prior",
-            "label": "Common address pattern (not learned from this company)",
-            "observedAt": "2026-12-06T13:42:43Z"
-          },
           {
             "kind": "mailbox_accepted",
             "label": "The company's mail server confirmed this mailbox exists",
@@ -9004,11 +8883,6 @@
         "tier": "verified",
         "mailbox": "accepted",
         "receipts": [
-          {
-            "kind": "format_prior",
-            "label": "Common address pattern (not learned from this company)",
-            "observedAt": "2026-12-06T13:42:43Z"
-          },
           {
             "kind": "mailbox_accepted",
             "label": "The company's mail server confirmed this mailbox exists",
@@ -9152,11 +9026,6 @@
         "mailbox": "accepted",
         "receipts": [
           {
-            "kind": "format_prior",
-            "label": "Common address pattern (not learned from this company)",
-            "observedAt": "2026-12-06T13:42:43Z"
-          },
-          {
             "kind": "mailbox_accepted",
             "label": "The company's mail server confirmed this mailbox exists",
             "observedAt": "2026-12-06T13:42:43Z"
@@ -9297,13 +9166,8 @@
         "mailbox": "blocked",
         "receipts": [
           {
-            "kind": "format_prior",
-            "label": "Common address pattern (not learned from this company)",
-            "observedAt": "2026-12-06T13:42:43Z"
-          },
-          {
             "kind": "blocked",
-            "label": "The mail server refused our check, so the mailbox is unconfirmed",
+            "label": "The mail server refused our check (home-network IP), so the mailbox is unconfirmed",
             "observedAt": "2026-12-06T13:42:43Z"
           }
         ]
