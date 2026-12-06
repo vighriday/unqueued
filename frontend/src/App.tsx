@@ -36,7 +36,7 @@ const TITLES: Array<[RegExp, string]> = [
 function RouteEffects() {
   const { pathname } = useLocation();
   useEffect(() => {
-    document.title = TITLES.find(([re]) => re.test(pathname))?.[1] ?? 'unqueued.';
+    document.title = TITLES.find(([re]) => re.test(pathname))?.[1] ?? 'Page not found · unqueued.';
     if (pathname !== '/') {
       window.scrollTo(0, 0);
       document.getElementById('main')?.focus({ preventScroll: true });

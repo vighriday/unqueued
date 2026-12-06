@@ -46,6 +46,19 @@ describe('fact extractor', () => {
     expect(proposals.some((p) => p.kind === 'project' && p.label.startsWith('Skills'))).toBe(false);
   });
 
+  it('reads employers from "Company — Role" header lines but not the CV name line', () => {
+    const text = [
+      'Riya Sharma - Software Engineer',
+      'Experience',
+      'Razorpay — Backend Intern (May 2024 – Aug 2024)',
+      'Software Engineering Intern | Freshworks',
+      'Zoho, Chennai - SDE Intern',
+      'IIT Bombay — Research Intern',
+      'Ledger Lens - Built a reconciliation API for engineers',
+    ].join('\n');
+    expect(labelsOf(text, 'employer')).toEqual(['Razorpay', 'Freshworks', 'Zoho']);
+  });
+
   it('reads only the leading capitalised words of an employer', () => {
     expect(employerFrom('the Zoho Corporation in Chennai')).toBe('Zoho Corporation');
     expect(employerFrom('Swiggy May 2023')).toBe('Swiggy');

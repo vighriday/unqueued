@@ -65,9 +65,25 @@ const INSTITUTION_PATTERN =
 const INSTITUTION_REGEX = new RegExp(INSTITUTION_PATTERN, 'g');
 const IS_INSTITUTION = new RegExp(INSTITUTION_PATTERN);
 
-// "Backend Intern at Razorpay", "SDE @ Zoho". shortcut: misses "Company — Role" header lines; add a section parser if CVs need it.
+// "Backend Intern at Razorpay", "SDE @ Zoho".
 const ROLE_AT_COMPANY_REGEX =
   /\b(?:intern(?:ship)?|engineer(?:ing)?|developer|analyst|associate|scientist|designer|consultant|researcher|sde|swe|founder|lead|manager)\b[^\n,;:()|]{0,40}?\s(?:at|@)\s+([^\n,;:()|]{2,60})/gi;
+// Experience headers: "Razorpay — Backend Intern", "Backend Intern | Razorpay", "Zoho, Chennai - SDE".
+const ROLE_WORD_REGEX =
+  /^[^,;:()]{0,30}?\b(?:intern(?:ship)?|engineer|developer|analyst|associate|scientist|designer|consultant|researcher|sde|swe|co-?founder|founder|lead|manager)\b/i;
+const HEADER_SEPARATOR = /\s*[—–|]\s*|\s+-\s+/;
+
+/** Employer named in a "Company — Role" or "Role — Company" header line, or '' if the line is not one. */
+export function employerFromHeaderLine(line: string): string {
+  const parts = line.split(HEADER_SEPARATOR).map((p) => p.trim()).filter(Boolean);
+  if (parts.length < 2) return '';
+  const [first, second] = parts;
+  const company = ROLE_WORD_REGEX.test(second) && !ROLE_WORD_REGEX.test(first) ? first : ROLE_WORD_REGEX.test(first) ? second : '';
+  if (!company || PROJECT_VERB_REGEX.test(company)) return '';
+  const employer = employerFrom(company.replace(/,.*$/, ''));
+  return employer.length >= 2 && !IS_INSTITUTION.test(employer) ? employer : '';
+}
+
 const EMPLOYER_STOPWORDS = new Set([
   'Present', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Sept', 'Oct', 'Nov', 'Dec',
 ]);
@@ -163,6 +179,20 @@ export function extractProposalsFromPages(
         `emp:${employer.toLowerCase()}`,
       );
     }
+
+    const headerLines = text.split('\n');
+    // The first line of a CV is usually the candidate's own "Name — Title", never an employer.
+    const firstLine = page === pages[0]?.page ? headerLines.findIndex((l) => l.trim()) : -1;
+    headerLines.forEach((rawLine, i) => {
+      const line = rawLine.replace(/\s+/g, ' ').trim();
+      const employer = i === firstLine || line.length > 120 ? '' : employerFromHeaderLine(line);
+      if (employer) {
+        propose(
+          { kind: 'employer', label: employer, excerpt: `"${line.slice(0, 100)}"`, page },
+          `emp:${employer.toLowerCase()}`,
+        );
+      }
+    });
 
     for (const intr of INTEREST_KEYWORDS) {
       const idx = findTokenIndex(text, intr);
