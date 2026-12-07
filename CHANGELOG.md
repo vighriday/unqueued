@@ -30,7 +30,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Measured
 - Founder emails: 25 of 54 founders with a confirmed (18) or published (7) address, up from 2 of 54 before the engine; 8 likely, 20 best guess, 1 shared inbox only. 32 mail-server sessions, 0 emails sent, ₹0 in paid APIs. First format guess right for 6 of 8 known addresses (top 3: 7 of 8).
 - Ranking unchanged: Precision@5 0.68, nDCG@5 0.736.
-- Tests: 392 `pytest` and 64 Vitest.
+- Tests: 393 `pytest` and 64 Vitest.
 
 ## [0.4.1] - 2026-12-06
 

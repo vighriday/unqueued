@@ -6,7 +6,7 @@
 
 <a href="https://unqueued.onrender.com"><b>Try it live → unqueued.onrender.com</b></a>
 
-[![CI](https://github.com/vighriday/unqueued/actions/workflows/ci.yml/badge.svg)](https://github.com/vighriday/unqueued/actions/workflows/ci.yml) ![Tests](https://img.shields.io/badge/tests-456%20passing-194B3B) ![API keys](https://img.shields.io/badge/API%20keys-none%20needed-194B3B) ![Emails sent to founders](https://img.shields.io/badge/emails%20sent%20to%20founders-0-194B3B) [![License: MIT](https://img.shields.io/badge/license-MIT-194B3B)](LICENSE)
+[![CI](https://github.com/vighriday/unqueued/actions/workflows/ci.yml/badge.svg)](https://github.com/vighriday/unqueued/actions/workflows/ci.yml) ![Tests](https://img.shields.io/badge/tests-457%20passing-194B3B) ![API keys](https://img.shields.io/badge/API%20keys-none%20needed-194B3B) ![Emails sent to founders](https://img.shields.io/badge/emails%20sent%20to%20founders-0-194B3B) [![License: MIT](https://img.shields.io/badge/license-MIT-194B3B)](LICENSE)
 
 [**Try it live**](https://unqueued.onrender.com) · [**See it**](#see-it-in-30-seconds) · [**Run it**](#run-it-on-your-computer) · [**How it works**](#how-it-works) · [**The startup data**](#where-the-startup-data-comes-from) · [**Founder emails**](#how-founder-emails-are-found-and-checked) · [**Costs**](#what-it-costs) · [**Limits**](#limits-and-trade-offs)
 
@@ -241,7 +241,7 @@ When something is unknown, for example a startup's stage isn't published, the ap
 | Ranking quality on 5 test candidates, graded by hand | 0.68 of the top 5 are good matches. **The goal is 0.8, and it isn't met yet.** The [evaluation](docs/eval/ranking-and-draft-eval.md) shows which candidate types it struggles with. |
 | Emails stay short and only cite real sources | Length checked on 1,296 generated emails; sources checked on 810 of them |
 | Founder emails found | 25 of 54 (18 mailbox-confirmed, 7 published), up from 2 of 54; first format guess right for 6 of 8 known addresses |
-| Automated tests | 456 passing (392 server, 64 website), run on every change |
+| Automated tests | 457 passing (393 server, 64 website), run on every change |
 | Works on a phone | All 12 pages checked at phone width, with no sideways scrolling |
 
 ## Limits and trade-offs
