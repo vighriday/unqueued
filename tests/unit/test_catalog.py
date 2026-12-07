@@ -486,3 +486,14 @@ def test_malformed_receipts_are_skipped_not_a_server_error(engine_catalog: Engin
         _set_contact_value(engine_catalog.settings, engine_catalog.verified, receipts=bad)
         dossier = CatalogStore(engine_catalog.settings).get_person_dossier(engine_catalog.verified)
         assert dossier.contact.receipts == []
+
+
+def test_cost_estimate_comes_from_the_measured_research_minutes() -> None:
+    from backend.catalog import _cost_estimates
+
+    measured = _cost_estimates({"manual_minutes_total": 35.39, "attempted": 54})
+    assert measured.keylessHybridPer1kAttemptsInr == 3277  # 35.39 / 54 min x 1,000 at INR 300/hr
+    assert "Measured 0.66 min" in measured.notes
+    # no measurement (or a broken one): the planning baseline, never a crash
+    for raw in (None, {}, {"manual_minutes_total": 5, "attempted": 0}):
+        assert _cost_estimates(raw).keylessHybridPer1kAttemptsInr == 6000

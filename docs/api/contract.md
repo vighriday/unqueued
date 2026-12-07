@@ -130,8 +130,8 @@ Returns curated corpus distributions, freshness counts, sanitized aggregate cont
     "isAssumption": true,
     "currency": "INR",
     "assumedHourlyRateInr": 300,
-    "keylessHybridPer1kAttemptsInr": 6000,
-    "notes": "Illustrative planning baseline assumes 1.2 min/attempt at INR 300/hr and INR 0 mandatory paid API spend; measured yield adjusts effective cost per named result."
+    "keylessHybridPer1kAttemptsInr": 3277,
+    "notes": "Measured 0.66 min of research per founder at an assumed INR 300/hr; INR 0 paid APIs. A clean-IP server for blocked mail domains (about INR 500/month, assumed) is extra."
   }
 }
 ```

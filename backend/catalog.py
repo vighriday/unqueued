@@ -192,6 +192,27 @@ def _camel(raw: dict[str, Any]) -> dict[str, Any]:
     return {re.sub(r"_([a-z0-9])", lambda m: m.group(1).upper(), k): v for k, v in raw.items()}
 
 
+def _cost_estimates(engine: Any) -> CostEstimateSummary:
+    """Research cost per 1,000 founders from the engine's measured minutes at INR 300/hr; the old
+    1.2 min planning baseline only when the manifest has no measurement."""
+    try:
+        minutes = float(engine["manual_minutes_total"]) / int(engine["attempted"])
+        notes = (
+            f"Measured {minutes:.2f} min of research per founder at an assumed INR 300/hr; INR 0 paid APIs. "
+            "A clean-IP server for blocked mail domains (about INR 500/month, assumed) is extra."
+        )
+    except (KeyError, TypeError, ValueError, ZeroDivisionError):
+        minutes = 1.2
+        notes = "Planning baseline: 1.2 min per founder at an assumed INR 300/hr; INR 0 paid APIs."
+    return CostEstimateSummary(
+        isAssumption=True,
+        currency="INR",
+        assumedHourlyRateInr=300,
+        keylessHybridPer1kAttemptsInr=round(minutes * 1000 * 300 / 60),
+        notes=notes,
+    )
+
+
 def _email_engine_summary(raw: Any) -> EmailEngineSummary | None:
     """Manifest ``email_engine_summary`` (snake_case) as the camelCase API model; None when absent."""
     if not isinstance(raw, dict) or not raw:
@@ -377,16 +398,7 @@ class CatalogStore:
             ),
             contactAuditSummary=audit_summary,
             emailEngine=_email_engine_summary(manifest.get("email_engine_summary")),
-            costEstimates=CostEstimateSummary(
-                isAssumption=True,
-                currency="INR",
-                assumedHourlyRateInr=300,
-                keylessHybridPer1kAttemptsInr=6000,
-                notes=(
-                    "Illustrative planning baseline assumes 1.2 min/attempt at INR 300/hr "
-                    "and INR 0 mandatory paid API spend; measured yield adjusts effective cost per named result."
-                ),
-            ),
+            costEstimates=_cost_estimates(manifest.get("email_engine_summary")),
         )
 
     def _hydrate_evidence(self, row: sqlite3.Row, now: datetime) -> EvidenceSummary:
